@@ -32,7 +32,11 @@ val suffix = if (isArm64) "m1" else "intel"
 
 android {
     namespace = "com.gepetto.gamescollection"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     signingConfigs {
         create("release") {
