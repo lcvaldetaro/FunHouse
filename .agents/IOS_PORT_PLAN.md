@@ -4,8 +4,8 @@
 > **Target Application**: FunHouse Game Collection (`~/valdetaro/FunHouse`)  
 > **Workspace**: `~/valdetaro`  
 > **Document Location**: `.agents/IOS_PORT_PLAN.md`  
-> **Last Updated**: 2026-11-22 (Rev 7 — Gepetto library gaps: FunHouse pins library versions that have no iOS artifacts; published iOS artifacts depend on `circum`/`gclog` versions that have no iOS artifacts; ads/analytics are no-ops on iOS and Phase 5 now covers the `ads-lib` work; machine-independent paths)  
-> **Current Phase**: Phase 1 (Core Models & Shims in :shared:common) — do step 0.7 and step 1.0 first
+> **Last Updated**: 2026-11-22 (Rev 8 — Refreshed after the dependency upgrade in commits `e7cc007` and `66e8ca1`: FunHouse now pins the Gepetto library versions that have iOS artifacts (BUG-021 resolved); toolchain versions updated; `compileSdk` 37.2; `iosX64` re-checked against Compose 1.12.2)  
+> **Current Phase**: Phase 1 (Core Models & Shims in :shared:common) — step 1.0 done; next is step 1.1
 
 ---
 
@@ -52,33 +52,41 @@ The Gradle build consists of 22 modules:
 The app depends on four shared KMP libraries. Each one is a **standalone Gradle project** under `~/valdetaro/GepettoLabs/` (the old multi-module `~/valdetaro/gepetto-utils` directory no longer exists):
 | Library project | Maven coordinate | FunHouse catalog pin | Has iOS artifacts on Maven Central? | First/latest version with iOS |
 |---|---|---|---|---|
-| `GepettoLabs/circum` | `club.gepetto:circum` | `2.1.1` | **No** for 2.1.1 | `2.1.2` |
-| `GepettoLabs/gclog` | `club.gepetto:gclog` | `0.1.1` | **No** for 0.1.1 | `0.1.2` |
-| `GepettoLabs/gepetto-utils` | `club.gepetto:gepetto-utils` | `2.1.2` | Yes | `2.1.2` / `2.1.3` |
-| `GepettoLabs/ads-lib` | `club.gepetto:gcadslib` | `0.4.1` | **No** for 0.4.1 | `0.4.2` |
+| `GepettoLabs/circum` | `club.gepetto:circum` | `2.1.2` | Yes | `2.1.2` |
+| `GepettoLabs/gclog` | `club.gepetto:gclog` | `0.1.2` | Yes | `0.1.2` |
+| `GepettoLabs/gepetto-utils` | `club.gepetto:gepetto-utils` | `2.1.3` | Yes | `2.1.2` / `2.1.3` |
+| `GepettoLabs/ads-lib` | `club.gepetto:gcadslib` | `0.4.2` | Yes | `0.4.2` |
 
-(Verified 2026-11-22 against `repo1.maven.org` and `FunHouse/gradle/libs.versions.toml`. The `VERSION_NAME` in each library's `gradle.properties` matches the latest column.)
+(Verified 2026-11-22 after the dependency upgrade, against `repo1.maven.org` and `FunHouse/gradle/libs.versions.toml`. Older versions — `circum 2.1.1`, `gclog 0.1.1`, `gcadslib 0.4.1` and before — have no iOS artifacts. The `VERSION_NAME` in each library's `gradle.properties` matches the latest column.)
 
 > [!WARNING]
-> **The iOS libraries are on Maven Central, but FunHouse cannot use them yet.** Two gaps (BUG-020, BUG-021):
-> 1. FunHouse pins `circum 2.1.1`, `gclog 0.1.1` and `gcadslib 0.4.1`. These versions have no iOS artifacts. Step 1.0 bumps the pins.
-> 2. The published iOS artifacts declare old internal dependencies: `gepetto-utils 2.1.3` requires `circum 2.1.1`, and `gcadslib 0.4.2` requires `gepetto-utils 2.1.2` and `gclog 0.1.1`. `circum 2.1.1` and `gclog 0.1.1` have no iOS artifacts. A consumer that does not declare `circum 2.1.2` and `gclog 0.1.2` directly gets an iOS dependency-resolution failure. Step 0.7 fixes the libraries; until then, step 1.0 adds direct dependencies so Gradle selects the newer versions.
+> **One gap is left before FunHouse can resolve the libraries for iOS (BUG-020).** The FunHouse pins are now correct (BUG-021 resolved). But the published iOS artifacts declare old internal dependencies: `gepetto-utils 2.1.3` requires `circum 2.1.1`, and `gcadslib 0.4.2` requires `gepetto-utils 2.1.2` and `gclog 0.1.1`. `circum 2.1.1` and `gclog 0.1.1` have no iOS artifacts. A module that does not declare `circum 2.1.2` and `gclog 0.1.2` directly gets an iOS dependency-resolution failure.
+> - `composeApp` declares both, so it is safe.
+> - `shared/common` declares both since step 1.0 (`api(libs.circum)` added 2026-11-22), so it is safe too.
+> - Step 0.7 fixes the libraries themselves (not done yet: Maven Central has no `gepetto-utils 2.1.4` or `gcadslib 0.4.3` on 2026-11-22).
 >
 > The FunHouse `settings.gradle.kts` lists `mavenLocal()`. Do not depend on it for iOS: the other development machines may not have the iOS artifacts in `~/.m2` (on 2026-11-22 one machine had no `club.gepetto` iOS artifacts in `~/.m2`).
 
-### Current Toolchain & Dependencies (Updated 2026-11-13)
-- **Java/JDK**: OpenJDK 21 (`JavaVersion.VERSION_21`, `JVM_21`)
-- **Gradle Wrapper**: 9.7.1
+### Current Toolchain & Dependencies (Updated 2026-11-22)
+- **Java/JDK**: OpenJDK 21 (`JavaVersion.VERSION_21`, `JVM_21`; Gradle provisions it through the foojay toolchain resolver if it is not installed)
+- **Gradle Wrapper**: 9.9.2
 - **Kotlin**: 2.4.21
 - **App version**: `versionName = 2.1.64`, `versionCode = 164` (from `gradle/libs.versions.toml` — never hardcode these in iOS code)
-- **Android Gradle Plugin (AGP)**: 9.4.0
-- **JetBrains Compose Multiplatform**: 1.12.0
-- **Navigation 3**: `androidx.navigation3:1.1.7`, `androidx.compose.material3.adaptive:1.3.0`
+- **Android Gradle Plugin (AGP)**: 9.5.2
+- **Android SDK**: `compileSdk` 37.2 (`compileSdk` + `compileSdkMinor` in the catalog, applied with `compileSdk { version = release(...) { minorApiLevel = ... } }` in all 22 modules), `targetSdk` 37. Android-only; no effect on iOS.
+- **JetBrains Compose Multiplatform** (Gradle plugin `org.jetbrains.compose`): 1.12.2
+- **Lifecycle**: 2.11.1 (`lifecycle-viewmodel-navigation3`: 2.11.0)
+- **Navigation 3**: `androidx.navigation3:navigation3-runtime:1.2.2`, `org.jetbrains.androidx.navigation3:navigation3-ui:1.2.0`; adaptive `org.jetbrains.compose.material3.adaptive:1.3.0`, navigation suite 1.9.0
+- **kotlinx**: coroutines 1.11.0, serialization-json 1.13.0, collections-immutable 0.5.2
+- **Koin**: 4.2.2
+
+> [!NOTE]
+> The dependency upgrade (commit `e7cc007`) also removed unused catalog entries, including `firebase-analytics` and `play-services-ads`. FunHouse still gets Firebase Analytics and Mobile Ads on Android through `gcadslib` (and `shared/common` keeps the `firebase-bom` platform). Phase 5 is not affected.
 
 ### Current Porting Obstacle
 The shared libraries support iOS (Phase 0 done). `FunHouse` does not yet declare Apple iOS targets (`iosArm64`, `iosSimulatorArm64`; `iosX64` is NOT supported — see BUG-011). To run on iOS:
 1. ~~Shared libraries must build for iOS targets and publish~~ — done (Maven Central). Open: republish with corrected internal dependency versions (step 0.7).
-2. FunHouse must use library versions that have iOS artifacts (step 1.0), then add iOS targets to its Gradle configurations.
+2. ~~FunHouse must use library versions that have iOS artifacts~~ — done (commit `e7cc007` and step 1.0). Next: add iOS targets to the FunHouse Gradle configurations (step 1.1).
 3. Native Apple framework bindings (`AVSpeechSynthesizer`, `NSFileManager`, `AVAudioPlayer`, `NSCalendar`) and Java/Android runtime shims (`java.io.File`, `BufferedReader`, `Thread.sleep`, `Random`) must be provided for `shared:common` and `funhouse-engine-kotlin`.
 4. An `iosApp` Xcode project shell must be generated to wrap the Compose Multiplatform UI (`ComposeUIViewController`) into a native iOS application.
 
@@ -366,7 +374,7 @@ Path: `~/valdetaro/GepettoLabs/{circum,gclog,gepetto-utils,ads-lib}` — four **
 > | `gcadslib` | **No-op.** All ad composables draw nothing; `initMobileAds`, `initAnalytics`, `initAnalyticsAndAds` and all `AnalyticsTracker` methods are empty. Only `checkFirstRun` works (`NSUserDefaults`). See Phase 5. |
 
 #### Target Architecture Decision: Modern Apple Silicon
-Compose Multiplatform 1.12.0 and AndroidX Lifecycle 2.11.0 no longer publish `iosX64` binaries. Attempting to declare `iosX64()` results in Gradle dependency resolution failure. Modern iOS development is 100% ARM64:
+Compose Multiplatform 1.12.x and AndroidX Lifecycle 2.11.x no longer publish `iosX64` binaries (re-checked 2026-11-22: on Maven Central the last `org.jetbrains.compose.ui:ui-uikitx64` is 1.10.3, while `ui-iossimulatorarm64` goes up to 1.13.0-rc01). Attempting to declare `iosX64()` results in Gradle dependency resolution failure. Modern iOS development is 100% ARM64:
 - `iosSimulatorArm64()`: Apple Silicon Macs running iOS Simulator (iPhone 17, iOS 26.5)
 - `iosArm64()`: Physical 64-bit iPhone and iPad hardware
 
@@ -469,14 +477,14 @@ Correct dependency order (matches `GepettoLabs/publishlocal`):
 Path: `~/valdetaro/FunHouse/shared/common`
 
 ### 6.2.0 Library Versions (do this first)
-In `FunHouse/gradle/libs.versions.toml`, use library versions that have iOS artifacts (see the table in Section 1):
+`FunHouse/gradle/libs.versions.toml` already uses library versions that have iOS artifacts (done in the dependency upgrade, commit `e7cc007`):
 ```toml
 gepettoUtilsVersion = "2.1.3"
 gcLogVersion = "0.1.2"
 gepettoAdsLib = "0.4.2"
 circumVersion = "2.1.2"
 ```
-Until step 0.7 is published, `shared/common` must also declare `circum` and `gclog` directly, so that Gradle selects `circum 2.1.2` and `gclog 0.1.2` instead of the `2.1.1` / `0.1.1` that `gepetto-utils 2.1.3` and `gcadslib 0.4.2` request. `shared/common/build.gradle.kts` already has `api(libs.gepetto.gclog)`; add `api(libs.circum)` to `commonMain` dependencies. (`composeApp` already declares `libs.circum`.) After step 0.7, bump to the republished versions; the extra `api(libs.circum)` can then stay or go.
+Until step 0.7 is published, `shared/common` must also declare `circum` and `gclog` directly, so that Gradle selects `circum 2.1.2` and `gclog 0.1.2` instead of the `2.1.1` / `0.1.1` that `gepetto-utils 2.1.3` and `gcadslib 0.4.2` request. Done 2026-11-22: `shared/common/build.gradle.kts` `commonMain` has `api(libs.gepetto.gclog)` and `api(libs.circum)`. (`composeApp` also declares `libs.circum`.) After step 0.7, bump to the republished versions; the extra `api(libs.circum)` can then stay or go.
 
 Check the result after step 1.1 adds the iOS targets:
 ```bash
@@ -495,7 +503,7 @@ Add iOS targets to `shared/common/build.gradle.kts`.
 ```kotlin
 kotlin {
     // Android, JVM desktop, WasmJs...
-    // iosX64 is NOT supported by Compose 1.12 / Lifecycle 2.11 (BUG-011) — do not add it.
+    // iosX64 is NOT supported by Compose 1.12.x / Lifecycle 2.11.x (BUG-011) — do not add it.
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -1324,7 +1332,7 @@ Any agent picking up this plan can execute the phases sequentially using these e
   - Library change rule: build all targets of Lap Counter, Toy Collection, FunHouse and Scanner with the new versions.
 
 ### Phase 1: FunHouse `:shared:common` Module & Shims
-- [ ] 1.0: Bump the library pins in `FunHouse/gradle/libs.versions.toml` to versions with iOS artifacts, and add `api(libs.circum)` to `shared/common` (see 6.2.0). After 1.1, confirm the iOS dependency report shows no `2.1.1`/`0.1.1` versions left and no failures.
+- [x] 1.0: Bump the library pins in `FunHouse/gradle/libs.versions.toml` to versions with iOS artifacts (commit `e7cc007`) and add `api(libs.circum)` to `shared/common` `commonMain` (done 2026-11-22, see 6.2.0). Remaining check, after 1.1: the iOS dependency report shows no `2.1.1`/`0.1.1` versions left and no failures.
 - [ ] 1.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64` only) and `-Xallow-kotlin-package` to `FunHouse/shared/common/build.gradle.kts`.
 - [ ] 1.2: Implement `java.io.File` (binary-safe `readBytes`/`copyTo`), `BufferedReader`, `BufferedWriter`, `FileReader`, `FileWriter`, `IOException`, `PrintWriter`, `Serializable` shims in `src/iosMain/kotlin/java/io/`.
 - [ ] 1.3: Implement `java.util.Random` (seed honored) and `Locale` in `src/iosMain/kotlin/java/util/`.
@@ -1410,6 +1418,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | 2026-09-18 | Execution Agent | Rev 5: Phase 0 Completed & Verified. Added modern Apple iOS targets (`iosArm64`, `iosSimulatorArm64`) to all 4 libraries in `gepetto-utils` (`circum:2.1.1`, `gepetto-utils:2.1.1`, `gclog:0.1.1`, `gcadslib:0.4.1`), created all 15 native iOS actual files, published all klibs and artifacts to `mavenLocal()`, verified existing Android/Desktop/WasmJs and iOS targets cleanly without regressions. Advanced roadmap to Phase 1. |
 | 2026-11-13 | Audit Agent | Rev 6: Audit against the codebase. (1) Library paths moved to `GepettoLabs/` (4 standalone projects); corrected build order (gclog has no deps); iOS libs confirmed on Maven Central. (2) Removed `iosX64` from all code samples (contradicted BUG-011). (3) Completed iOS shims: `InterruptedException(String)`, `System.err`, full `Math`, `removeIf`, `ticker`, seeded `Random`, binary-safe `File.readBytes/copyTo`, chunked `Thread.sleep`; added usage table and wasm-parity rule. (4) `installFile` now uses `Res.readBytes` (old bundle paths missed `composeResources/`). (5) Removed invalid `export(project(":shared:common"))`. (6) Version code from generated `CommonConfig.iosVersionCode`; set `GcAppInfo.appPackageFolder`. (7) `gcSynchronized` uses atomicfu lock, not `objc_sync_enter`. (8) Bonjour type `_funhouse-game._tcp` to match Android. (9) Replaced non-functional Python generator with XcodeGen `project.yml`. (10) Added `PrivacyInfo.xcprivacy`, UMP consent, new App Store age ratings and screenshot sizes; Guideline 4.7 reference corrected. (11) Toolchain: Xcode 27.2, Kotlin 2.4.21, app 2.1.64/164. (12) Expanded Phase 1–4 checklists. |
 | 2026-11-22 | Audit Agent | Rev 7: Gepetto library gaps. (1) Checked Maven Central: only `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2/2.1.3`, `gcadslib 0.4.2` have iOS artifacts; FunHouse pins older versions (BUG-021, new step 1.0 and 6.2.0). (2) Published iOS artifacts depend on `circum 2.1.1` / `gclog 0.1.1`, which have no iOS artifacts (BUG-020, new step 0.7). (3) Documented that `gcadslib` is a no-op on iOS (BUG-022); Phase 5 split into 5A Firebase Analytics and 5B AdMob, with a Swift bridge registered from `iosApp`, and library-side tasks. (4) Paths changed to `~/valdetaro` so the plan works on every machine. (5) Fixed TOC link for 6.1, stale BUG-002 lock note and BUG-003 rating values. |
+| 2026-11-22 | Audit Agent | Rev 8: Refresh after the dependency upgrade (commits `e7cc007`, `66e8ca1`). (1) FunHouse now pins `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`, which all have iOS artifacts: BUG-021 resolved; step 1.0 reduced to adding `api(libs.circum)` to `shared/common`. (2) BUG-020 still open: Maven Central has no republished `gepetto-utils 2.1.4` / `gcadslib 0.4.3`. (3) Toolchain: Gradle 9.9.2, AGP 9.5.2, Compose Multiplatform 1.12.2, Lifecycle 2.11.1, Navigation 3 runtime 1.2.2, serialization 1.13.0, `compileSdk` 37.2. (4) Re-checked BUG-011: Compose still publishes no `iosX64` artifacts. (5) Noted the removed `firebase-analytics` / `play-services-ads` catalog entries (no effect: they come through `gcadslib`). |
 
 ---
 
@@ -1427,7 +1436,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | BUG-008 | `composeApp` | `ClassCastException` on `AppData.gameFolderFile as File` | Resolved in Rev 4 | Set `AppData.gameFolderFile = File(gamePath)` using the iOS `File` shim instead of raw `String`. |
 | BUG-009 | `composeApp` | `KoinAppAlreadyStartedException` when SwiftUI recreates `MainViewController` | Resolved in Rev 4 | Guard `startKoin` with `if (GlobalContext.getOrNull() == null)`. |
 | BUG-010 | `gclog` | Package mismatch between `club.gepetto.gclog` and common `club.gepetto` | Resolved in Rev 4 | Use `package club.gepetto` for iOS actuals. |
-| BUG-011 | Modern KMP / Compose 1.12.0 | `iosX64` targets fail dependency resolution | Resolved in Phase 0 | Target modern Apple Silicon: `iosSimulatorArm64` (simulator) and `iosArm64` (device). |
+| BUG-011 | Modern KMP / Compose 1.12.x | `iosX64` targets fail dependency resolution (still true with Compose 1.12.2, re-checked in Rev 8) | Resolved in Phase 0 | Target modern Apple Silicon: `iosSimulatorArm64` (simulator) and `iosArm64` (device). |
 | BUG-012 | `gepetto-utils` / coroutines | ~~`Dispatchers.IO` is internal in Kotlin/Native coroutines~~ — incorrect: `Dispatchers.IO` is public on Kotlin/Native (needs `import kotlinx.coroutines.IO`). | Resolved in Phase 0 (no change needed) | `Dispatchers.Default` for iOS `ioDispatcher` works; switching to `Dispatchers.IO` is optional. Do not port the wasm `DispatchersIO.kt` shim to iOS. |
 | BUG-013 | `shared:common` shims | Rev 5 shims miss APIs used by games: `InterruptedException(String)`, `System.err`, `Math.toRadians` + overloads, `removeIf`, `ticker`. Phase 2 would not compile. | Fixed in plan (Rev 6) | See 6.2.2 usage table; keep iOS shims in parity with `wasmJsMain`. |
 | BUG-014 | `shared:common` | `installFile` bundle paths left out `composeResources/`, so no game file would be installed (silent `return`). | Fixed in plan (Rev 6) | Use `Res.readBytes("files/$name")`. |
@@ -1437,7 +1446,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | BUG-018 | `iosApp` | Rev 4 Python generator never wrote `project.pbxproj`. | Fixed in plan (Rev 6) | XcodeGen `project.yml`. |
 | BUG-019 | App Store | Missing privacy manifest (NSUserDefaults, file timestamps are required-reason APIs). | Fixed in plan (Rev 6) | `PrivacyInfo.xcprivacy` in 4.3.E.2. |
 | BUG-020 | `gepetto-utils`, `ads-lib` (published) | iOS artifacts declare internal dependencies without iOS variants: `gepetto-utils 2.1.3` → `circum 2.1.1`; `gcadslib 0.4.2` → `gepetto-utils 2.1.2`, `gclog 0.1.1`. iOS dependency resolution fails unless the consumer declares newer versions. | Open (step 0.7) | Workaround: declare `circum 2.1.2` and `gclog 0.1.2` directly in the consumer (6.2.0). Fix: update library catalogs and republish (`gepetto-utils 2.1.4`, `gcadslib 0.4.3`). |
-| BUG-021 | FunHouse catalog | FunHouse pins `circum 2.1.1`, `gclog 0.1.1`, `gcadslib 0.4.1`; these have no iOS artifacts. | Open (step 1.0) | Bump to `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2` (or the 0.7 versions). |
+| BUG-021 | FunHouse catalog | FunHouse pinned `circum 2.1.1`, `gclog 0.1.1`, `gcadslib 0.4.1`; these have no iOS artifacts. | Resolved (commit `e7cc007`, Rev 8) | Pins are now `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`. Move to the 0.7 versions when they are published. |
 | BUG-022 | `gcadslib` iOS | All ads and analytics functions are empty on iOS (only `checkFirstRun` works). Android FunHouse sends Firebase Analytics events; iOS sends none. | Open (Phase 5) | Accept for Phases 1–4 and declare "Data Not Collected". Phase 5: Swift bridge registered from `iosApp`. |
 
 *(Agents executing this plan: Add new entries above whenever a bug or obstacle is encountered during implementation)*

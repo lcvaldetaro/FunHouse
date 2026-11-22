@@ -56,6 +56,8 @@ kotlin {
             api(libs.gepetto.utils)
             api(libs.gepetto.gclog)
             api(libs.gepetto.adslib)
+            // Direct dependency so iOS resolves circum 2.1.2: gepetto-utils 2.1.3 requests circum 2.1.1, which has no iOS artifacts (iOS plan BUG-020).
+            api(libs.circum)
         }
         androidMain.dependencies {
             implementation(libs.androidx.appcompat)
