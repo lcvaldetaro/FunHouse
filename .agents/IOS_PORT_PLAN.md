@@ -1,11 +1,11 @@
 # iOS Port Plan: FunHouse Game Collection (Living Document)
 
 > **Document Status**: Living Roadmap & Technical Specification  
-> **Target Application**: FunHouse Game Collection (`/Users/luizvaldetaro/valdetaro/FunHouse`)  
-> **Workspace**: `/Users/luizvaldetaro/valdetaro`  
+> **Target Application**: FunHouse Game Collection (`~/valdetaro/FunHouse`)  
+> **Workspace**: `~/valdetaro`  
 > **Document Location**: `.agents/IOS_PORT_PLAN.md`  
-> **Last Updated**: 2026-11-13 (Rev 6 — Audit vs. codebase: fixed library paths/build order, removed `iosX64`, completed iOS shims (Phase 1 would not compile Phase 2 as written), fixed resource install path, removed invalid framework `export`, replaced non-functional Xcode generator with XcodeGen, added Privacy Manifest, updated App Store age ratings)  
-> **Current Phase**: Phase 1 (Core Models & Shims in :shared:common)
+> **Last Updated**: 2026-11-22 (Rev 7 — Gepetto library gaps: FunHouse pins library versions that have no iOS artifacts; published iOS artifacts depend on `circum`/`gclog` versions that have no iOS artifacts; ads/analytics are no-ops on iOS and Phase 5 now covers the `ads-lib` work; machine-independent paths)  
+> **Current Phase**: Phase 1 (Core Models & Shims in :shared:common) — do step 0.7 and step 1.0 first
 
 ---
 
@@ -16,7 +16,7 @@
 4. [Apple Developer Account & App Store Approval Process](#4-apple-developer-account--app-store-approval-process)
 5. [Architectural Dependency Graph & Strategy](#5-architectural-dependency-graph--strategy)
 6. [Detailed Technical Specification by Module](#6-detailed-technical-specification-by-module)
-   - 6.1 [Step 0: Shared Libraries (`gepetto-utils`) KMP iOS Support](#61-step-0-shared-libraries-gepetto-utils-kmp-ios-support)
+   - 6.1 [Step 0: Shared Libraries (`GepettoLabs`) KMP iOS Support](#61-step-0-shared-libraries-gepettolabs-kmp-ios-support-completed--published)
    - 6.2 [Step 1: FunHouse `:shared:common` Module & Runtime Shims](#62-step-1-funhouse-sharedcommon-module--runtime-shims)
    - 6.3 [Step 2: FunHouse 20 Feature Game Modules](#63-step-2-funhouse-20-feature-game-modules)
    - 6.4 [Step 3: FunHouse Engine Networking & Concurrency (`feature:funhouse-engine-kotlin`)](#64-step-3-funhouse-engine-networking--concurrency-featurefunhouse-engine-kotlin)
@@ -50,12 +50,21 @@ The Gradle build consists of 22 modules:
 3. 20 feature modules (`:feature:*`): Each housing self-contained game logic and UI.
 
 The app depends on four shared KMP libraries. Each one is a **standalone Gradle project** under `~/valdetaro/GepettoLabs/` (the old multi-module `~/valdetaro/gepetto-utils` directory no longer exists):
-- `GepettoLabs/gepetto-utils` → `club.gepetto:gepetto-utils` (FunHouse uses `2.1.2`)
-- `GepettoLabs/circum` → `club.gepetto:circum` (`2.1.1`)
-- `GepettoLabs/gclog` → `club.gepetto:gclog`
-- `GepettoLabs/ads-lib` → `club.gepetto:gcadslib` (`0.4.1`)
+| Library project | Maven coordinate | FunHouse catalog pin | Has iOS artifacts on Maven Central? | First/latest version with iOS |
+|---|---|---|---|---|
+| `GepettoLabs/circum` | `club.gepetto:circum` | `2.1.1` | **No** for 2.1.1 | `2.1.2` |
+| `GepettoLabs/gclog` | `club.gepetto:gclog` | `0.1.1` | **No** for 0.1.1 | `0.1.2` |
+| `GepettoLabs/gepetto-utils` | `club.gepetto:gepetto-utils` | `2.1.2` | Yes | `2.1.2` / `2.1.3` |
+| `GepettoLabs/ads-lib` | `club.gepetto:gcadslib` | `0.4.1` | **No** for 0.4.1 | `0.4.2` |
 
-All four already publish `iosArm64` / `iosSimulatorArm64` artifacts **to Maven Central** (verified 2026-11-13: gepetto-utils 2.1.3, circum 2.1.2, gclog 0.1.2, gcadslib 0.4.2), so other development machines do not need `mavenLocal()` for iOS.
+(Verified 2026-11-22 against `repo1.maven.org` and `FunHouse/gradle/libs.versions.toml`. The `VERSION_NAME` in each library's `gradle.properties` matches the latest column.)
+
+> [!WARNING]
+> **The iOS libraries are on Maven Central, but FunHouse cannot use them yet.** Two gaps (BUG-020, BUG-021):
+> 1. FunHouse pins `circum 2.1.1`, `gclog 0.1.1` and `gcadslib 0.4.1`. These versions have no iOS artifacts. Step 1.0 bumps the pins.
+> 2. The published iOS artifacts declare old internal dependencies: `gepetto-utils 2.1.3` requires `circum 2.1.1`, and `gcadslib 0.4.2` requires `gepetto-utils 2.1.2` and `gclog 0.1.1`. `circum 2.1.1` and `gclog 0.1.1` have no iOS artifacts. A consumer that does not declare `circum 2.1.2` and `gclog 0.1.2` directly gets an iOS dependency-resolution failure. Step 0.7 fixes the libraries; until then, step 1.0 adds direct dependencies so Gradle selects the newer versions.
+>
+> The FunHouse `settings.gradle.kts` lists `mavenLocal()`. Do not depend on it for iOS: the other development machines may not have the iOS artifacts in `~/.m2` (on 2026-11-22 one machine had no `club.gepetto` iOS artifacts in `~/.m2`).
 
 ### Current Toolchain & Dependencies (Updated 2026-11-13)
 - **Java/JDK**: OpenJDK 21 (`JavaVersion.VERSION_21`, `JVM_21`)
@@ -68,8 +77,8 @@ All four already publish `iosArm64` / `iosSimulatorArm64` artifacts **to Maven C
 
 ### Current Porting Obstacle
 The shared libraries support iOS (Phase 0 done). `FunHouse` does not yet declare Apple iOS targets (`iosArm64`, `iosSimulatorArm64`; `iosX64` is NOT supported — see BUG-011). To run on iOS:
-1. ~~Shared libraries must build for iOS targets and publish~~ — done (Maven Central + `mavenLocal()`).
-2. FunHouse Gradle configurations must add iOS targets.
+1. ~~Shared libraries must build for iOS targets and publish~~ — done (Maven Central). Open: republish with corrected internal dependency versions (step 0.7).
+2. FunHouse must use library versions that have iOS artifacts (step 1.0), then add iOS targets to its Gradle configurations.
 3. Native Apple framework bindings (`AVSpeechSynthesizer`, `NSFileManager`, `AVAudioPlayer`, `NSCalendar`) and Java/Android runtime shims (`java.io.File`, `BufferedReader`, `Thread.sleep`, `Random`) must be provided for `shared:common` and `funhouse-engine-kotlin`.
 4. An `iosApp` Xcode project shell must be generated to wrap the Compose Multiplatform UI (`ComposeUIViewController`) into a native iOS application.
 
@@ -137,7 +146,7 @@ open -a Simulator
 Once the iOS target and Xcode project are set up:
 1. **Build iOS Simulator Framework via Gradle**:
    ```bash
-   cd /Users/luizvaldetaro/valdetaro/FunHouse
+   cd ~/valdetaro/FunHouse
    ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
    ```
    > [!NOTE]
@@ -163,7 +172,7 @@ Once the iOS target and Xcode project are set up:
    xcrun simctl launch booted com.gepetto.gamescollection
    ```
 3. **Via Xcode GUI (Optional alternative)**:
-   - Double-click `/Users/luizvaldetaro/valdetaro/FunHouse/iosApp/iosApp.xcodeproj`.
+   - Double-click `~/valdetaro/FunHouse/iosApp/iosApp.xcodeproj`.
    - At the top bar, select target: `iosApp` -> `iPhone 17 (Simulator)`.
    - Press **Cmd + R** (or click the **Play** button).
 
@@ -218,6 +227,7 @@ Once enrolled:
 #### D. Privacy Policy & App Nutrition Labels (Guideline 5.1)
 - Host `privacy_en.md` (and localized variants) on a public website.
 - In App Store Connect App Privacy: Declare "Data Not Collected" (unless you wire AdMob/Analytics in Phase 5).
+  - This is correct only while `gcadslib` is a no-op on iOS (see 6.1.4). On Android, FunHouse sends Firebase Analytics events (`AnalyticsTracker.logScreenView` in `FunHouseIntentProcessor`). If Phase 5A wires Firebase Analytics on iOS, change this answer (Usage Data, Diagnostics) and the privacy policy before the next upload.
 
 #### E. Mandatory `Info.plist` Keys
 ```xml
@@ -301,13 +311,13 @@ Update this file in Phase 5 if AdMob is added (the Google SDK ships its own mani
          +---------------------------------+---------------------------------+
          |                                                                   |
          v                                                                   v
- [GepettoLabs/* (4 projects)] [DONE]                                 [FunHouse Project]
+ [GepettoLabs/* (4 projects)] [DONE, 0.7 open]                      [FunHouse Project]
   Step 0.1: circum         (no deps)                                 Step 1: shared:common
   Step 0.2: gclog          (no deps)                                         (iOS actuals + runtime shims)
   Step 0.3: gepetto-utils  (depends on circum)                               |
   Step 0.4: ads-lib        (depends on gepetto-utils & gclog)                v
          |                                                           Step 2: 20 Feature Game Modules
-         +------------------ publishToMavenLocal -------------------> Step 3: funhouse-engine-kotlin
+         +------------- Maven Central (mavenLocal optional) ---------> Step 3: funhouse-engine-kotlin
                                                                              |
                                                                              v
                                                                      Step 4: composeApp (framework)
@@ -317,12 +327,12 @@ Update this file in Phase 5 if AdMob is added (the Google SDK ships its own mani
 ```
 
 ### Execution Strategy
-1. **Phase 0 (Foundation) [DONE]**: iOS targets added to the 4 libraries under `GepettoLabs/` in dependency order (`circum` -> `gclog` -> `gepetto-utils` -> `ads-lib`, as in `GepettoLabs/publishlocal`) and published (mavenLocal and Maven Central).
-2. **Phase 1 (Core Models & Shims)**: Add iOS targets to `:shared:common` and implement native iOS actuals (TTS, files, time, sound) PLUS Java/Android runtime shims (`java.io.File`, `BufferedReader`, `Thread.sleep`, `Random`).
+1. **Phase 0 (Foundation) [DONE, except 0.7]**: iOS targets added to the 4 libraries under `GepettoLabs/` in dependency order (`circum` -> `gclog` -> `gepetto-utils` -> `ads-lib`, as in `GepettoLabs/publishlocal`) and published (mavenLocal and Maven Central). Open item 0.7: republish `gepetto-utils` and `ads-lib` with internal dependency versions that have iOS artifacts.
+2. **Phase 1 (Core Models & Shims)**: Bump the FunHouse library pins (1.0). Add iOS targets to `:shared:common` and implement native iOS actuals (TTS, files, time, sound) PLUS Java/Android runtime shims (`java.io.File`, `BufferedReader`, `Thread.sleep`, `Random`).
 3. **Phase 2 (Game Features)**: Add iOS targets to all 20 `:feature:*` modules and provide iOS actuals for `funhouse-engine-kotlin`.
 4. **Phase 3 (App Shell)**: Add iOS static framework target to `:composeApp` and generate the `iosApp` Xcode project.
 5. **Phase 4 (Asset Pipeline & Simulator Testing)**: Verify asset file installation and test on iOS simulator.
-6. **Phase 5 (Monetization)**: Wire AdMob via Swift Package Manager and ATT dialog (when ready).
+6. **Phase 5 (Analytics & Monetization)**: Replace the iOS no-ops in `gcadslib`. 5A: Firebase Analytics (FunHouse uses it on Android). 5B: AdMob, only if FunHouse shows ads (today it shows none). Both need library work in `GepettoLabs/ads-lib` and app work in `iosApp` (when ready).
 7. **Phase 6 (Distribution)**: Prepare App Store metadata, screenshots, and archive.
 
 ---
@@ -330,7 +340,7 @@ Update this file in Phase 5 if AdMob is added (the Google SDK ships its own mani
 ## 6. Detailed Technical Specification by Module
 
 #### 6.1 Step 0: Shared Libraries (`GepettoLabs`) KMP iOS Support [COMPLETED & PUBLISHED]
-Path: `/Users/luizvaldetaro/valdetaro/GepettoLabs/{circum,gclog,gepetto-utils,ads-lib}` — four **standalone** Gradle projects (each has its own `gradlew` and `gradle/libs.versions.toml`). The text below records the work as it was done in Rev 5, when the libraries were still one multi-module project at `~/valdetaro/gepetto-utils`; that directory no longer exists. Module paths such as `circum/build.gradle.kts` now mean `GepettoLabs/circum/circum/build.gradle.kts`.
+Path: `~/valdetaro/GepettoLabs/{circum,gclog,gepetto-utils,ads-lib}` — four **standalone** Gradle projects (each has its own `gradlew` and `gradle/libs.versions.toml`). The text below records the work as it was done in Rev 5, when the libraries were still one multi-module project at `~/valdetaro/gepetto-utils`; that directory no longer exists. Module paths such as `circum/build.gradle.kts` now mean `GepettoLabs/circum/circum/build.gradle.kts`.
 
 > [!NOTE]
 > **Phase 0 Status: COMPLETE & PUBLISHED TO MAVENLOCAL (2026-09-18)**  
@@ -341,6 +351,19 @@ Path: `/Users/luizvaldetaro/valdetaro/GepettoLabs/{circum,gclog,gepetto-utils,ad
 > - `club.gepetto:gepetto-utils:2.1.1`
 > - `club.gepetto:gclog:0.1.1`
 > - `club.gepetto:gcadslib:0.4.1`
+
+> [!IMPORTANT]
+> **Current state (Rev 7, 2026-11-22)** — the version list above is historical. The 2.1.1 / 0.1.1 / 0.4.1 artifacts on Maven Central do **not** contain iOS variants. The first versions on Maven Central with iOS variants are `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2` (latest `2.1.3`) and `gcadslib 0.4.2`.
+>
+> Open gap: the library catalogs were not updated when the iOS versions were published. `GepettoLabs/gepetto-utils/gradle/libs.versions.toml` still has `circumVersion = "2.1.1"`, and `GepettoLabs/ads-lib/gradle/libs.versions.toml` still has `gepettoUtilsVersion = "2.1.2"` and `gcLogVersion = "0.1.1"`. These old versions are in the published `.module` and `.pom` files of the iOS artifacts. Step 0.7 corrects this.
+>
+> What works on iOS today, per library:
+> | Library | iOS state |
+> |---|---|
+> | `circum` | Complete (`runOnMainThread` on the main dispatch queue). |
+> | `gclog` | Complete (`NSLog`). |
+> | `gepetto-utils` | Complete for FunHouse. QR scanner is a placeholder (FunHouse does not use it). |
+> | `gcadslib` | **No-op.** All ad composables draw nothing; `initMobileAds`, `initAnalytics`, `initAnalyticsAndAds` and all `AnalyticsTracker` methods are empty. Only `checkFirstRun` works (`NSUserDefaults`). See Phase 5. |
 
 #### Target Architecture Decision: Modern Apple Silicon
 Compose Multiplatform 1.12.0 and AndroidX Lifecycle 2.11.0 no longer publish `iosX64` binaries. Attempting to declare `iosX64()` results in Gradle dependency resolution failure. Modern iOS development is 100% ARM64:
@@ -414,12 +437,17 @@ Correct dependency order (matches `GepettoLabs/publishlocal`):
 - **`ads-lib/src/iosMain/kotlin/club/gepetto/gcadslib/ui/ActualsUi.ios.kt`**:
   - Implemented `NativeAd`, `AdInterstitial`, `InterstitialAd`, and composable stubs for all ad sizes (`QuarterScreen`, `EightScreen`, `HalfScreen`, `Banner`, `LargeBanner`, `FullBanner`, `Leaderboard`, `MediumRectangle`, `AdNative`, `AdBanner`, `AdBannerAdaptive`, `GcAd`).
 
+> [!NOTE]
+> "Implemented" above means "compiles". Except for `checkFirstRun`, every `ads-lib` iOS function has an empty body: no ads show and no analytics events are sent. This is acceptable for Phases 1–4 (FunHouse shows no ads; on iOS, `AnalyticsTracker.logScreenView` does nothing). Phase 5 replaces the no-ops.
+>
+> Do not try to call the Google Mobile Ads or Firebase iOS SDKs directly from `ads-lib` Kotlin code. They are Swift/Objective-C packages that the app links through Swift Package Manager; a published Kotlin library cannot link them without a cinterop setup that every consumer would have to repeat. Use the bridge design in Phase 5: `ads-lib` declares a Kotlin interface, and Swift code in `iosApp` implements it with the SDK and registers it at startup.
+
 ---
 
 #### 6.1.5 Publishing to `mavenLocal()` & Target Verification
 - **Publish Command (current layout)**:
   ```bash
-  cd /Users/luizvaldetaro/valdetaro/GepettoLabs
+  cd ~/valdetaro/GepettoLabs
   ./publishlocal
   ```
   (`publishlocal` runs `./gradlew publishToMavenLocal` in `circum`, `gclog`, `gepetto-utils`, `ads-lib`, in that order.) In Rev 5 all 4 modules were published (`BUILD SUCCESSFUL in 46s`). Verified presence of both `iossimulatorarm64` and `iosarm64` klib, metadata, and POM files under `~/.m2/repository/club/gepetto/`.
@@ -438,7 +466,25 @@ Correct dependency order (matches `GepettoLabs/publishlocal`):
 ---
 
 ## 6.2 Step 1: FunHouse `:shared:common` Module & Runtime Shims
-Path: `/Users/luizvaldetaro/valdetaro/FunHouse/shared/common`
+Path: `~/valdetaro/FunHouse/shared/common`
+
+### 6.2.0 Library Versions (do this first)
+In `FunHouse/gradle/libs.versions.toml`, use library versions that have iOS artifacts (see the table in Section 1):
+```toml
+gepettoUtilsVersion = "2.1.3"
+gcLogVersion = "0.1.2"
+gepettoAdsLib = "0.4.2"
+circumVersion = "2.1.2"
+```
+Until step 0.7 is published, `shared/common` must also declare `circum` and `gclog` directly, so that Gradle selects `circum 2.1.2` and `gclog 0.1.2` instead of the `2.1.1` / `0.1.1` that `gepetto-utils 2.1.3` and `gcadslib 0.4.2` request. `shared/common/build.gradle.kts` already has `api(libs.gepetto.gclog)`; add `api(libs.circum)` to `commonMain` dependencies. (`composeApp` already declares `libs.circum`.) After step 0.7, bump to the republished versions; the extra `api(libs.circum)` can then stay or go.
+
+Check the result after step 1.1 adds the iOS targets:
+```bash
+./gradlew :shared:common:dependencies --configuration iosSimulatorArm64CompileKlibraries | grep club.gepetto
+```
+Every `club.gepetto` line must resolve to a version from the table (look for `2.1.1 -> 2.1.2` and `0.1.1 -> 0.1.2`), with no `FAILED`.
+
+Run the regression check in step 1.10 after the bump: the new library versions also apply to Android, Desktop and Web.
 
 ### 6.2.1 `build.gradle.kts` Updates
 Add iOS targets to `shared/common/build.gradle.kts`.
@@ -925,7 +971,7 @@ actual fun playDice() {}
 ---
 
 ## 6.3 Step 2: FunHouse 20 Feature Game Modules
-Path: `/Users/luizvaldetaro/valdetaro/FunHouse/feature/*`
+Path: `~/valdetaro/FunHouse/feature/*`
 
 Add iOS targets to all 20 feature modules in `feature/*/build.gradle.kts`:
 ```kotlin
@@ -949,7 +995,7 @@ kotlin {
 ---
 
 ## 6.4 Step 3: FunHouse Engine Networking & Concurrency (`feature:funhouse-engine-kotlin`)
-Path: `/Users/luizvaldetaro/valdetaro/FunHouse/feature/funhouse-engine-kotlin`
+Path: `~/valdetaro/FunHouse/feature/funhouse-engine-kotlin`
 
 ### 6.4.1 `ConcurrencyHelpersIos.kt`
 ```kotlin
@@ -1044,7 +1090,7 @@ When iOS multiplayer is implemented later: advertise and browse `_funhouse-game.
 ---
 
 ## 6.5 Step 4: `:composeApp` Module & `iosApp` Xcode Project Wrapper
-Path: `/Users/luizvaldetaro/valdetaro/FunHouse/composeApp`
+Path: `~/valdetaro/FunHouse/composeApp`
 
 ### 6.5.1 Update `composeApp/build.gradle.kts`
 ```kotlin
@@ -1228,7 +1274,7 @@ struct ContentView: UIViewControllerRepresentable {
 
 Generate and build:
 ```bash
-cd /Users/luizvaldetaro/valdetaro/FunHouse/iosApp
+cd ~/valdetaro/FunHouse/iosApp
 xcodegen
 xcodebuild -project iosApp.xcodeproj -scheme iosApp \
            -destination 'platform=iOS Simulator,name=iPhone 17' \
@@ -1268,10 +1314,17 @@ Any agent picking up this plan can execute the phases sequentially using these e
 - [x] 0.2: Add iOS targets, `applyDefaultHierarchyTemplate()`, `ktor-client-darwin`, and implement 11 actual files (`PlatformFile.ios.kt`, `PlatformBitmap.ios.kt`, `PlatformHttpClient.ios.kt`, `GcCurrentTimeMillis.ios.kt`, `Actuals.ios.kt`, `GcQrCodeScanner.ios.kt`, `ImageActuals.ios.kt`, `WebComposeUtils.ios.kt`, `Dispatcher.ios.kt`, `Utils.ios.kt`, `GcAppInfo.ios.kt`) in `gepetto-utils/gepetto-utils`.
 - [x] 0.3: Add iOS targets and implement `GcLog.kt` (in `package club.gepetto`) with regex format specifiers and safe `NSLog("%s", ...)` in `gepetto-utils/gclog`.
 - [x] 0.4: Add iOS targets and implement `Actuals.ios.kt` (with persistent `NSUserDefaults` first-run) and `ActualsUi.ios.kt` in `gepetto-utils/ads-lib`.
-- [x] 0.5: Run `./gradlew --no-daemon publishToMavenLocal` inside `/Users/luizvaldetaro/valdetaro/gepetto-utils` and verify artifacts under `~/.m2/repository/club/gepetto/`.
+- [x] 0.5: Run `./gradlew --no-daemon publishToMavenLocal` inside `~/valdetaro/gepetto-utils` and verify artifacts under `~/.m2/repository/club/gepetto/`.
 - [x] 0.6: Verify regression-free compilation: `./gradlew --no-daemon compileDebugKotlinAndroid compileKotlinDesktop compileKotlinWasmJs` and `./gradlew --no-daemon compileKotlinIosSimulatorArm64 compileKotlinIosArm64`.
+- [ ] 0.7: Fix internal dependency versions in the libraries and republish (BUG-020). Work in `~/valdetaro/GepettoLabs`:
+  - `gepetto-utils/gradle/libs.versions.toml`: `circumVersion = "2.1.2"`. Bump `gepetto-utils/gepetto-utils/gradle.properties` `VERSION_NAME` to `2.1.4`.
+  - `ads-lib/gradle/libs.versions.toml`: `gepettoUtilsVersion = "2.1.4"`, `gcLogVersion = "0.1.2"`. Bump `ads-lib/ads-lib/gradle.properties` `VERSION_NAME` to `0.4.3`.
+  - Publish to mavenLocal (`./publishlocal`), then to Maven Central.
+  - Check the published iOS `.module` files: `gepetto-utils-iosarm64-2.1.4.module` must require `circum 2.1.2`; `gcadslib-iosarm64-0.4.3.module` must require `gepetto-utils 2.1.4` and `gclog 0.1.2`.
+  - Library change rule: build all targets of Lap Counter, Toy Collection, FunHouse and Scanner with the new versions.
 
 ### Phase 1: FunHouse `:shared:common` Module & Shims
+- [ ] 1.0: Bump the library pins in `FunHouse/gradle/libs.versions.toml` to versions with iOS artifacts, and add `api(libs.circum)` to `shared/common` (see 6.2.0). After 1.1, confirm the iOS dependency report shows no `2.1.1`/`0.1.1` versions left and no failures.
 - [ ] 1.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64` only) and `-Xallow-kotlin-package` to `FunHouse/shared/common/build.gradle.kts`.
 - [ ] 1.2: Implement `java.io.File` (binary-safe `readBytes`/`copyTo`), `BufferedReader`, `BufferedWriter`, `FileReader`, `FileWriter`, `IOException`, `PrintWriter`, `Serializable` shims in `src/iosMain/kotlin/java/io/`.
 - [ ] 1.3: Implement `java.util.Random` (seed honored) and `Locale` in `src/iosMain/kotlin/java/util/`.
@@ -1309,12 +1362,30 @@ Any agent picking up this plan can execute the phases sequentially using these e
 - [ ] 4.8: Run each text game (Eliza, Adventure, Castle, Dinkum, Chimaera, Wizard's Castle, FunHouse, Wander) with the same commands as the desktop baseline and compare the output.
 - [ ] 4.9: Hide any game that does not work on iOS before Phase 6 (Guideline 2.1).
 
-### Phase 5: Google Mobile Ads (AdMob) iOS Integration (Monetization)
-- [ ] 5.1: Add Google Mobile Ads SDK (`Google-Mobile-Ads-SDK`) via Swift Package Manager to `iosApp.xcodeproj`.
-- [ ] 5.2: Configure `GADApplicationIdentifier` in `iosApp/Info.plist`.
-- [ ] 5.3: Add `NSUserTrackingUsageDescription` (ATT prompt) and `SKAdNetworkItems` to `iosApp/Info.plist`.
-- [ ] 5.4: Implement the UMP consent form (EEA/UK), then the ATT authorization trigger, in `iOSApp.swift`.
-- [ ] 5.5: Wire `AdBannerView` bridge into `iosMain` and test with Google's iOS Test Ad Unit ID.
+### Phase 5: Analytics & Google Mobile Ads (AdMob) on iOS (`gcadslib`)
+Today every `gcadslib` iOS function is a no-op (6.1.4). FunHouse on Android uses Firebase Analytics (`initAnalyticsAndAds` in `App.kt`, `AnalyticsTracker.logScreenView` in `FunHouseIntentProcessor`) and initializes AdMob, but it shows no ad composables. So analytics (5A) is the part that FunHouse uses; ads (5B) are needed only if FunHouse starts to show ads.
+
+Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 6.1.4). Instead:
+- In `GepettoLabs/ads-lib/ads-lib/src/iosMain`, declare an interface that Swift can implement, for example `interface IosAdsBridge { fun initAnalytics(); fun logEvent(name: String, params: Map<String, Any>); fun initAds(); fun bannerView(adUnitId: String, sizeName: String): platform.UIKit.UIView? }`, and a setter `fun setIosAdsBridge(bridge: IosAdsBridge)`.
+- The iOS actuals forward to the bridge if one is set, and stay no-ops if not. Other apps that use `gcadslib` keep working without a bridge.
+- Ad composables use `UIKitView` to show the `UIView` that the bridge returns.
+- `iosApp` implements the bridge in Swift with the SDKs from Swift Package Manager and calls `setIosAdsBridge` in `iOSApp.swift` before it creates `MainViewController`.
+- This is a library change: bump `gcadslib`, publish, and build all targets of Lap Counter, Toy Collection, FunHouse and Scanner.
+
+**5A: Firebase Analytics**
+- [ ] 5A.1: Add the bridge interface and forwarding actuals (`initAnalytics`, `initAnalyticsAndAds`, all `AnalyticsTracker` methods) to `ads-lib` iOS code; publish a new `gcadslib` version; bump FunHouse.
+- [ ] 5A.2: Register an iOS app in the Firebase project; add `GoogleService-Info.plist` to `iosApp` (handle it in git the same way as `composeApp/google-services.json`, which is tracked today).
+- [ ] 5A.3: Add `FirebaseAnalytics` through Swift Package Manager (`project.yml`), implement the analytics half of the bridge, and call `FirebaseApp.configure()` in `iOSApp.swift`.
+- [ ] 5A.4: Verify screen-view events in Firebase DebugView (`-FIRDebugEnabled` launch argument in the simulator).
+- [ ] 5A.5: Update `PrivacyInfo.xcprivacy` collected data types, the App Privacy answers (4.3.D) and the privacy policy.
+
+**5B: AdMob (only if FunHouse shows ads)**
+- [ ] 5B.1: Add Google Mobile Ads SDK (`Google-Mobile-Ads-SDK`) via Swift Package Manager to `iosApp` (`project.yml`).
+- [ ] 5B.2: Configure `GADApplicationIdentifier` in `iosApp/Info.plist`.
+- [ ] 5B.3: Add `NSUserTrackingUsageDescription` (ATT prompt) and `SKAdNetworkItems` to `iosApp/Info.plist`.
+- [ ] 5B.4: Implement the UMP consent form (EEA/UK), then the ATT authorization trigger, in `iOSApp.swift`.
+- [ ] 5B.5: Add the ads half of the bridge to `ads-lib` (`initMobileAds`, ad composables through `UIKitView`); publish; bump FunHouse.
+- [ ] 5B.6: Implement the ads half of the bridge in Swift (`GADBannerView`) and test with Google's iOS test ad unit IDs.
 
 ### Phase 6: App Store Connect & Distribution Preparation
 - [ ] 6.1: Create Apple Developer Account ($99/year individual enrollment).
@@ -1322,7 +1393,7 @@ Any agent picking up this plan can execute the phases sequentially using these e
 - [ ] 6.3: Capture simulator screenshots (`Cmd + S`) for 6.9" iPhone (iPhone 17 Pro Max) and 13" iPad.
 - [ ] 6.4: Complete Age Rating questionnaire (declaring Simulated Gambling for Casino games; ratings are 4+/9+/13+/16+/18+).
 - [ ] 6.4b: Confirm `PrivacyInfo.xcprivacy` is in the app target and matches the APIs in use (Xcode → Product → Archive → Generate Privacy Report).
-- [ ] 6.5: Complete App Store Privacy questionnaire: Declare Tracking/Identifiers/Diagnostics for Google AdMob.
+- [ ] 6.5: Complete App Store Privacy questionnaire to match what Phase 5 wired: "Data Not Collected" if Phase 5 is not done; analytics data types for 5A; Tracking/Identifiers/Diagnostics for 5B (AdMob).
 - [ ] 6.6: Publish Privacy Policy URL.
 - [ ] 6.7: Create release archive via Xcode and submit to TestFlight.
 
@@ -1338,6 +1409,7 @@ Any agent picking up this plan can execute the phases sequentially using these e
 | 2026-09-18 | Review Agent | Rev 4: Comprehensive audit & update: (1) Synchronized with recent JDK 21 / Kotlin 2.4.20 / Compose 1.12.0 migrations; (2) Fixed `gclog` package mismatch (`club.gepetto`); (3) Corrected `circumIntentProcessor` signature with `@Composable` and `koinInject`; (4) Supplied complete expect/actual stubs for `ads-lib` matching `ExpectationsUi.kt`; (5) Documented full `gepetto-utils` iOS actuals (`PlatformFile`, `createPlatformHttpClient` with `ktor-client-darwin`, `PlatformBitmap`); (6) Reordered Phase 0 build order (`circum` -> `gepetto-utils` -> `gclog` -> `ads-lib`); (7) Added missing `java.io.*` and `Thread` shims to allow 20 game modules to compile; (8) Fixed runtime `ClassCastException` on `AppData.gameFolderFile` by using `File(gamePath)`; (9) Fixed Koin re-initialization crash with `GlobalContext.getOrNull()`; (10) Added automated Python generator for `iosApp.xcodeproj`. |
 | 2026-09-18 | Execution Agent | Rev 5: Phase 0 Completed & Verified. Added modern Apple iOS targets (`iosArm64`, `iosSimulatorArm64`) to all 4 libraries in `gepetto-utils` (`circum:2.1.1`, `gepetto-utils:2.1.1`, `gclog:0.1.1`, `gcadslib:0.4.1`), created all 15 native iOS actual files, published all klibs and artifacts to `mavenLocal()`, verified existing Android/Desktop/WasmJs and iOS targets cleanly without regressions. Advanced roadmap to Phase 1. |
 | 2026-11-13 | Audit Agent | Rev 6: Audit against the codebase. (1) Library paths moved to `GepettoLabs/` (4 standalone projects); corrected build order (gclog has no deps); iOS libs confirmed on Maven Central. (2) Removed `iosX64` from all code samples (contradicted BUG-011). (3) Completed iOS shims: `InterruptedException(String)`, `System.err`, full `Math`, `removeIf`, `ticker`, seeded `Random`, binary-safe `File.readBytes/copyTo`, chunked `Thread.sleep`; added usage table and wasm-parity rule. (4) `installFile` now uses `Res.readBytes` (old bundle paths missed `composeResources/`). (5) Removed invalid `export(project(":shared:common"))`. (6) Version code from generated `CommonConfig.iosVersionCode`; set `GcAppInfo.appPackageFolder`. (7) `gcSynchronized` uses atomicfu lock, not `objc_sync_enter`. (8) Bonjour type `_funhouse-game._tcp` to match Android. (9) Replaced non-functional Python generator with XcodeGen `project.yml`. (10) Added `PrivacyInfo.xcprivacy`, UMP consent, new App Store age ratings and screenshot sizes; Guideline 4.7 reference corrected. (11) Toolchain: Xcode 27.2, Kotlin 2.4.21, app 2.1.64/164. (12) Expanded Phase 1–4 checklists. |
+| 2026-11-22 | Audit Agent | Rev 7: Gepetto library gaps. (1) Checked Maven Central: only `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2/2.1.3`, `gcadslib 0.4.2` have iOS artifacts; FunHouse pins older versions (BUG-021, new step 1.0 and 6.2.0). (2) Published iOS artifacts depend on `circum 2.1.1` / `gclog 0.1.1`, which have no iOS artifacts (BUG-020, new step 0.7). (3) Documented that `gcadslib` is a no-op on iOS (BUG-022); Phase 5 split into 5A Firebase Analytics and 5B AdMob, with a Swift bridge registered from `iosApp`, and library-side tasks. (4) Paths changed to `~/valdetaro` so the plan works on every machine. (5) Fixed TOC link for 6.1, stale BUG-002 lock note and BUG-003 rating values. |
 
 ---
 
@@ -1346,8 +1418,8 @@ Any agent picking up this plan can execute the phases sequentially using these e
 | ID | Module / Component | Description | Status | Workaround / Resolution |
 |---|---|---|---|---|
 | BUG-001 | `gepetto-utils` | iOS targets not declared in `gepetto-utils` library | Resolved in Phase 0 | Implemented `iosArm64()` and `iosSimulatorArm64()` in all 4 libraries and published to `mavenLocal()` (now also on Maven Central). |
-| BUG-002 | `funhouse-engine-kotlin` | Platform-specific WebSocket & Concurrency code on JVM/Android | Open (Phase 2) | Implement Coroutine Channel queue, usleep, `objc_sync_enter/exit`, and stubs for discovery/sockets. |
-| BUG-003 | App Store Review | Risk of rejection due to undeclared casino games | Documented (Phase 6) | Declare "Simulated Gambling" in Age Rating questionnaire (12+/17+ rating). |
+| BUG-002 | `funhouse-engine-kotlin` | Platform-specific WebSocket & Concurrency code on JVM/Android | Open (Phase 2) | Implement Coroutine Channel queue, usleep, an atomicfu lock (not `objc_sync_enter/exit`, see BUG-017), and stubs for discovery/sockets. |
+| BUG-003 | App Store Review | Risk of rejection due to undeclared casino games | Documented (Phase 6) | Declare "Simulated Gambling" in Age Rating questionnaire (expect 13+ or higher; scale is 4+/9+/13+/16+/18+). |
 | BUG-004 | App Store Review | Risk of rejection if "Tetric" infringes Tetris trademark | Documented (Phase 6) | Ensure `AppData.secretGamesEnabled = false` for release builds. |
 | BUG-005 | Google AdMob iOS | Crash on launch if GADApplicationIdentifier is missing | Documented (Phase 5) | Ensure valid GADApplicationIdentifier key is present in Info.plist. |
 | BUG-006 | `circum` | `circumIntentProcessor` signature mismatch | Resolved in Rev 4 | Use `@Composable actual inline fun <reified CIP : CircumViewModel> circumIntentProcessor(initialState: Any?, initialCommand: Any?): CIP` with `koinInject`. |
@@ -1364,5 +1436,8 @@ Any agent picking up this plan can execute the phases sequentially using these e
 | BUG-017 | `funhouse-engine-kotlin` | `objc_sync_enter` on Kotlin objects is not a reliable lock. | Fixed in plan (Rev 6) | atomicfu reentrant lock. |
 | BUG-018 | `iosApp` | Rev 4 Python generator never wrote `project.pbxproj`. | Fixed in plan (Rev 6) | XcodeGen `project.yml`. |
 | BUG-019 | App Store | Missing privacy manifest (NSUserDefaults, file timestamps are required-reason APIs). | Fixed in plan (Rev 6) | `PrivacyInfo.xcprivacy` in 4.3.E.2. |
+| BUG-020 | `gepetto-utils`, `ads-lib` (published) | iOS artifacts declare internal dependencies without iOS variants: `gepetto-utils 2.1.3` → `circum 2.1.1`; `gcadslib 0.4.2` → `gepetto-utils 2.1.2`, `gclog 0.1.1`. iOS dependency resolution fails unless the consumer declares newer versions. | Open (step 0.7) | Workaround: declare `circum 2.1.2` and `gclog 0.1.2` directly in the consumer (6.2.0). Fix: update library catalogs and republish (`gepetto-utils 2.1.4`, `gcadslib 0.4.3`). |
+| BUG-021 | FunHouse catalog | FunHouse pins `circum 2.1.1`, `gclog 0.1.1`, `gcadslib 0.4.1`; these have no iOS artifacts. | Open (step 1.0) | Bump to `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2` (or the 0.7 versions). |
+| BUG-022 | `gcadslib` iOS | All ads and analytics functions are empty on iOS (only `checkFirstRun` works). Android FunHouse sends Firebase Analytics events; iOS sends none. | Open (Phase 5) | Accept for Phases 1–4 and declare "Data Not Collected". Phase 5: Swift bridge registered from `iosApp`. |
 
 *(Agents executing this plan: Add new entries above whenever a bug or obstacle is encountered during implementation)*
