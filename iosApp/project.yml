@@ -3,6 +3,7 @@
 name: iosApp
 options:
   bundleIdPrefix: com.gepetto
+  developmentLanguage: en
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -30,6 +31,10 @@ targets:
         # and stops the app if it is missing (plan BUG-026). It also enables 120 Hz on ProMotion screens.
         CADisableMinimumFrameDurationOnPhone: true
         UILaunchScreen: {}
+        # Multiplayer (Ktor WebSockets on port 8082 and a subnet scan for a host). Without this key iOS
+        # blocks connections to other devices. Translations: iosApp/<lang>.lproj/InfoPlist.strings.
+        NSLocalNetworkUsageDescription: FunHouse uses the local network to find other players and to play multiplayer adventure games with them.
+        CFBundleLocalizations: [en, de, es, fr, it, pt]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

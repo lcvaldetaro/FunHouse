@@ -1,11 +1,52 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.funhouse.feature.funhouseenginekotlin.util
 
+import club.gepetto.GcLog
+import io.ktor.network.selector.SelectorManager
+import io.ktor.network.sockets.aSocket
+import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.locks.reentrantLock
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.atomicfu.locks.withLock
+import kotlinx.cinterop.CPointerVar
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.pointed
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.reinterpret
+import kotlinx.cinterop.toLong
+import kotlinx.cinterop.toKString
+import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import platform.Foundation.NSThread
+import platform.darwin.freeifaddrs
+import platform.darwin.getifaddrs
+import platform.darwin.ifaddrs
+import platform.darwin.inet_ntop
+import platform.posix.AF_INET
+import platform.posix.IFF_LOOPBACK
+import platform.posix.IFF_UP
+import platform.posix.INET_ADDRSTRLEN
+import platform.posix.pthread_self
+import platform.posix.sockaddr_in
+
+// One process-wide reentrant lock (do NOT use objc_sync_enter/exit on Kotlin objects, iOS plan BUG-017).
+// The engine runs every game command under gcSynchronized(this), so one lock behaves like desktop.
+private val engineLock = reentrantLock()
+
+actual fun <R> gcSynchronized(lock: Any, block: () -> R): R = engineLock.withLock(block)
 
 actual class GcConcurrentMap<K, V> actual constructor() {
     private val map = mutableMapOf<K, V>()
@@ -39,57 +80,147 @@ actual class GcQueue<T> actual constructor() {
     }
 }
 
-// Plain field: correct only while multiplayer is stubbed on iOS (one player). Real per-thread
-// storage is required before iOS multiplayer is enabled (see iOS plan 6.4.1).
+// Per-thread value, like java.lang.ThreadLocal: each player thread keeps its own active player index.
 actual class GcThreadLocal<T> actual constructor() {
-    private var value: T? = null
-    actual fun get(): T? = value
+    private val lock = reentrantLock()
+    private val values = mutableMapOf<ULong, T>()
+    private fun threadKey(): ULong = pthread_self().toLong().toULong()
+    actual fun get(): T? = lock.withLock { values[threadKey()] }
     actual fun set(value: T) {
-        this.value = value
+        lock.withLock { values[threadKey()] = value }
     }
 }
 
 actual fun <T> gcThreadLocal(initial: () -> T): GcThreadLocal<T> =
     GcThreadLocal<T>().apply { set(initial()) }
 
-actual class GcThreadRef(val job: Job? = null) {
+// A real thread per gcThread call, like desktop: the block runs in runBlocking on its own NSThread,
+// so GcThreadLocal and isCurrentThread() work. interrupt() cancels the coroutine, which ends a
+// blocked GcQueue.take() (desktop: Thread.interrupt()).
+actual class GcThreadRef internal constructor() {
+    internal var thread: NSThread? = null
+    private val job = atomic<Job?>(null)
+    private val interrupted = atomic(false)
+
+    internal fun attach(j: Job) {
+        job.value = j
+        if (interrupted.value) j.cancel()
+    }
+
     actual fun interrupt() {
-        job?.cancel()
+        interrupted.value = true
+        job.value?.cancel()
     }
 }
 
-actual fun GcThreadRef.isCurrentThread(): Boolean = true
+actual fun GcThreadRef.isCurrentThread(): Boolean {
+    val t = thread ?: return false
+    return NSThread.currentThread.isEqual(t)
+}
 
 actual fun gcThread(name: String, block: suspend () -> Unit): GcThreadRef {
-    val job = CoroutineScope(Dispatchers.Default).launch {
+    val ref = GcThreadRef()
+    val t = NSThread(block = {
         try {
-            block()
+            runBlocking {
+                coroutineContext[Job]?.let { ref.attach(it) }
+                block()
+            }
         } catch (t: Throwable) {
-            club.gepetto.GcLog.e("gcThread $name ended with an exception", t)
+            GcLog.d("gcThread $name ended: ${t.message}")
+        }
+    })
+    t.name = name
+    t.stackSize = 8uL * 1024uL * 1024uL // the classic engines recurse; the 512 KB default is small
+    ref.thread = t
+    t.start()
+    return ref
+}
+
+// IPv4 addresses of the active, non-loopback interfaces (desktop: NetworkInterface).
+actual fun getLocalIps(): List<String> {
+    val ips = mutableListOf<String>()
+    memScoped {
+        val list = alloc<CPointerVar<ifaddrs>>()
+        if (getifaddrs(list.ptr) != 0) return ips
+        try {
+            var current = list.value
+            while (current != null) {
+                val ifa = current.pointed
+                val addr = ifa.ifa_addr
+                val flags = ifa.ifa_flags.toInt()
+                if (addr != null && addr.pointed.sa_family.toInt() == AF_INET &&
+                    (flags and IFF_UP) != 0 && (flags and IFF_LOOPBACK) == 0
+                ) {
+                    val buffer = allocArray<ByteVar>(INET_ADDRSTRLEN)
+                    val sin = addr.reinterpret<sockaddr_in>()
+                    if (inet_ntop(AF_INET, sin.pointed.sin_addr.ptr, buffer, INET_ADDRSTRLEN.toUInt()) != null) {
+                        ips.add(buffer.toKString())
+                    }
+                }
+                current = ifa.ifa_next
+            }
+        } finally {
+            freeifaddrs(list.value)
         }
     }
-    return GcThreadRef(job)
+    return ips.distinct()
 }
 
-// Do NOT use objc_sync_enter/exit on Kotlin objects (iOS plan BUG-017). One process-wide reentrant
-// lock: coarse, but safe; the engine only locks short sections, and nested calls re-enter.
-private val engineLock = reentrantLock()
-
-actual fun <R> gcSynchronized(lock: Any, block: () -> R): R {
-    engineLock.lock()
+private suspend fun canConnect(selector: SelectorManager, ip: String, port: Int, timeoutMs: Long): Boolean =
     try {
-        return block()
+        withTimeout(timeoutMs) {
+            aSocket(selector).tcp().connect(ip, port).close()
+        }
+        true
+    } catch (e: Throwable) {
+        false
+    }
+
+// Same 200 ms limit as desktop.
+actual fun isHostPortAvailable(ip: String, port: Int): Boolean = runBlocking {
+    val selector = SelectorManager(Dispatchers.Default)
+    try {
+        canConnect(selector, ip, port, 200)
     } finally {
-        engineLock.unlock()
+        selector.close()
     }
 }
 
-actual fun getLocalIps(): List<String> = emptyList()
-
-actual fun isHostPortAvailable(ip: String, port: Int): Boolean = false
-
+// Same as desktop: probe the /24 subnet with up to 32 connections at a time, report the first
+// host that accepts a connection, and return after about 3 seconds.
 actual fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
-    // No multiplayer on iOS yet.
+    val parts = myIp.split(".")
+    if (parts.size != 4) return
+    val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
+    val candidates = (1..254).map { "$prefix$it" }.filter { it != myIp }
+    val hostFound = atomic(false)
+    runBlocking {
+        val selector = SelectorManager(Dispatchers.Default)
+        try {
+            withTimeoutOrNull(3_000) {
+                coroutineScope {
+                    val permits = Semaphore(32)
+                    for (ip in candidates) {
+                        launch(Dispatchers.Default) {
+                            permits.withPermit {
+                                if (!hostFound.value && canConnect(selector, ip, networkPort, 200) &&
+                                    hostFound.compareAndSet(false, true)
+                                ) {
+                                    onHostDiscovered(ip)
+                                    this@coroutineScope.cancel()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // A host was found: the remaining probes were cancelled.
+        } finally {
+            selector.close()
+        }
+    }
 }
 
 actual fun gcSleep(ms: Long) {

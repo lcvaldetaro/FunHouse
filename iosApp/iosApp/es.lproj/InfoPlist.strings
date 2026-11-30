@@ -1,0 +1,2 @@
+/* Shown by iOS when FunHouse first connects to another device for multiplayer games. */
+"NSLocalNetworkUsageDescription" = "FunHouse usa la red local para encontrar a otros jugadores y jugar con ellos juegos de aventura multijugador.";

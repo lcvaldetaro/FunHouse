@@ -108,6 +108,6 @@ actual fun clearTerminalText() {}
 
 actual val isWebTarget: Boolean = false
 
-// false until iOS multiplayer exists: sockets and discovery are stubs, so a Multiplayer
-// category would not work (iOS plan BUG-027).
-actual val isLocalWebSocketSupported: Boolean = false
+// iOS multiplayer uses Ktor WebSockets and a subnet scan, like desktop (feature/funhouse-engine-kotlin iosMain).
+// Info.plist must keep NSLocalNetworkUsageDescription, or iOS blocks connections to other devices.
+actual val isLocalWebSocketSupported: Boolean = true

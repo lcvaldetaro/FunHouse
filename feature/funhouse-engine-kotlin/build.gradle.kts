@@ -68,6 +68,10 @@ kotlin {
         iosMain.dependencies {
             // Reentrant lock for gcSynchronized on iOS (iOS plan BUG-017).
             implementation(libs.kotlinx.atomicfu)
+            // Multiplayer on iOS: WebSocket client and server (Java-WebSocket is JVM-only).
+            implementation(libs.ktor.client.cio)
+            implementation(libs.ktor.server.cio)
+            implementation(libs.ktor.server.websockets)
         }
         val commonTest by getting {
             dependencies {
