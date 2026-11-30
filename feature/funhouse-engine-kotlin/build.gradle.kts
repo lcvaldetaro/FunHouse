@@ -79,6 +79,7 @@ kotlin {
 
 }
 
-// commonTest reads game files from a Mac path relative to the module and from the desktop classpath;
-// it cannot run in the iOS simulator (iOS plan BUG-030). The tests run on desktop (desktopTest).
-tasks.matching { it.name == "iosSimulatorArm64Test" }.configureEach { enabled = false }
+// commonTest uses JVM-only APIs (java.lang) and reads game files from a Mac path relative to the module;
+// it can neither compile nor run for iOS (iOS plan BUG-030). The tests run on desktop (desktopTest).
+// Turns off the iOS test compile, link and run tasks.
+tasks.matching { it.name.contains("Test") && it.name.contains("Ios") }.configureEach { enabled = false }

@@ -5,7 +5,7 @@
 > **Workspace**: `~/valdetaro`  
 > **Document Location**: `.agents/IOS_PORT_PLAN.md`  
 > **Last Updated**: 2026-11-30 (Rev 9.1 — added iPhone 16 device testing (3.5, steps 4.10–4.12, 6.8). Rev 9 — Review against the code: fixed 4 plan errors that stop the build or crash the app (BUG-023 to BUG-026) and 4 runtime errors (BUG-027 to BUG-030); re-checked library versions and iOS dependency availability)  
-> **Current Phase**: Phase 1 (Core Models & Shims in :shared:common) — step 1.0 done; next is step 1.1
+> **Current Phase**: Phase 4 — Phases 1–3 done and steps 4.1–4.7 verified on the iPhone 17 simulator (2026-11-30, Rev 10). Next: 4.8 (baseline comparison), then 4.10–4.12 (iPhone 16, needs the code owner). Step 0.7 is still open. Nothing is committed yet.
 
 ---
 
@@ -164,7 +164,7 @@ Once the iOS target and Xcode project are set up:
    ```
    > [!NOTE]
    > For physical device testing, use `./gradlew :composeApp:linkDebugFrameworkIosArm64`.
-   > The output framework is located at: `composeApp/build/bin/iosSimulatorArm64/debugFramework/ComposeApp.framework`.
+   > The output framework is located at: `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework`.
 
 2. **Build and Run via Terminal (`xcodebuild` + `simctl`)**:
    ```bash
@@ -951,6 +951,9 @@ fun ticker(
   ```
 
 ### 6.2.3 Platform Helpers & Game Sounds Actuals
+> [!NOTE]
+> Implemented on 2026-11-30 (Rev 10). The code in `shared/common/src/iosMain` is now the source of truth; small differences from the listings below: `loadImageBitmapFromFile` uses the common `decodeToImageBitmap()` (Compose Resources) instead of Skia, and the terminal-text functions are no-ops as on desktop.
+
 All paths below are under `shared/common/src/iosMain/kotlin/`, in the same folders as the desktop and wasm actuals.
 
 1. `com/funhouse/shared/common/utils/PlatformHelpersIos.kt`:
@@ -1154,7 +1157,8 @@ kotlin {
 > **Engine tests on iOS (BUG-030).** `funhouse-engine-kotlin` and `wander-engine-kotlin` have `commonTest` sources. When those modules get iOS targets, Gradle also creates `iosSimulatorArm64Test`, which runs these tests in the simulator, and `check` / `allTests` include it. The tests cannot pass there: they set `AppData.packageFolder = "../shared/common/src/commonMain/composeResources/files"` (a path relative to the module folder on the Mac) and load game files through `readAssetFile`, which reads the desktop classpath. Do not change the tests. Turn off the iOS test task in both modules' `build.gradle.kts`:
 > ```kotlin
 > // commonTest reads game files from a Mac path relative to the module; it cannot run in the simulator (iOS plan BUG-030).
-> tasks.matching { it.name == "iosSimulatorArm64Test" }.configureEach { enabled = false }
+> // Turns off the iOS test compile, link and run tasks: commonTest also uses java.lang, so it does not even compile for iOS.
+> tasks.matching { it.name.contains("Test") && it.name.contains("Ios") }.configureEach { enabled = false }
 > ```
 > The engine tests stay on desktop (`desktopTest`), as before.
 
@@ -1318,8 +1322,12 @@ kotlin {
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
+            // Must equal the Gradle project name (BUG-033): Kotlin 2.4 embedAndSignAppleFrameworkForXcode
+            // copies the framework into the app as "<project name>.framework"; the iOS file system is case-sensitive.
+            baseName = "composeApp"
+            // Dynamic (BUG-032): embedAndSign copies the framework into the app's Frameworks folder;
+            // a static framework there (an ar archive) makes the app fail to install.
+            isStatic = false
             // No export(...): composeApp declares :shared:common as `implementation`, and export()
             // requires an `api` dependency (the build fails otherwise). Swift only calls
             // MainViewController(), so nothing needs to be exported.
@@ -1352,7 +1360,7 @@ import com.gepetto.funhouse.models.installAssetFiles
 import com.gepetto.funhouse.ui.main.MainView
 import club.gepetto.utils.GcAppInfo
 import club.gepetto.GcLog
-import org.koin.core.context.GlobalContext
+import org.koin.mp.KoinPlatformTools
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import com.gepetto.funhouse.intentprocessors.FunHouseIntentProcessor
@@ -1360,7 +1368,8 @@ import java.io.File
 
 fun MainViewController(): UIViewController {
     // 1. Guard Koin from re-initialization crashes
-    if (GlobalContext.getOrNull() == null) {
+    // org.koin.core.context.GlobalContext is JVM-only (BUG-031); KoinPlatformTools.defaultContext() is the common API.
+    if (KoinPlatformTools.defaultContext().getOrNull() == null) {
         startKoin {
             modules(module {
                 single { FunHouseIntentProcessor() }
@@ -1467,7 +1476,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(FUNHOUSE_BUNDLE_ID)   # = com.gepetto.gamescollection, set in Base.xcconfig
         TARGETED_DEVICE_FAMILY: "1,2"
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
-        OTHER_LDFLAGS: ["-framework", "ComposeApp"]
+        OTHER_LDFLAGS: ["-framework", "composeApp"]   # = baseName (BUG-033)
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     preBuildScripts:
       - name: Compile Kotlin Framework
@@ -1497,7 +1506,7 @@ FUNHOUSE_BUNDLE_ID = com.gepetto.gamescollection
 `iosApp/iosApp/iOSApp.swift`:
 ```swift
 import SwiftUI
-import ComposeApp
+import composeApp
 
 @main
 struct iOSApp: App {
@@ -1572,40 +1581,40 @@ Any agent picking up this plan can execute the phases sequentially using these e
 
 ### Phase 1: FunHouse `:shared:common` Module & Shims
 - [x] 1.0: Bump the library pins in `FunHouse/gradle/libs.versions.toml` to versions with iOS artifacts (commit `e7cc007`) and add `api(libs.circum)` to `shared/common` `commonMain` (done 2026-11-22, see 6.2.0). Remaining check, after 1.1: the iOS dependency report shows no `2.1.1`/`0.1.1` versions left and no failures.
-- [ ] 1.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64` only) to `FunHouse/shared/common/build.gradle.kts`, and add `-Xallow-kotlin-package` in the top-level `kotlin { compilerOptions { } }` block, not per target (BUG-023, see 6.2.1).
-- [ ] 1.2: Implement `java.io.File` (binary-safe `readBytes`/`copyTo`), `BufferedReader`, `BufferedWriter`, `FileReader`, `FileWriter`, `IOException`, `PrintWriter` (all overloads incl. `Float`/`Char`), `StreamTokenizer` (BUG-024), `Serializable` shims in `src/iosMain/kotlin/java/io/`. Start from a copy of the wasm `File.kt`.
-- [ ] 1.3: Implement `java.util.Random` (seed honored) and `Locale` in `src/iosMain/kotlin/java/util/`.
-- [ ] 1.4: Implement `Thread.sleep` (chunked), `InterruptedException(String)`, `System` (with `err`), and full `Math` (incl. `toRadians`, Long/Float/Double overloads) in `src/iosMain/kotlin/kotlin/`.
-- [ ] 1.5: Copy `kotlin/collections/CollectionsCompat.kt` (`removeIf`) and `kotlinx/coroutines/channels/TickerShim.kt` (`ticker`) from `wasmJsMain`. Do NOT copy `DispatchersIO.kt`.
-- [ ] 1.6: Implement `android/content/Context`, `MediaMocks`, `SuppressLint`, and `LocalContext` in `src/iosMain/kotlin/android/` and `androidx/`.
-- [ ] 1.7: Implement `PlatformHelpersIos.kt` (`readAssetFile` from the bundle first — BUG-029; `installFile` via `Res.readBytes` with the empty-file guard; `saveTextToFile` creates the parent folder; `isLocalWebSocketSupported = false` — BUG-027; lazy `AVSpeechSynthesizer`), `TimeHelpersIos.kt`, `BackHandlerIos.kt`, `CacheHelper.ios.kt`, and `jni/BaseKotlinGameSoundsIos.kt`.
-- [ ] 1.8: Diff the public declarations in `src/wasmJsMain/kotlin/{java,kotlin,kotlinx,android,androidx}` against `src/iosMain/kotlin/`; every shim used by common code must exist on iOS. Expected differences only: no `DispatchersIO.kt`, no `kotlin/concurrent/Thread.kt`, no `LinkedBlockingQueue`, no `Thread` companion helpers `setCurrentThread`/`register`/`interruptAll`.
-- [ ] 1.9: Verify compilation: `./gradlew :shared:common:compileIosMainKotlinMetadata :shared:common:compileKotlinIosSimulatorArm64 :shared:common:compileKotlinIosArm64` (the metadata task is the one that fails if the flag from 1.1 is set per target). Then, as an early check of the shims, add `iosArm64()` and `iosSimulatorArm64()` to these four modules now (this does part of step 2.1 early) and compile them: `./gradlew :feature:castle-kotlin:compileKotlinIosSimulatorArm64 :feature:classic-arcades:compileKotlinIosSimulatorArm64 :feature:colossal-cave-adventure-kotlin:compileKotlinIosSimulatorArm64 :feature:tetric:compileKotlinIosSimulatorArm64`.
-- [ ] 1.10: Regression check (rule 9): `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs`.
+- [x] 1.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64` only) to `FunHouse/shared/common/build.gradle.kts`, and add `-Xallow-kotlin-package` in the top-level `kotlin { compilerOptions { } }` block, not per target (BUG-023, see 6.2.1).
+- [x] 1.2: Implement `java.io.File` (binary-safe `readBytes`/`copyTo`), `BufferedReader`, `BufferedWriter`, `FileReader`, `FileWriter`, `IOException`, `PrintWriter` (all overloads incl. `Float`/`Char`), `StreamTokenizer` (BUG-024), `Serializable` shims in `src/iosMain/kotlin/java/io/`. Start from a copy of the wasm `File.kt`.
+- [x] 1.3: Implement `java.util.Random` (seed honored) and `Locale` in `src/iosMain/kotlin/java/util/`.
+- [x] 1.4: Implement `Thread.sleep` (chunked), `InterruptedException(String)`, `System` (with `err`), and full `Math` (incl. `toRadians`, Long/Float/Double overloads) in `src/iosMain/kotlin/kotlin/`.
+- [x] 1.5: Copy `kotlin/collections/CollectionsCompat.kt` (`removeIf`) and `kotlinx/coroutines/channels/TickerShim.kt` (`ticker`) from `wasmJsMain`. Do NOT copy `DispatchersIO.kt`.
+- [x] 1.6: Implement `android/content/Context`, `MediaMocks`, `SuppressLint`, and `LocalContext` in `src/iosMain/kotlin/android/` and `androidx/`.
+- [x] 1.7: Implement `PlatformHelpersIos.kt` (`readAssetFile` from the bundle first — BUG-029; `installFile` via `Res.readBytes` with the empty-file guard; `saveTextToFile` creates the parent folder; `isLocalWebSocketSupported = false` — BUG-027; lazy `AVSpeechSynthesizer`), `TimeHelpersIos.kt`, `BackHandlerIos.kt`, `CacheHelper.ios.kt`, and `jni/BaseKotlinGameSoundsIos.kt`.
+- [x] 1.8: Diff the public declarations in `src/wasmJsMain/kotlin/{java,kotlin,kotlinx,android,androidx}` against `src/iosMain/kotlin/`; every shim used by common code must exist on iOS. Expected differences only: no `DispatchersIO.kt`, no `kotlin/concurrent/Thread.kt`, no `LinkedBlockingQueue`, no `Thread` companion helpers `setCurrentThread`/`register`/`interruptAll`.
+- [x] 1.9: Verify compilation: `./gradlew :shared:common:compileIosMainKotlinMetadata :shared:common:compileKotlinIosSimulatorArm64 :shared:common:compileKotlinIosArm64` (the metadata task is the one that fails if the flag from 1.1 is set per target). Then, as an early check of the shims, add `iosArm64()` and `iosSimulatorArm64()` to these four modules now (this does part of step 2.1 early) and compile them: `./gradlew :feature:castle-kotlin:compileKotlinIosSimulatorArm64 :feature:classic-arcades:compileKotlinIosSimulatorArm64 :feature:colossal-cave-adventure-kotlin:compileKotlinIosSimulatorArm64 :feature:tetric:compileKotlinIosSimulatorArm64`.
+- [x] 1.10: Regression check (rule 9): `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs`.
 
 ### Phase 2: Feature Modules (20 Games)
-- [ ] 2.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64`) to the remaining 15 feature `build.gradle.kts` files (19 modules have no platform source sets; 4 of them were done in 1.9). In `wander-engine-kotlin`, also turn off `iosSimulatorArm64Test` (BUG-030, see 6.3).
-- [ ] 2.2: Add iOS targets to `feature/funhouse-engine-kotlin/build.gradle.kts`, plus atomicfu (via the catalog) in `iosMain`, and turn off `iosSimulatorArm64Test` (BUG-030).
-- [ ] 2.3: Implement `ConcurrencyHelpersIos.kt` (atomicfu lock, not `objc_sync_enter`), `DiscoveryHelperIos.kt`, and `GameSocketIos.kt` (the stub code in 6.4.2, not a copy of the desktop socket code — BUG-028) in `feature/funhouse-engine-kotlin`.
-- [ ] 2.4: Verify compilation: `./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64`. If a game fails, fix the shim, not the game.
-- [ ] 2.5: Regression check: Android, Desktop and WasmJs compile tasks (as in 1.10) and existing tests (`:feature:funhouse-engine-kotlin:desktopTest`, `:feature:wander-engine-kotlin:desktopTest`; the tests are in `commonTest` and run on desktop).
+- [x] 2.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64`) to the remaining 15 feature `build.gradle.kts` files (19 modules have no platform source sets; 4 of them were done in 1.9). In `wander-engine-kotlin`, also turn off `iosSimulatorArm64Test` (BUG-030, see 6.3).
+- [x] 2.2: Add iOS targets to `feature/funhouse-engine-kotlin/build.gradle.kts`, plus atomicfu (via the catalog) in `iosMain`, and turn off `iosSimulatorArm64Test` (BUG-030).
+- [x] 2.3: Implement `ConcurrencyHelpersIos.kt` (atomicfu lock, not `objc_sync_enter`), `DiscoveryHelperIos.kt`, and `GameSocketIos.kt` (the stub code in 6.4.2, not a copy of the desktop socket code — BUG-028) in `feature/funhouse-engine-kotlin`.
+- [x] 2.4: Verify compilation: `./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64`. If a game fails, fix the shim, not the game.
+- [x] 2.5: Regression check: Android, Desktop and WasmJs compile tasks (as in 1.10) and existing tests (`:feature:funhouse-engine-kotlin:desktopTest`, `:feature:wander-engine-kotlin:desktopTest`; the tests are in `commonTest` and run on desktop).
 
 ### Phase 3: `:composeApp` & `iosApp` Xcode Wrapper
-- [ ] 3.1: Add iOS framework target to `FunHouse/composeApp/build.gradle.kts` (no `export(...)`), and add `iosVersionCode` to `generateCommonConfig`.
-- [ ] 3.2: Implement `composeApp/src/iosMain/kotlin/Main.kt` with safe Koin initialization, `File(gamePath)`, `CommonConfig.iosVersionCode`, `GcAppInfo.appPackageFolder`, and `com.gepetto.funhouse.Constants` (BUG-025).
-- [ ] 3.3: Install XcodeGen if needed (`brew install xcodegen`). Create `iosApp/project.yml` (with `CADisableMinimumFrameDurationOnPhone: true` — BUG-026 — and `JAVA_HOME` in the pre-build script), `Configuration/Base.xcconfig`, `iOSApp.swift`, `Info.plist`, `PrivacyInfo.xcprivacy`, `Assets.xcassets`; run `xcodegen`; add `iosApp/iosApp.xcodeproj/`, `xcuserdata/` and `iosApp/Configuration/Local.xcconfig` to `.gitignore` (`iosApp/build/` is already covered by the existing `build/` rule).
-- [ ] 3.4: Build standalone debug framework: `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`. (`embedAndSignAppleFrameworkForXcode` only works when Xcode runs it, because it reads Xcode environment variables; check it through the `xcodebuild` build in 4.2.)
+- [x] 3.1: Add iOS framework target to `FunHouse/composeApp/build.gradle.kts` (no `export(...)`), and add `iosVersionCode` to `generateCommonConfig`.
+- [x] 3.2: Implement `composeApp/src/iosMain/kotlin/Main.kt` with safe Koin initialization, `File(gamePath)`, `CommonConfig.iosVersionCode`, `GcAppInfo.appPackageFolder`, and `com.gepetto.funhouse.Constants` (BUG-025).
+- [x] 3.3: Install XcodeGen if needed (`brew install xcodegen`). Create `iosApp/project.yml` (with `CADisableMinimumFrameDurationOnPhone: true` — BUG-026 — and `JAVA_HOME` in the pre-build script), `Configuration/Base.xcconfig`, `iOSApp.swift`, `Info.plist`, `PrivacyInfo.xcprivacy`, `Assets.xcassets`; run `xcodegen`; add `iosApp/iosApp.xcodeproj/`, `xcuserdata/` and `iosApp/Configuration/Local.xcconfig` to `.gitignore` (`iosApp/build/` is already covered by the existing `build/` rule).
+- [x] 3.4: Build standalone debug framework: `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`. (`embedAndSignAppleFrameworkForXcode` only works when Xcode runs it, because it reads Xcode environment variables; check it through the `xcodebuild` build in 4.2.)
 
 ### Phase 4: Simulator Launch & Gameplay Verification
-- [ ] 4.1: Boot simulator: `xcrun simctl boot "iPhone 17" && open -a Simulator`.
-- [ ] 4.2: Build and run `iosApp` via `xcodebuild` targeting booted simulator.
-- [ ] 4.3: Verify game category navigation (Skill, Arcade, Chatbots, Chance, Adventure). The Multiplayer category must NOT show (BUG-027).
-- [ ] 4.4: Verify test games:
+- [x] 4.1: Boot simulator: `xcrun simctl boot "iPhone 17" && open -a Simulator`.
+- [x] 4.2: Build and run `iosApp` via `xcodebuild` targeting booted simulator.
+- [x] 4.3: Verify game category navigation (Skill, Arcade, Chatbots, Chance, Adventure). The Multiplayer category must NOT show (BUG-027).
+- [~] 4.4: Verify test games (2026-11-30: Eliza, Colossal Cave, Island, Hangman, Blackjack, Pinball, Alien Invaders start and respond; Chess, Slot Machine, Castle, Wander, FunHouse not yet opened):
   - Compose games: Blackjack, Chess, Slot Machine, Classic Arcades.
   - Text games: Eliza, Adventure, FunHouse, Wander, Castle.
-- [ ] 4.5: Verify dark mode toggle (`Cmd + Shift + A`) and landscape orientation (`Cmd + Arrow`).
-- [ ] 4.6: Verify the game files were installed in the sandbox (command in 6.6), that seeded games (Chimaera, Wizard's Castle) start, and that Hangman picks different words (not always "randomize" — BUG-029). If the app hangs or stays blank at launch, see the warning in 6.2.3 about `runBlocking`.
-- [ ] 4.7: Verify safe areas and the software keyboard: text-game input stays visible above the keyboard on iPhone 17 and on an iPad simulator.
+- [x] 4.5: Verify dark mode toggle (`Cmd + Shift + A`) and landscape orientation (`Cmd + Arrow`).
+- [~] 4.6: (2026-11-30: 85 files installed; Hangman OK; no launch hang. Chimaera and Wizard's Castle not yet opened.) Verify the game files were installed in the sandbox (command in 6.6), that seeded games (Chimaera, Wizard's Castle) start, and that Hangman picks different words (not always "randomize" — BUG-029). If the app hangs or stays blank at launch, see the warning in 6.2.3 about `runBlocking`.
+- [~] 4.7: Verify safe areas and the software keyboard: text-game input stays visible above the keyboard on iPhone 17 (done 2026-11-30) and on an iPad simulator (not done).
 - [ ] 4.8: Run each text game (Eliza, Adventure, Castle, Dinkum, Chimaera, Wizard's Castle, FunHouse, Wander) with the same commands as the desktop baseline and compare the output.
 - [ ] 4.9: Hide any game that does not work on iOS before Phase 6 (Guideline 2.1).
 - [ ] 4.10: iPhone 16 setup (the code owner does this, once per Mac): sign in to Xcode, create `iosApp/Configuration/Local.xcconfig` with the Team ID, connect and trust the iPhone, turn on Developer Mode (3.5.1). An agent must not create Apple accounts or type credentials; it asks the code owner for these steps.
@@ -1663,6 +1672,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | 2026-11-22 | Audit Agent | Rev 7: Gepetto library gaps. (1) Checked Maven Central: only `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2/2.1.3`, `gcadslib 0.4.2` have iOS artifacts; FunHouse pins older versions (BUG-021, new step 1.0 and 6.2.0). (2) Published iOS artifacts depend on `circum 2.1.1` / `gclog 0.1.1`, which have no iOS artifacts (BUG-020, new step 0.7). (3) Documented that `gcadslib` is a no-op on iOS (BUG-022); Phase 5 split into 5A Firebase Analytics and 5B AdMob, with a Swift bridge registered from `iosApp`, and library-side tasks. (4) Paths changed to `~/valdetaro` so the plan works on every machine. (5) Fixed TOC link for 6.1, stale BUG-002 lock note and BUG-003 rating values. |
 | 2026-11-22 | Audit Agent | Rev 8: Refresh after the dependency upgrade (commits `e7cc007`, `66e8ca1`). (1) FunHouse now pins `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`, which all have iOS artifacts: BUG-021 resolved; step 1.0 reduced to adding `api(libs.circum)` to `shared/common`. (2) BUG-020 still open: Maven Central has no republished `gepetto-utils 2.1.4` / `gcadslib 0.4.3`. (3) Toolchain: Gradle 9.9.2, AGP 9.5.2, Compose Multiplatform 1.12.2, Lifecycle 2.11.1, Navigation 3 runtime 1.2.2, serialization 1.13.0, `compileSdk` 37.2. (4) Re-checked BUG-011: Compose still publishes no `iosX64` artifacts. (5) Noted the removed `firebase-analytics` / `play-services-ads` catalog entries (no effect: they come through `gcadslib`). |
 | 2026-11-30 | Review Agent | Rev 9: Review against the code (no FunHouse code changed since Rev 8). Plan errors that stop the build or crash the app: (1) `-Xallow-kotlin-package` moved to the top-level `kotlin { compilerOptions }` block — per-target flag fails `compileIosMainKotlinMetadata`, reproduced with Kotlin 2.4.21 (BUG-023); (2) added `StreamTokenizer` and the `Float`/`Char` `println` overloads to the `java.io` shim (BUG-024); (3) `Main.kt` imported a non-existent `com.funhouse.shared.common.Constants` (BUG-025); (4) added `CADisableMinimumFrameDurationOnPhone` to `project.yml` (BUG-026). Runtime errors: (5) `isLocalWebSocketSupported = false` on iOS (BUG-027); (6) explicit socket/discovery stub code — desktop sockets are real, not stubs (BUG-028); (7) iOS `readAssetFile` reads the bundle first, as desktop does (BUG-029, Hangman); (8) iOS test tasks off for the two engine modules (BUG-030). Other: `JAVA_HOME` in the Xcode pre-build script; `saveTextToFile` creates parent folders; empty-file guards; `BetaInteropApi` opt-in; code for `getCurrentTime`; `SuppressLint` copied from wasm; sound actuals path `jni/`; step 1.9 / 2.1 order clarified; optional generated `Version.xcconfig`; re-checked BUG-020 (still open) and iOS availability of all dependencies; noted old `aliens.md` install bug. |
+| 2026-11-30 | Execution Agent | Rev 10: Executed Phases 1–3 and most of Phase 4 on the iPhone 17 simulator (iOS 26.5). All 22 modules compile for `iosSimulatorArm64` and `iosArm64`; the app launches, installs 85 game files, shows no Multiplayer category, and Eliza, Colossal Cave, Island, Hangman (real dictionary words), Blackjack, Pinball and Alien Invaders work; dark mode, landscape and the keyboard are correct. Regression: Android debug APK, desktop JAR, web distribution build; engine `desktopTest` passes (4 + 8 tests). Four new plan errors fixed in code and plan: Koin `GlobalContext` is JVM-only (BUG-031); static framework cannot be embedded (BUG-032); embedded framework name must equal the Gradle project name (BUG-033); engine `commonTest` does not compile for iOS (BUG-030 widened). Added atomicfu 0.33.0 to the catalog; installed XcodeGen 2.49.0; app icon made from the desktop `icon.icns` (1024 px, alpha removed). |
 | 2026-11-30 | Review Agent | Rev 9.1: The code owner has an iPhone 16. Section 3 now covers simulator and device; new 3.5 (free Personal Team signing and its 7-day limit, Developer Mode, `devicectl` install/launch, first-launch Trust, device-only checklist); signing through committed `Configuration/Base.xcconfig` + uncommitted `Local.xcconfig` (Team ID, optional `.dev` bundle ID for a free team); `CODE_SIGN_STYLE: Automatic`; new steps 4.10–4.12 and 6.8; 6.7 switches to the paid team. |
 
 ---
@@ -1700,6 +1710,9 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | BUG-027 | `shared:common` iOS | `isLocalWebSocketSupported = true` showed the Multiplayer category while sockets and discovery are stubs (App Store Guideline 2.1 risk). | Fixed in plan (Rev 9) | `false` until iOS multiplayer is implemented. |
 | BUG-028 | `funhouse-engine-kotlin` iOS | Plan said "match the desktopMain stubs", but `GameSocketDesktop.kt` is a real Java-WebSocket implementation (JVM-only). | Fixed in plan (Rev 9) | Explicit stub code in 6.4.2; client stub calls `onClose()`. |
 | BUG-029 | `shared:common` iOS | iOS `readAssetFile` read only installed files; desktop reads the bundle. `dictionary.txt` is never installed, so Hangman always chose "randomize". | Fixed in plan (Rev 9) | Read `Res.readBytes("files/<name>")` first, then the installed copy. |
-| BUG-030 | Engine tests | Adding iOS targets creates `iosSimulatorArm64Test` for the engines' `commonTest`; the tests use a Mac-relative path and classpath reads, so they cannot pass in the simulator and would break `check`. | Fixed in plan (Rev 9) | Turn off `iosSimulatorArm64Test` in both engine modules; keep `desktopTest`. |
+| BUG-031 | `composeApp` iOS `Main.kt` | `org.koin.core.context.GlobalContext` is not public on Kotlin/Native (Koin 4.2.2): `Unresolved reference 'GlobalContext'`. | Fixed (Rev 10) | `KoinPlatformTools.defaultContext().getOrNull()`. |
+| BUG-032 | `composeApp` / `iosApp` | With `isStatic = true`, Kotlin 2.4 `embedAndSignAppleFrameworkForXcode` copies the static framework (an `ar` archive) into `iosApp.app/Frameworks`; the simulator refuses to install the app ("Failed to iterate on macho slices"). | Fixed (Rev 10) | `isStatic = false` (dynamic framework). |
+| BUG-033 | `composeApp` / `iosApp` | The embed step copies the framework as `composeApp.framework` (Gradle project name), but `baseName = "ComposeApp"` makes the app load `ComposeApp.framework`; dyld fails on the case-sensitive iOS file system. | Fixed (Rev 10) | `baseName = "composeApp"`, `-framework composeApp`, `import composeApp` in Swift. |
+| BUG-030 | Engine tests | Adding iOS targets creates `iosSimulatorArm64Test` for the engines' `commonTest`; the tests use a Mac-relative path and classpath reads, so they cannot pass in the simulator and would break `check`. Rev 10: `commonTest` also uses `java.lang`, so even `compileTestKotlinIosSimulatorArm64` fails. | Fixed (Rev 10) | Turn off every iOS test task (name contains `Test` and `Ios`) in both engine modules; keep `desktopTest`. |
 
 *(Agents executing this plan: Add new entries above whenever a bug or obstacle is encountered during implementation)*
