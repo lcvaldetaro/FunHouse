@@ -37,9 +37,7 @@ kotlin {
     wasmJs {
         browser()
     }
-    // iosX64 is not supported by Compose 1.12.x / Lifecycle 2.11.x (iOS plan BUG-011).
-    iosArm64()
-    iosSimulatorArm64()
+    // No iOS targets: Tetric is not in the iOS distribution (composeApp uses it on Android, desktop and web only).
 
     sourceSets {
         commonMain.dependencies {

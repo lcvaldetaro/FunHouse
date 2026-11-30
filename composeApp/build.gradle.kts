@@ -186,7 +186,6 @@ kotlin {
                 implementation(project(":feature:secret-forest-kotlin"))
                 implementation(project(":feature:slot-machine"))
                 implementation(project(":feature:space-wars-kotlin"))
-                implementation(project(":feature:tetric"))
                 implementation(project(":feature:wander-engine-kotlin"))
                 implementation(project(":feature:wizards-castle-kotlin"))
 
@@ -218,6 +217,8 @@ kotlin {
         }
         val androidMain by getting {
             dependencies {
+                // Tetric is not in the iOS distribution (see models/PlatformOnlyGames.kt).
+                implementation(project(":feature:tetric"))
                 implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.kotlinx.coroutines.android)
@@ -229,6 +230,8 @@ kotlin {
         }
         val desktopMain by getting {
             dependencies {
+                // Tetric is not in the iOS distribution (see models/PlatformOnlyGames.kt).
+                implementation(project(":feature:tetric"))
                 val osName = System.getProperty("os.name").lowercase()
                 if (osName.contains("mac")) {
                     if (suffix == "m1") {
@@ -244,6 +247,8 @@ kotlin {
         }
         val wasmJsMain by getting {
             dependencies {
+                // Tetric is not in the iOS distribution (see models/PlatformOnlyGames.kt).
+                implementation(project(":feature:tetric"))
             }
         }
     }

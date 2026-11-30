@@ -24,6 +24,13 @@ Game categories (`GameType`): `CHATBOT`, `SKILL`, `LUCK` (shown as "Chance"), `A
 **Secret game:** Tetric is hidden unless `currentSettings.secretGames` is on (Eliza easter egg). Each entry
 point sets `AppData.secretGamesEnabled = !AppData.releaseVersion`.
 
+**Platform-only games:** Tetric is on Android, desktop and web, but **not in the iOS app** (trademark risk on the
+App Store). `:feature:tetric` is a dependency of the `androidMain`, `desktopMain` and `wasmJsMain` source sets of
+`composeApp` only, and the module has no iOS targets. Common code reaches it through
+`composeApp/.../models/PlatformOnlyGames.kt` (`platformOnlyGames`, `PlatformOnlyGameRoot`,
+`installPlatformOnlyFiles`); the iOS actuals are empty. To add or remove a platform-only game, change those
+actuals and the module dependency. (Dungeon is not in this app on any platform; it is still native C in FunHouseLegacy.)
+
 ## 2. Targets
 
 | Target | Entry point | Notes |
@@ -54,7 +61,7 @@ FunHouse/
 │   ├── wander-engine-kotlin     Wander Castle, Aldebaran, Library, Logic Ops
 │   └── …                        colossal-cave, castle, chimaera, dinkum, eliza, hangman, mistery-mansion,
 │                                secret-forest, space-wars, wizards-castle (Orb of Zot), blackjack, chess,
-│                                craps, poker, roulette, slot-machine, classic-arcades, tetric
+│                                craps, poker, roulette, slot-machine, classic-arcades, tetric (not on iOS)
 └── iosApp/            Xcode project spec (XcodeGen project.yml), Swift entry, Info.plist, icon, privacy manifest
 ```
 

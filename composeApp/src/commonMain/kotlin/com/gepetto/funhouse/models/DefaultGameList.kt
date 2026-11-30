@@ -52,10 +52,9 @@ val defaultGameList = GameList(
         classicarcades.utils.retroCircuitGame,
         chess.utils.chessGame,
         craps.utils.defaultGame,
-        tetric.utils.defaultGame,
         //wizardscastle.utils.defaultGame // not ready
         wizardscastlekotlin.utils.defaultGame
-    )
+    ) + platformOnlyGames
 )
 
 @Composable
@@ -74,7 +73,7 @@ fun ComposableGameRoot(
         classicarcades.utils.retroCircuitGame -> classicarcades.utils.PoleRoot(modifier) { onClickAction(FunHouseAction.BackClicked) }
         chess.utils.chessGame -> chess.utils.ChessRoot(modifier) { onClickAction(FunHouseAction.BackClicked) }
         craps.utils.defaultGame -> craps.utils.GameRoot(modifier) { onClickAction(FunHouseAction.BackClicked) }
-        tetric.utils.defaultGame -> tetric.utils.GameRoot(modifier) { onClickAction(FunHouseAction.BackClicked) }
+        else -> PlatformOnlyGameRoot(game, modifier) { onClickAction(FunHouseAction.BackClicked) }
     }
 }
 
@@ -190,8 +189,8 @@ fun installAssetFiles() {
         // Craps
         craps.utils.installFiles()
 
-        // Tetric
-        tetric.utils.installFiles()
+        // Games that exist only on some platforms (Tetric)
+        installPlatformOnlyFiles()
 
         // WIzards Castke
         //wizardscastle.utils.installFiles()
