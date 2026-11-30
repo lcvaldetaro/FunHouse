@@ -5,7 +5,7 @@ work on this codebase. Written from a read of the source at version **2.1.64 (co
 
 Related documents:
 - `../.agents/AGENTS.md` — project rules (read first). The workspace rules are in `~/valdetaro/.agents/AGENTS.md`.
-- `../.agents/IOS_PORT_PLAN.md` — the iOS port: history, decisions, bug tracker (BUG-001 … BUG-034), open steps.
+- `../.artifacts/IOS_PORT_PLAN.md` — the iOS port: history, decisions, bug tracker (BUG-001 … BUG-034), open steps.
 - `../README.md` — build and run commands for every platform.
 - `shared/common/src/commonMain/composeResources/files/*.md` — in-app help and about/privacy pages.
 

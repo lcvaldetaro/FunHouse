@@ -22,7 +22,7 @@ java -version          # Must be JDK 21
 ./gradlew --version    # Must be Gradle 9.7.1
 ```
 
-Confirm that the target version names in `gradle.properties` match the published target versions:
+Confirm that the target version names in `../gradle.properties` match the published target versions:
 - `circum/gradle.properties`: `VERSION_NAME=2.1.1`
 - `gepetto-utils/gradle.properties`: `VERSION_NAME=2.1.1`
 - `gclog/gradle.properties`: `VERSION_NAME=0.1.1`
@@ -45,7 +45,7 @@ ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "kto
 
 This uses the existing `ktorClientCore = "3.6.0"` version reference.
 
-2. **Align version declarations** in the `[versions]` section with `gradle.properties`:
+2. **Align version declarations** in the `[versions]` section with `../gradle.properties`:
 
 ```toml
 gepettoUtilsVersion = "2.1.1"
@@ -58,7 +58,7 @@ gcLogVersion = "0.1.1"
 
 ## Step 0.1: `:circum` Module
 
-### 0.1.1 — Modify `build.gradle.kts`
+### 0.1.1 — Modify `../build.gradle.kts`
 
 #### [MODIFY] [circum/build.gradle.kts](file:///Users/luizvaldetaro/valdetaro/gepetto-utils/circum/build.gradle.kts)
 
@@ -113,7 +113,7 @@ cd /Users/luizvaldetaro/valdetaro/gepetto-utils
 
 This is the largest module with **27 expect declarations** that need iOS actuals.
 
-### 0.2.1 — Modify `build.gradle.kts`
+### 0.2.1 — Modify `../build.gradle.kts`
 
 #### [MODIFY] [gepetto-utils/build.gradle.kts](file:///Users/luizvaldetaro/valdetaro/gepetto-utils/gepetto-utils/build.gradle.kts)
 
@@ -537,7 +537,7 @@ cd /Users/luizvaldetaro/valdetaro/gepetto-utils
 
 ## Step 0.3: `:gclog` Module
 
-### 0.3.1 — Modify `build.gradle.kts`
+### 0.3.1 — Modify `../build.gradle.kts`
 
 #### [MODIFY] [gclog/build.gradle.kts](file:///Users/luizvaldetaro/valdetaro/gepetto-utils/gclog/build.gradle.kts)
 
@@ -609,7 +609,7 @@ cd /Users/luizvaldetaro/valdetaro/gepetto-utils
 
 ## Step 0.4: `:ads-lib` Module
 
-### 0.4.1 — Modify `build.gradle.kts`
+### 0.4.1 — Modify `../build.gradle.kts`
 
 #### [MODIFY] [ads-lib/build.gradle.kts](file:///Users/luizvaldetaro/valdetaro/gepetto-utils/ads-lib/build.gradle.kts)
 
@@ -958,7 +958,7 @@ Once Phase 0 is published and consumed by FunHouse, the actual commands to build
 
 | Step | Module | Action | File Path |
 |---|---|---|---|
-| 0.0 | gepetto-utils (root) | MODIFY | `gradle/libs.versions.toml` |
+| 0.0 | gepetto-utils (root) | MODIFY | `../gradle/libs.versions.toml` |
 | 0.1.1 | circum | MODIFY | `circum/build.gradle.kts` |
 | 0.1.2 | circum | NEW | `circum/src/iosMain/kotlin/club/gepetto/circum/CircumIntentProcessorFunctions.ios.kt` |
 | 0.2.1 | gepetto-utils | MODIFY | `gepetto-utils/build.gradle.kts` |

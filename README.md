@@ -101,17 +101,17 @@ everything except the macOS installers, which use the `globalsdkgradlew` scripts
 ### iOS
 | Task | Command | Output |
 | :--- | :--- | :--- |
-| Compile all modules (simulator) | `./gradlew compileKotlinIosSimulatorArm64` | — |
-| Kotlin framework only (simulator / device) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` / `linkDebugFrameworkIosArm64` | `composeApp/build/bin/<target>/debugFramework/composeApp.framework` |
+| Compile all modules (simulator / device) | `./gradlew compileKotlinIosSimulatorArm64` / `./gradlew compileKotlinIosArm64` | — |
+| Kotlin framework only (simulator / device) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` / `./gradlew :composeApp:linkDebugFrameworkIosArm64` | `composeApp/build/bin/<target>/debugFramework/composeApp.framework` |
 | Generate the Xcode project | `cd iosApp && xcodegen` | `iosApp/iosApp.xcodeproj` (not committed) |
 | Build the app for the simulator | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug -derivedDataPath iosApp/build build` | `iosApp/build/Build/Products/Debug-iphonesimulator/iosApp.app` |
 | Install and start on the booted simulator | `xcrun simctl install booted iosApp/build/Build/Products/Debug-iphonesimulator/iosApp.app` then `xcrun simctl launch booted com.gepetto.gamescollection` | — |
-| Build for an iPhone | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS,name=<device name>' -configuration Debug -derivedDataPath iosApp/build -allowProvisioningUpdates build` | `iosApp/build/Build/Products/Debug-iphoneos/iosApp.app` |
+| Build for an iPhone | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS,name=<device name>' -configuration Debug -derivedDataPath iosApp/build -allowProvisioningUpdates -allowProvisioningDeviceRegistration build` | `iosApp/build/Build/Products/Debug-iphoneos/iosApp.app` |
 | Install and start on an iPhone | `xcrun devicectl device install app --device <device id> iosApp/build/Build/Products/Debug-iphoneos/iosApp.app` then `xcrun devicectl device process launch --device <device id> com.gepetto.gamescollection` | — |
 
 Xcode builds the Kotlin framework itself (the pre-build script runs `:composeApp:embedAndSignAppleFrameworkForXcode`).
 Building for an iPhone needs signing: put your Team ID in `iosApp/Configuration/Local.xcconfig`
-(`DEVELOPMENT_TEAM = …`; this file is not committed). See `.agents/IOS_PORT_PLAN.md` section 3.5 for the
+(`DEVELOPMENT_TEAM = …`; this file is not committed). See `.artifacts/IOS_PORT_PLAN.md` section 3.5 for the
 one-time iPhone setup. You can also open `iosApp/iosApp.xcodeproj` in Xcode and press **Cmd + R**.
 
 ### Checks

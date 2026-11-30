@@ -3,7 +3,7 @@
 > **Document Status**: Living Roadmap & Technical Specification  
 > **Target Application**: FunHouse Game Collection (`~/valdetaro/FunHouse`)  
 > **Workspace**: `~/valdetaro`  
-> **Document Location**: `.agents/IOS_PORT_PLAN.md`  
+> **Document Location**: `IOS_PORT_PLAN.md`  
 > **Last Updated**: 2026-11-30 (Rev 9.1 — added iPhone 16 device testing (3.5, steps 4.10–4.12, 6.8). Rev 9 — Review against the code: fixed 4 plan errors that stop the build or crash the app (BUG-023 to BUG-026) and 4 runtime errors (BUG-027 to BUG-030); re-checked library versions and iOS dependency availability)  
 > **Current Phase**: Phase 4 — Phases 1–3 done and steps 4.1–4.7 verified on the iPhone 17 simulator (2026-11-30, Rev 10). Next: 4.8 (baseline comparison), then 4.10–4.12 (iPhone 16, needs the code owner). Step 0.7 is still open. Nothing is committed yet.
 
@@ -57,21 +57,21 @@ The app depends on four shared KMP libraries. Each one is a **standalone Gradle 
 | `GepettoLabs/gepetto-utils` | `club.gepetto:gepetto-utils` | `2.1.3` | Yes | `2.1.2` / `2.1.3` |
 | `GepettoLabs/ads-lib` | `club.gepetto:gcadslib` | `0.4.2` | Yes | `0.4.2` |
 
-(Verified 2026-11-22 after the dependency upgrade, against `repo1.maven.org` and `FunHouse/gradle/libs.versions.toml`. Older versions — `circum 2.1.1`, `gclog 0.1.1`, `gcadslib 0.4.1` and before — have no iOS artifacts. The `VERSION_NAME` in each library's `gradle.properties` matches the latest column.)
+(Verified 2026-11-22 after the dependency upgrade, against `repo1.maven.org` and `FunHouse/gradle/libs.versions.toml`. Older versions — `circum 2.1.1`, `gclog 0.1.1`, `gcadslib 0.4.1` and before — have no iOS artifacts. The `VERSION_NAME` in each library's `../gradle.properties` matches the latest column.)
 
 > [!WARNING]
 > **One gap is left before FunHouse can resolve the libraries for iOS (BUG-020).** The FunHouse pins are now correct (BUG-021 resolved). But the published iOS artifacts declare old internal dependencies: `gepetto-utils 2.1.3` requires `circum 2.1.1`, and `gcadslib 0.4.2` requires `gepetto-utils 2.1.2` and `gclog 0.1.1`. `circum 2.1.1` and `gclog 0.1.1` have no iOS artifacts. A module that does not declare `circum 2.1.2` and `gclog 0.1.2` directly gets an iOS dependency-resolution failure.
 > - `composeApp` declares both, so it is safe.
-> - `shared/common` declares both since step 1.0 (`api(libs.circum)` added 2026-11-22), so it is safe too.
+> - `../shared/common` declares both since step 1.0 (`api(libs.circum)` added 2026-11-22), so it is safe too.
 > - Step 0.7 fixes the libraries themselves (not done yet: re-checked 2026-11-30 — Maven Central has no `gepetto-utils 2.1.4` or `gcadslib 0.4.3`, and the library catalogs in `GepettoLabs` still have `circumVersion = "2.1.1"` and `gcLogVersion = "0.1.1"`).
 >
-> The FunHouse `settings.gradle.kts` lists `mavenLocal()`. Do not depend on it for iOS: the other development machines may not have the iOS artifacts in `~/.m2` (on 2026-11-22 one machine had no `club.gepetto` iOS artifacts in `~/.m2`).
+> The FunHouse `../settings.gradle.kts` lists `mavenLocal()`. Do not depend on it for iOS: the other development machines may not have the iOS artifacts in `~/.m2` (on 2026-11-22 one machine had no `club.gepetto` iOS artifacts in `~/.m2`).
 
 ### Current Toolchain & Dependencies (Updated 2026-11-22)
 - **Java/JDK**: OpenJDK 21 (`JavaVersion.VERSION_21`, `JVM_21`; Gradle provisions it through the foojay toolchain resolver if it is not installed)
 - **Gradle Wrapper**: 9.9.2
 - **Kotlin**: 2.4.21
-- **App version**: `versionName = 2.1.64`, `versionCode = 164` (from `gradle/libs.versions.toml` — never hardcode these in iOS code)
+- **App version**: `versionName = 2.1.64`, `versionCode = 164` (from `../gradle/libs.versions.toml` — never hardcode these in iOS code)
 - **Android Gradle Plugin (AGP)**: 9.5.2
 - **Android SDK**: `compileSdk` 37.2 (`compileSdk` + `compileSdkMinor` in the catalog, applied with `compileSdk { version = release(...) { minorApiLevel = ... } }` in all 22 modules), `targetSdk` 37. Android-only; no effect on iOS.
 - **JetBrains Compose Multiplatform** (Gradle plugin `org.jetbrains.compose`): 1.12.2
@@ -81,7 +81,7 @@ The app depends on four shared KMP libraries. Each one is a **standalone Gradle 
 - **Koin**: 4.2.2
 
 > [!NOTE]
-> The dependency upgrade (commit `e7cc007`) also removed unused catalog entries, including `firebase-analytics` and `play-services-ads`. FunHouse still gets Firebase Analytics and Mobile Ads on Android through `gcadslib` (and `shared/common` keeps the `firebase-bom` platform). Phase 5 is not affected.
+> The dependency upgrade (commit `e7cc007`) also removed unused catalog entries, including `firebase-analytics` and `play-services-ads`. FunHouse still gets Firebase Analytics and Mobile Ads on Android through `gcadslib` (and `../shared/common` keeps the `firebase-bom` platform). Phase 5 is not affected.
 
 > [!NOTE]
 > **iOS availability of the other dependencies (checked 2026-11-30)**: every `commonMain` dependency at the pinned version has `iosArm64` / `iosSimulatorArm64` artifacts: AndroidX `lifecycle-viewmodel`, `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose` 2.11.1 (Google Maven), `navigation3-runtime` 1.2.2, JetBrains `navigation3-ui` 1.2.0, `lifecycle-viewmodel-navigation3` 2.11.0, `adaptive` 1.3.0, `material3-adaptive-navigation-suite` 1.9.0, `koin-core` 4.2.2, `kotlinx-collections-immutable` 0.5.2, and `compose.materialIconsExtended` (frozen at 1.7.3, published with the old `-uikitsimarm64` / `-uikitarm64` suffix — Gradle selects it by metadata, so the suffix does not matter). Compose 1.11+ artifacts use the suffix `-iossimulatorarm64` / `-iosarm64`.
@@ -164,7 +164,7 @@ Once the iOS target and Xcode project are set up:
    ```
    > [!NOTE]
    > For physical device testing, use `./gradlew :composeApp:linkDebugFrameworkIosArm64`.
-   > The output framework is located at: `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework`.
+   > The output framework is located at: `../composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework`.
 
 2. **Build and Run via Terminal (`xcodebuild` + `simctl`)**:
    ```bash
@@ -207,7 +207,7 @@ After enrollment in the paid program (Phase 6), select the paid team instead; th
 #### 3.5.1 One-time setup
 1. **Sign in to Xcode**: Xcode → **Settings** → **Accounts** → **+** → Apple ID. Xcode creates the "Personal Team".
 2. **Find your Team ID**: in the same window, select the team; or after the first signed build, run `security find-identity -v -p codesigning` and read the 10-character ID in parentheses. The Team ID is account data: do not commit it and do not write it in this plan.
-3. **Give the Team ID to the Xcode project without committing it**: create `iosApp/Configuration/Local.xcconfig`, which is in `.gitignore`:
+3. **Give the Team ID to the Xcode project without committing it**: create `iosApp/Configuration/Local.xcconfig`, which is in `../.gitignore`:
    ```
    // Local signing settings. Not committed (see .gitignore).
    DEVELOPMENT_TEAM = <your Team ID>
@@ -324,7 +324,7 @@ Since May 2024 Apple rejects uploads that use "required reason" APIs without a p
 - `NSUserDefaults` (`checkFirstRun` in ads-lib) → category `NSPrivacyAccessedAPICategoryUserDefaults`, reason `CA92.1`.
 - File timestamps (`NSFileModificationDate` in `PlatformFile.lastModified`) → category `NSPrivacyAccessedAPICategoryFileTimestamp`, reason `C617.1`.
 
-Add `iosApp/iosApp/PrivacyInfo.xcprivacy` to the app target:
+Add `../iosApp/iosApp/PrivacyInfo.xcprivacy` to the app target:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -412,7 +412,7 @@ Update this file in Phase 5 if AdMob is added (the Google SDK ships its own mani
 ## 6. Detailed Technical Specification by Module
 
 #### 6.1 Step 0: Shared Libraries (`GepettoLabs`) KMP iOS Support [COMPLETED & PUBLISHED]
-Path: `~/valdetaro/GepettoLabs/{circum,gclog,gepetto-utils,ads-lib}` — four **standalone** Gradle projects (each has its own `gradlew` and `gradle/libs.versions.toml`). The text below records the work as it was done in Rev 5, when the libraries were still one multi-module project at `~/valdetaro/gepetto-utils`; that directory no longer exists. Module paths such as `circum/build.gradle.kts` now mean `GepettoLabs/circum/circum/build.gradle.kts`.
+Path: `~/valdetaro/GepettoLabs/{circum,gclog,gepetto-utils,ads-lib}` — four **standalone** Gradle projects (each has its own `gradlew` and `../gradle/libs.versions.toml`). The text below records the work as it was done in Rev 5, when the libraries were still one multi-module project at `~/valdetaro/gepetto-utils`; that directory no longer exists. Module paths such as `circum/build.gradle.kts` now mean `GepettoLabs/circum/circum/build.gradle.kts`.
 
 > [!NOTE]
 > **Phase 0 Status: COMPLETE & PUBLISHED TO MAVENLOCAL (2026-09-18)**  
@@ -474,7 +474,7 @@ Correct dependency order (matches `GepettoLabs/publishlocal`):
   - Configured `applyDefaultHierarchyTemplate()` inside `kotlin { ... }`.
   - Added `iosArm64()` and `iosSimulatorArm64()`.
   - Added `named("iosMain") { dependencies { implementation(libs.ktor.client.darwin) } }`.
-- **`gradle/libs.versions.toml`**:
+- **`../gradle/libs.versions.toml`**:
   - Added `ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktorClientCore" }`.
   - Synced library version properties: `circumVersion = "2.1.1"`, `gepettoUtilsVersion = "2.1.1"`, `gcLogVersion = "0.1.1"`, `gepettoAdsLib = "0.4.1"`.
 - **Created 11 iOS Actual Files in `gepetto-utils/src/iosMain/kotlin/`**:
@@ -548,7 +548,7 @@ gcLogVersion = "0.1.2"
 gepettoAdsLib = "0.4.2"
 circumVersion = "2.1.2"
 ```
-Until step 0.7 is published, `shared/common` must also declare `circum` and `gclog` directly, so that Gradle selects `circum 2.1.2` and `gclog 0.1.2` instead of the `2.1.1` / `0.1.1` that `gepetto-utils 2.1.3` and `gcadslib 0.4.2` request. Done 2026-11-22: `shared/common/build.gradle.kts` `commonMain` has `api(libs.gepetto.gclog)` and `api(libs.circum)`. (`composeApp` also declares `libs.circum`.) After step 0.7, bump to the republished versions; the extra `api(libs.circum)` can then stay or go.
+Until step 0.7 is published, `../shared/common` must also declare `circum` and `gclog` directly, so that Gradle selects `circum 2.1.2` and `gclog 0.1.2` instead of the `2.1.1` / `0.1.1` that `gepetto-utils 2.1.3` and `gcadslib 0.4.2` request. Done 2026-11-22: `shared/common/build.gradle.kts` `commonMain` has `api(libs.gepetto.gclog)` and `api(libs.circum)`. (`composeApp` also declares `libs.circum`.) After step 0.7, bump to the republished versions; the extra `api(libs.circum)` can then stay or go.
 
 Check the result after step 1.1 adds the iOS targets:
 ```bash
@@ -558,8 +558,8 @@ Every `club.gepetto` line must resolve to a version from the table (look for `2.
 
 Run the regression check in step 1.10 after the bump: the new library versions also apply to Android, Desktop and Web.
 
-### 6.2.1 `build.gradle.kts` Updates
-Add iOS targets to `shared/common/build.gradle.kts`.
+### 6.2.1 `../build.gradle.kts` Updates
+Add iOS targets to `../shared/common/build.gradle.kts`.
 > [!IMPORTANT]
 > Do NOT add `binaries.framework` here. Only `:composeApp` produces the final application framework.
 > Put `-Xallow-kotlin-package` in the **top-level** `kotlin { compilerOptions { ... } }` block, NOT on each iOS target (BUG-023). With two iOS targets, the shared `iosMain` folder is also compiled by the metadata task `compileIosMainKotlinMetadata`. A per-target flag does not reach that task, and it fails with "Only the Kotlin standard library is allowed to use the 'kotlin' package". (Reproduced with Kotlin 2.4.21 on 2026-11-30; the top-level form compiled cleanly.) The flag is harmless for the Android and desktop compilations. Keep the existing flag inside `wasmJs { }` as it is.
@@ -586,8 +586,8 @@ kotlin {
 > `@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)`.
 > `NSString.create(...)` and `NSData.create(...)` can require `BetaInteropApi`; an opt-in that is not needed is harmless.
 
-### 6.2.2 Critical Runtime Shims in `shared/common/src/iosMain/kotlin/`
-Game modules use JVM APIs (`java.io.*`, `java.util.Random`, `Thread`, `Math`, `System`, `removeIf`, `ticker`) in `commonMain`. The web build already solves this with shims in `shared/common/src/wasmJsMain/kotlin/`. The iOS shims follow the same packages and the same API surface. **Rule: every public declaration in the wasm shims that common code uses must also exist in the iOS shims.** Before Phase 2, diff the two folders.
+### 6.2.2 Critical Runtime Shims in `../shared/common/src/iosMain/kotlin`
+Game modules use JVM APIs (`java.io.*`, `java.util.Random`, `Thread`, `Math`, `System`, `removeIf`, `ticker`) in `commonMain`. The web build already solves this with shims in `../shared/common/src/wasmJsMain/kotlin`. The iOS shims follow the same packages and the same API surface. **Rule: every public declaration in the wasm shims that common code uses must also exist in the iOS shims.** Before Phase 2, diff the two folders.
 
 Usages in common code that the shims must cover (found 2026-11-13):
 | API | Used in |
@@ -612,7 +612,7 @@ Threading note: text games run their loop in `CoroutineScope(Dispatchers.Default
 
 #### A. `java/io/File.kt`:
 > [!IMPORTANT]
-> Start from a copy of `shared/common/src/wasmJsMain/kotlin/java/io/File.kt` and change only the storage calls (`FileImpl`). Keep every other declaration from the wasm file, including `StreamTokenizer` (Colossal Cave needs it — BUG-024) and all `PrintWriter.println` overloads. The listing below is the complete iOS result.
+> Start from a copy of `../shared/common/src/wasmJsMain/kotlin/java/io/File.kt` and change only the storage calls (`FileImpl`). Keep every other declaration from the wasm file, including `StreamTokenizer` (Colossal Cave needs it — BUG-024) and all `PrintWriter.println` overloads. The listing below is the complete iOS result.
 
 ```kotlin
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.BetaInteropApi::class)
@@ -952,9 +952,9 @@ fun ticker(
 
 ### 6.2.3 Platform Helpers & Game Sounds Actuals
 > [!NOTE]
-> Implemented on 2026-11-30 (Rev 10). The code in `shared/common/src/iosMain` is now the source of truth; small differences from the listings below: `loadImageBitmapFromFile` uses the common `decodeToImageBitmap()` (Compose Resources) instead of Skia, and the terminal-text functions are no-ops as on desktop.
+> Implemented on 2026-11-30 (Rev 10). The code in `../shared/common/src/iosMain` is now the source of truth; small differences from the listings below: `loadImageBitmapFromFile` uses the common `decodeToImageBitmap()` (Compose Resources) instead of Skia, and the terminal-text functions are no-ops as on desktop.
 
-All paths below are under `shared/common/src/iosMain/kotlin/`, in the same folders as the desktop and wasm actuals.
+All paths below are under `../shared/common/src/iosMain/kotlin`, in the same folders as the desktop and wasm actuals.
 
 1. `com/funhouse/shared/common/utils/PlatformHelpersIos.kt`:
 
@@ -1151,10 +1151,10 @@ kotlin {
 }
 ```
 
-19 modules have only `commonMain`; `funhouse-engine-kotlin` also has platform source sets (6.4). The 19 modules depend on `:shared:common` and use its shims, so they compile for iOS without code changes **only if** the shims in 6.2.2 are complete (including `InterruptedException(String)`, `System.err`, all `Math` overloads, `removeIf`, and `ticker`). If a feature module fails to compile, fix the shim in `shared/common/src/iosMain`, not the game code (classic games must not change).
+19 modules have only `commonMain`; `funhouse-engine-kotlin` also has platform source sets (6.4). The 19 modules depend on `:shared:common` and use its shims, so they compile for iOS without code changes **only if** the shims in 6.2.2 are complete (including `InterruptedException(String)`, `System.err`, all `Math` overloads, `removeIf`, and `ticker`). If a feature module fails to compile, fix the shim in `../shared/common/src/iosMain`, not the game code (classic games must not change).
 
 > [!IMPORTANT]
-> **Engine tests on iOS (BUG-030).** `funhouse-engine-kotlin` and `wander-engine-kotlin` have `commonTest` sources. When those modules get iOS targets, Gradle also creates `iosSimulatorArm64Test`, which runs these tests in the simulator, and `check` / `allTests` include it. The tests cannot pass there: they set `AppData.packageFolder = "../shared/common/src/commonMain/composeResources/files"` (a path relative to the module folder on the Mac) and load game files through `readAssetFile`, which reads the desktop classpath. Do not change the tests. Turn off the iOS test task in both modules' `build.gradle.kts`:
+> **Engine tests on iOS (BUG-030).** `funhouse-engine-kotlin` and `wander-engine-kotlin` have `commonTest` sources. When those modules get iOS targets, Gradle also creates `iosSimulatorArm64Test`, which runs these tests in the simulator, and `check` / `allTests` include it. The tests cannot pass there: they set `AppData.packageFolder = "../shared/common/src/commonMain/composeResources/files"` (a path relative to the module folder on the Mac) and load game files through `readAssetFile`, which reads the desktop classpath. Do not change the tests. Turn off the iOS test task in both modules' `../build.gradle.kts`:
 > ```kotlin
 > // commonTest reads game files from a Mac path relative to the module; it cannot run in the simulator (iOS plan BUG-030).
 > // Turns off the iOS test compile, link and run tasks: commonTest also uses java.lang, so it does not even compile for iOS.
@@ -1248,13 +1248,13 @@ actual fun gcSleep(ms: Long) { Thread.sleep(ms) } // kotlin.Thread shim from :sh
 actual fun isWebPlatform(): Boolean = false
 ```
 > [!IMPORTANT]
-> - Add atomicfu through the catalog (rule 8): in `gradle/libs.versions.toml` add `atomicfu = "<latest from Maven Central>"` (0.33.0 on 2026-11-30) and `kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }`, then `iosMain.dependencies { implementation(libs.kotlinx.atomicfu) }` in `feature/funhouse-engine-kotlin/build.gradle.kts`.
+> - Add atomicfu through the catalog (rule 8): in `../gradle/libs.versions.toml` add `atomicfu = "<latest from Maven Central>"` (0.33.0 on 2026-11-30) and `kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }`, then `iosMain.dependencies { implementation(libs.kotlinx.atomicfu) }` in `feature/funhouse-engine-kotlin/build.gradle.kts`.
 > - `gcSleep`: `Thread.sleep(ms)` resolves to the `kotlin.Thread` shim from `:shared:common`. Do not call `usleep` with values >= 1 s directly.
 > - `GcThreadLocal` is a plain field and `isCurrentThread()` always returns true. This is only correct while multiplayer is stubbed (one player). `GengameKotlin` uses `gcThreadLocal { 1 }` for `activePlayerIndex` and `isCurrentThread()` for player-thread cleanup, so real thread identity is required before iOS multiplayer is enabled.
 
 ### 6.4.2 `DiscoveryHelperIos.kt` & `GameSocketIos.kt`
 > [!IMPORTANT]
-> **Superseded by Rev 11 (2026-11-30): iOS multiplayer is implemented.** The stubs below are history. Current design (code in `feature/funhouse-engine-kotlin/src/iosMain`):
+> **Superseded by Rev 11 (2026-11-30): iOS multiplayer is implemented.** The stubs below are history. Current design (code in `../feature/funhouse-engine-kotlin/src/iosMain`):
 > - `GameSocketIos.kt`: Ktor 3.6.1 WebSockets — CIO server on `0.0.0.0:<port>`, route `/game`; CIO client to `ws://<host>:<port>/game`. Same JSON `NetworkMessage` protocol as Android/desktop. One outgoing channel per connection keeps message order.
 > - Discovery: same path as desktop. On iOS `AppData.applicationContext` is null, so `GengameKotlin` skips NSD and probes `127.0.0.1`, `10.0.2.2`, then scans the /24 subnet (`scanSubnetForHost`, 32 parallel 200 ms probes, about 3 s). `DiscoveryHelperIos` stays a stub; Bonjour is not used, so `NSBonjourServices` is not needed.
 > - `ConcurrencyHelpers.kt`: `gcThread` runs each block in `runBlocking` on its own `NSThread` (8 MB stack); `GcThreadLocal` is keyed by `pthread_self()`; `isCurrentThread()` compares `NSThread`s; `interrupt()` cancels the coroutine. `getLocalIps` uses `getifaddrs`; `isHostPortAvailable` uses Ktor sockets.
@@ -1320,7 +1320,7 @@ When iOS multiplayer is implemented later: advertise and browse `_funhouse-game.
 ## 6.5 Step 4: `:composeApp` Module & `iosApp` Xcode Project Wrapper
 Path: `~/valdetaro/FunHouse/composeApp`
 
-### 6.5.1 Update `composeApp/build.gradle.kts`
+### 6.5.1 Update `../composeApp/build.gradle.kts`
 ```kotlin
 kotlin {
     // Android, JVM desktop, WasmJs...  (no iosX64 — BUG-011)
@@ -1350,8 +1350,8 @@ const val iosVersionCode = ${vCode*10+7}L
 ```
 Keep `CFBundleShortVersionString` / `CFBundleVersion` in `Info.plist` in sync with `libs.versions.toml` (`versionName`, `versionCode`); see 6.5.3 (XcodeGen reads them from build settings).
 
-### 6.5.2 Create `composeApp/src/iosMain/kotlin/Main.kt`
-`Constants` is `com.gepetto.funhouse.Constants` (in `composeApp/src/commonMain`), the same object the desktop `Main.kt` uses. There is no `com.funhouse.shared.common.Constants` (BUG-025). Because this file is in package `com.gepetto.funhouse`, `Constants` needs no import. Swift sees the function as `MainKt.MainViewController()` (the class name comes from the file name, not the package).
+### 6.5.2 Create `../composeApp/src/iosMain/kotlin/Main.kt`
+`Constants` is `com.gepetto.funhouse.Constants` (in `../composeApp/src/commonMain`), the same object the desktop `Main.kt` uses. There is no `com.funhouse.shared.common.Constants` (BUG-025). Because this file is in package `com.gepetto.funhouse`, `Constants` needs no import. Swift sees the function as `MainKt.MainViewController()` (the class name comes from the file name, not the package).
 
 ```kotlin
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
@@ -1421,7 +1421,7 @@ fun MainViewController(): UIViewController {
 ```
 
 ### 6.5.3 Xcode Project Generation (XcodeGen)
-The Rev 4 Python script did not work: it wrote `iOSApp.swift` and `Info.plist` but never wrote `project.pbxproj`, so Xcode could not open the project. Do not hand-write `project.pbxproj`. Use **XcodeGen** (`brew install xcodegen`) with a checked-in spec. Commit the spec and sources; add the generated `iosApp/iosApp.xcodeproj/` to `.gitignore` (rule 10) and regenerate it with `xcodegen`.
+The Rev 4 Python script did not work: it wrote `iOSApp.swift` and `Info.plist` but never wrote `project.pbxproj`, so Xcode could not open the project. Do not hand-write `project.pbxproj`. Use **XcodeGen** (`brew install xcodegen`) with a checked-in spec. Commit the spec and sources; add the generated `../iosApp/iosApp.xcodeproj` to `.gitignore` (rule 10) and regenerate it with `xcodegen`.
 
 Files to create:
 ```
@@ -1437,7 +1437,7 @@ iosApp/
     Assets.xcassets/AppIcon.appiconset/   (1024x1024 PNG, no transparency)
 ```
 
-`iosApp/project.yml`:
+`../iosApp/project.yml`:
 ```yaml
 name: iosApp
 options:
@@ -1497,9 +1497,9 @@ targets:
 > [!NOTE]
 > `CURRENT_PROJECT_VERSION` must increase for every App Store upload. Update both version settings whenever `libs.versions.toml` changes.
 >
-> Optional, to remove the hardcoded values: add a Gradle task in `composeApp/build.gradle.kts` (next to `generateCommonConfig`) that writes `iosApp/Configuration/Version.xcconfig` with `MARKETING_VERSION = <versionName>` and `CURRENT_PROJECT_VERSION = <versionCode*10+7>`. Then remove the two lines from `settings.base` and add `#include "Version.xcconfig"` to `Base.xcconfig`. Commit the generated file, or run the task before `xcodegen`.
+> Optional, to remove the hardcoded values: add a Gradle task in `../composeApp/build.gradle.kts` (next to `generateCommonConfig`) that writes `iosApp/Configuration/Version.xcconfig` with `MARKETING_VERSION = <versionName>` and `CURRENT_PROJECT_VERSION = <versionCode*10+7>`. Then remove the two lines from `settings.base` and add `#include "Version.xcconfig"` to `Base.xcconfig`. Commit the generated file, or run the task before `xcodegen`.
 
-`iosApp/Configuration/Base.xcconfig` (committed):
+`../iosApp/Configuration/Base.xcconfig` (committed):
 ```
 // Shared settings for iosApp.
 FUNHOUSE_BUNDLE_ID = com.gepetto.gamescollection
@@ -1510,7 +1510,7 @@ FUNHOUSE_BUNDLE_ID = com.gepetto.gamescollection
 ```
 `#include?` (with the question mark) does not fail when the file is missing, so simulator builds work on a Mac without `Local.xcconfig`. Settings in `project.yml` target `settings` have higher priority than `.xcconfig` files. So do not set `DEVELOPMENT_TEAM` in `project.yml`, and keep `PRODUCT_BUNDLE_IDENTIFIER` as `$(FUNHOUSE_BUNDLE_ID)` so `Local.xcconfig` can change it.
 
-`iosApp/iosApp/iOSApp.swift`:
+`../iosApp/iosApp/iOSApp.swift`:
 ```swift
 import SwiftUI
 import composeApp
@@ -1551,7 +1551,7 @@ xcrun simctl launch booted com.gepetto.gamescollection
 FunHouse relies on game data files (CSV, JSON, Markdown, text files) located in `composeResources/files/`:
 - In Desktop/Android, `installAssetFiles()` copies them to `AppData.gameFolderFile`.
 - On iOS, `PlatformHelpersIos.installFile()` reads each file with `Res.readBytes("files/<name>")` (fallback `drawable/<name>`) and writes it into the iOS sandbox `Documents/<Constants.GAMES_FOLDER>/` directory. It must not guess bundle paths (see 6.2.3).
-- All 96 data files live in one place: `shared/common/src/commonMain/composeResources/files/`.
+- All 96 data files live in one place: `../shared/common/src/commonMain/composeResources/files`.
 - Not every file is installed. Files that are only read through `readAssetFile` (for example `dictionary.txt`) come from the app bundle (6.2.3, BUG-029).
 - Old bug, not iOS-specific (do not fix in this plan): `classic-arcades` `utils/Utils.kt:41` installs `aliens.md`, which does not exist, and `alieninvaders.md` is never installed. On iOS, `installFile` logs `installFile: resource not found: aliens.md` at every launch. Desktop ignores it without a log.
 - Verification (Phase 4): after first launch, list the sandbox folder and confirm the files exist:
@@ -1587,7 +1587,7 @@ Any agent picking up this plan can execute the phases sequentially using these e
   - Library change rule: build all targets of Lap Counter, Toy Collection, FunHouse and Scanner with the new versions.
 
 ### Phase 1: FunHouse `:shared:common` Module & Shims
-- [x] 1.0: Bump the library pins in `FunHouse/gradle/libs.versions.toml` to versions with iOS artifacts (commit `e7cc007`) and add `api(libs.circum)` to `shared/common` `commonMain` (done 2026-11-22, see 6.2.0). Remaining check, after 1.1: the iOS dependency report shows no `2.1.1`/`0.1.1` versions left and no failures.
+- [x] 1.0: Bump the library pins in `FunHouse/gradle/libs.versions.toml` to versions with iOS artifacts (commit `e7cc007`) and add `api(libs.circum)` to `../shared/common` `commonMain` (done 2026-11-22, see 6.2.0). Remaining check, after 1.1: the iOS dependency report shows no `2.1.1`/`0.1.1` versions left and no failures.
 - [x] 1.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64` only) to `FunHouse/shared/common/build.gradle.kts`, and add `-Xallow-kotlin-package` in the top-level `kotlin { compilerOptions { } }` block, not per target (BUG-023, see 6.2.1).
 - [x] 1.2: Implement `java.io.File` (binary-safe `readBytes`/`copyTo`), `BufferedReader`, `BufferedWriter`, `FileReader`, `FileWriter`, `IOException`, `PrintWriter` (all overloads incl. `Float`/`Char`), `StreamTokenizer` (BUG-024), `Serializable` shims in `src/iosMain/kotlin/java/io/`. Start from a copy of the wasm `File.kt`.
 - [x] 1.3: Implement `java.util.Random` (seed honored) and `Locale` in `src/iosMain/kotlin/java/util/`.
@@ -1600,16 +1600,16 @@ Any agent picking up this plan can execute the phases sequentially using these e
 - [x] 1.10: Regression check (rule 9): `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs`.
 
 ### Phase 2: Feature Modules (20 Games)
-- [x] 2.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64`) to the remaining 15 feature `build.gradle.kts` files (19 modules have no platform source sets; 4 of them were done in 1.9). In `wander-engine-kotlin`, also turn off `iosSimulatorArm64Test` (BUG-030, see 6.3).
-- [x] 2.2: Add iOS targets to `feature/funhouse-engine-kotlin/build.gradle.kts`, plus atomicfu (via the catalog) in `iosMain`, and turn off `iosSimulatorArm64Test` (BUG-030).
-- [x] 2.3: Implement `ConcurrencyHelpersIos.kt` (atomicfu lock, not `objc_sync_enter`), `DiscoveryHelperIos.kt`, and `GameSocketIos.kt` (the stub code in 6.4.2, not a copy of the desktop socket code — BUG-028) in `feature/funhouse-engine-kotlin`.
+- [x] 2.1: Add iOS targets (`iosArm64`, `iosSimulatorArm64`) to the remaining 15 feature `../build.gradle.kts` files (19 modules have no platform source sets; 4 of them were done in 1.9). In `wander-engine-kotlin`, also turn off `iosSimulatorArm64Test` (BUG-030, see 6.3).
+- [x] 2.2: Add iOS targets to `../feature/funhouse-engine-kotlin/build.gradle.kts`, plus atomicfu (via the catalog) in `iosMain`, and turn off `iosSimulatorArm64Test` (BUG-030).
+- [x] 2.3: Implement `ConcurrencyHelpersIos.kt` (atomicfu lock, not `objc_sync_enter`), `DiscoveryHelperIos.kt`, and `GameSocketIos.kt` (the stub code in 6.4.2, not a copy of the desktop socket code — BUG-028) in `../feature/funhouse-engine-kotlin`.
 - [x] 2.4: Verify compilation: `./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64`. If a game fails, fix the shim, not the game.
 - [x] 2.5: Regression check: Android, Desktop and WasmJs compile tasks (as in 1.10) and existing tests (`:feature:funhouse-engine-kotlin:desktopTest`, `:feature:wander-engine-kotlin:desktopTest`; the tests are in `commonTest` and run on desktop).
 
 ### Phase 3: `:composeApp` & `iosApp` Xcode Wrapper
 - [x] 3.1: Add iOS framework target to `FunHouse/composeApp/build.gradle.kts` (no `export(...)`), and add `iosVersionCode` to `generateCommonConfig`.
-- [x] 3.2: Implement `composeApp/src/iosMain/kotlin/Main.kt` with safe Koin initialization, `File(gamePath)`, `CommonConfig.iosVersionCode`, `GcAppInfo.appPackageFolder`, and `com.gepetto.funhouse.Constants` (BUG-025).
-- [x] 3.3: Install XcodeGen if needed (`brew install xcodegen`). Create `iosApp/project.yml` (with `CADisableMinimumFrameDurationOnPhone: true` — BUG-026 — and `JAVA_HOME` in the pre-build script), `Configuration/Base.xcconfig`, `iOSApp.swift`, `Info.plist`, `PrivacyInfo.xcprivacy`, `Assets.xcassets`; run `xcodegen`; add `iosApp/iosApp.xcodeproj/`, `xcuserdata/` and `iosApp/Configuration/Local.xcconfig` to `.gitignore` (`iosApp/build/` is already covered by the existing `build/` rule).
+- [x] 3.2: Implement `../composeApp/src/iosMain/kotlin/Main.kt` with safe Koin initialization, `File(gamePath)`, `CommonConfig.iosVersionCode`, `GcAppInfo.appPackageFolder`, and `com.gepetto.funhouse.Constants` (BUG-025).
+- [x] 3.3: Install XcodeGen if needed (`brew install xcodegen`). Create `../iosApp/project.yml` (with `CADisableMinimumFrameDurationOnPhone: true` — BUG-026 — and `JAVA_HOME` in the pre-build script), `Configuration/Base.xcconfig`, `iOSApp.swift`, `Info.plist`, `PrivacyInfo.xcprivacy`, `Assets.xcassets`; run `xcodegen`; add `iosApp/iosApp.xcodeproj/`, `xcuserdata/` and `iosApp/Configuration/Local.xcconfig` to `.gitignore` (`iosApp/build/` is already covered by the existing `build/` rule).
 - [x] 3.4: Build standalone debug framework: `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`. (`embedAndSignAppleFrameworkForXcode` only works when Xcode runs it, because it reads Xcode environment variables; check it through the `xcodebuild` build in 4.2.)
 
 ### Phase 4: Simulator Launch & Gameplay Verification
@@ -1643,7 +1643,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 
 **5A: Firebase Analytics**
 - [ ] 5A.1: Add the bridge interface and forwarding actuals (`initAnalytics`, `initAnalyticsAndAds`, all `AnalyticsTracker` methods) to `ads-lib` iOS code; publish a new `gcadslib` version; bump FunHouse.
-- [ ] 5A.2: Register an iOS app in the Firebase project; add `GoogleService-Info.plist` to `iosApp` (handle it in git the same way as `composeApp/google-services.json`, which is tracked today).
+- [ ] 5A.2: Register an iOS app in the Firebase project; add `GoogleService-Info.plist` to `iosApp` (handle it in git the same way as `../composeApp/google-services.json`, which is tracked today).
 - [ ] 5A.3: Add `FirebaseAnalytics` through Swift Package Manager (`project.yml`), implement the analytics half of the bridge, and call `FirebaseApp.configure()` in `iOSApp.swift`.
 - [ ] 5A.4: Verify screen-view events in Firebase DebugView (`-FIRDebugEnabled` launch argument in the simulator).
 - [ ] 5A.5: Update `PrivacyInfo.xcprivacy` collected data types, the App Privacy answers (4.3.D) and the privacy policy.
@@ -1680,7 +1680,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | 2026-09-18 | Execution Agent | Rev 5: Phase 0 Completed & Verified. Added modern Apple iOS targets (`iosArm64`, `iosSimulatorArm64`) to all 4 libraries in `gepetto-utils` (`circum:2.1.1`, `gepetto-utils:2.1.1`, `gclog:0.1.1`, `gcadslib:0.4.1`), created all 15 native iOS actual files, published all klibs and artifacts to `mavenLocal()`, verified existing Android/Desktop/WasmJs and iOS targets cleanly without regressions. Advanced roadmap to Phase 1. |
 | 2026-11-13 | Audit Agent | Rev 6: Audit against the codebase. (1) Library paths moved to `GepettoLabs/` (4 standalone projects); corrected build order (gclog has no deps); iOS libs confirmed on Maven Central. (2) Removed `iosX64` from all code samples (contradicted BUG-011). (3) Completed iOS shims: `InterruptedException(String)`, `System.err`, full `Math`, `removeIf`, `ticker`, seeded `Random`, binary-safe `File.readBytes/copyTo`, chunked `Thread.sleep`; added usage table and wasm-parity rule. (4) `installFile` now uses `Res.readBytes` (old bundle paths missed `composeResources/`). (5) Removed invalid `export(project(":shared:common"))`. (6) Version code from generated `CommonConfig.iosVersionCode`; set `GcAppInfo.appPackageFolder`. (7) `gcSynchronized` uses atomicfu lock, not `objc_sync_enter`. (8) Bonjour type `_funhouse-game._tcp` to match Android. (9) Replaced non-functional Python generator with XcodeGen `project.yml`. (10) Added `PrivacyInfo.xcprivacy`, UMP consent, new App Store age ratings and screenshot sizes; Guideline 4.7 reference corrected. (11) Toolchain: Xcode 27.2, Kotlin 2.4.21, app 2.1.64/164. (12) Expanded Phase 1–4 checklists. |
 | 2026-11-22 | Audit Agent | Rev 7: Gepetto library gaps. (1) Checked Maven Central: only `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2/2.1.3`, `gcadslib 0.4.2` have iOS artifacts; FunHouse pins older versions (BUG-021, new step 1.0 and 6.2.0). (2) Published iOS artifacts depend on `circum 2.1.1` / `gclog 0.1.1`, which have no iOS artifacts (BUG-020, new step 0.7). (3) Documented that `gcadslib` is a no-op on iOS (BUG-022); Phase 5 split into 5A Firebase Analytics and 5B AdMob, with a Swift bridge registered from `iosApp`, and library-side tasks. (4) Paths changed to `~/valdetaro` so the plan works on every machine. (5) Fixed TOC link for 6.1, stale BUG-002 lock note and BUG-003 rating values. |
-| 2026-11-22 | Audit Agent | Rev 8: Refresh after the dependency upgrade (commits `e7cc007`, `66e8ca1`). (1) FunHouse now pins `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`, which all have iOS artifacts: BUG-021 resolved; step 1.0 reduced to adding `api(libs.circum)` to `shared/common`. (2) BUG-020 still open: Maven Central has no republished `gepetto-utils 2.1.4` / `gcadslib 0.4.3`. (3) Toolchain: Gradle 9.9.2, AGP 9.5.2, Compose Multiplatform 1.12.2, Lifecycle 2.11.1, Navigation 3 runtime 1.2.2, serialization 1.13.0, `compileSdk` 37.2. (4) Re-checked BUG-011: Compose still publishes no `iosX64` artifacts. (5) Noted the removed `firebase-analytics` / `play-services-ads` catalog entries (no effect: they come through `gcadslib`). |
+| 2026-11-22 | Audit Agent | Rev 8: Refresh after the dependency upgrade (commits `e7cc007`, `66e8ca1`). (1) FunHouse now pins `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`, which all have iOS artifacts: BUG-021 resolved; step 1.0 reduced to adding `api(libs.circum)` to `../shared/common`. (2) BUG-020 still open: Maven Central has no republished `gepetto-utils 2.1.4` / `gcadslib 0.4.3`. (3) Toolchain: Gradle 9.9.2, AGP 9.5.2, Compose Multiplatform 1.12.2, Lifecycle 2.11.1, Navigation 3 runtime 1.2.2, serialization 1.13.0, `compileSdk` 37.2. (4) Re-checked BUG-011: Compose still publishes no `iosX64` artifacts. (5) Noted the removed `firebase-analytics` / `play-services-ads` catalog entries (no effect: they come through `gcadslib`). |
 | 2026-11-30 | Review Agent | Rev 9: Review against the code (no FunHouse code changed since Rev 8). Plan errors that stop the build or crash the app: (1) `-Xallow-kotlin-package` moved to the top-level `kotlin { compilerOptions }` block — per-target flag fails `compileIosMainKotlinMetadata`, reproduced with Kotlin 2.4.21 (BUG-023); (2) added `StreamTokenizer` and the `Float`/`Char` `println` overloads to the `java.io` shim (BUG-024); (3) `Main.kt` imported a non-existent `com.funhouse.shared.common.Constants` (BUG-025); (4) added `CADisableMinimumFrameDurationOnPhone` to `project.yml` (BUG-026). Runtime errors: (5) `isLocalWebSocketSupported = false` on iOS (BUG-027); (6) explicit socket/discovery stub code — desktop sockets are real, not stubs (BUG-028); (7) iOS `readAssetFile` reads the bundle first, as desktop does (BUG-029, Hangman); (8) iOS test tasks off for the two engine modules (BUG-030). Other: `JAVA_HOME` in the Xcode pre-build script; `saveTextToFile` creates parent folders; empty-file guards; `BetaInteropApi` opt-in; code for `getCurrentTime`; `SuppressLint` copied from wasm; sound actuals path `jni/`; step 1.9 / 2.1 order clarified; optional generated `Version.xcconfig`; re-checked BUG-020 (still open) and iOS availability of all dependencies; noted old `aliens.md` install bug. |
 | 2026-11-30 | Execution Agent | Rev 13: Tetric removed from the iOS distribution only. `:feature:tetric` moved from `composeApp` commonMain to the androidMain/desktopMain/wasmJsMain dependencies; its iOS targets removed; common code uses `expect` `platformOnlyGames` / `PlatformOnlyGameRoot` / `installPlatformOnlyFiles` (empty on iOS). Verified: Android, desktop, web compile; iOS framework links and contains no Tetric code (BUG-004 resolved). |
 | 2026-11-30 | Execution Agent | Rev 12: Cross-platform multiplayer verified: desktop app (Java-WebSocket) hosting with the iOS simulator joining, and the reverse; a client shows "Disconnected from server." when the host leaves. Android tested by the code owner. New docs: `../.docs/HOW_IT_WORKS.md`; README build commands for all platforms, including iOS. |
