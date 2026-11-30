@@ -37,6 +37,9 @@ kotlin {
     wasmJs {
         browser()
     }
+    // iosX64 is not supported by Compose 1.12.x / Lifecycle 2.11.x (iOS plan BUG-011).
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {

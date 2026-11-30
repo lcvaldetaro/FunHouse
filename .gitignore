@@ -6,3 +6,7 @@ build/
 local.properties
 .DS_Store
 .kotlin/
+# iOS (XcodeGen generates the project; Local.xcconfig holds the signing Team ID)
+iosApp/iosApp.xcodeproj/
+xcuserdata/
+iosApp/Configuration/Local.xcconfig

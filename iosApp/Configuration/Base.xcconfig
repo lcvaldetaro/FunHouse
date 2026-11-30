@@ -1,0 +1,6 @@
+// Shared settings for iosApp.
+FUNHOUSE_BUNDLE_ID = com.gepetto.gamescollection
+
+// Optional, not committed: DEVELOPMENT_TEAM, and for a free team only a
+// FUNHOUSE_BUNDLE_ID override. See .agents/IOS_PORT_PLAN.md section 3.5.1. Must stay the last line.
+#include? "Local.xcconfig"

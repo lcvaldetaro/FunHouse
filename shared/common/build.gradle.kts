@@ -23,6 +23,12 @@ android {
 }
 
 kotlin {
+    // The iOS shims in src/iosMain declare `package kotlin` declarations. Set here (not per target) so the flag
+    // also reaches the shared iosMain metadata compilation (iOS plan BUG-023).
+    compilerOptions {
+        freeCompilerArgs.add("-Xallow-kotlin-package")
+    }
+
     androidTarget {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
@@ -40,6 +46,9 @@ kotlin {
             freeCompilerArgs.add("-Xallow-kotlin-package")
         }
     }
+    // iosX64 is not supported by Compose 1.12.x / Lifecycle 2.11.x (iOS plan BUG-011).
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         commonMain.dependencies {

@@ -1,0 +1,57 @@
+# XcodeGen spec for the FunHouse iOS app. Generate the project with `xcodegen` in this folder.
+# The generated iosApp.xcodeproj is not committed. See .agents/IOS_PORT_PLAN.md section 6.5.3.
+name: iosApp
+options:
+  bundleIdPrefix: com.gepetto
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "2.1.64"        # = versionName in gradle/libs.versions.toml
+    CURRENT_PROJECT_VERSION: "1647"    # = CommonConfig.iosVersionCode (versionCode * 10 + 7)
+    CODE_SIGN_STYLE: Automatic         # signing for the iPhone (plan 3.5) and App Store (plan 4.2)
+# Base.xcconfig is committed; it includes the uncommitted Local.xcconfig (DEVELOPMENT_TEAM, plan 3.5.1).
+configFiles:
+  Debug: Configuration/Base.xcconfig
+  Release: Configuration/Base.xcconfig
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources: [iosApp]
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: FunHouse
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        # Required by Compose Multiplatform: ComposeUIViewController checks this key at launch
+        # and stops the app if it is missing (plan BUG-026). It also enables 120 Hz on ProMotion screens.
+        CADisableMinimumFrameDurationOnPhone: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FUNHOUSE_BUNDLE_ID)   # = com.gepetto.gamescollection, set in Base.xcconfig
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: ["-framework", "composeApp"]
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    preBuildScripts:
+      - name: Compile Kotlin Framework
+        basedOnDependencyAnalysis: false
+        script: |
+          # Xcode does not read the shell profile: select JDK 21 explicitly so every Mac builds the same way.
+          export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          cd "$SRCROOT/.."
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode

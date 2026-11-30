@@ -106,6 +106,7 @@ val generateCommonConfig = tasks.register("generateCommonConfig") {
                 const val versionName = "$vName"
                   const val desktopVersionCode = ${desktopCode}L
                 const val webVersionCode = ${vCode*10+6}L
+                const val iosVersionCode = ${vCode*10+7}L
             }
         """.trimIndent())
     }
@@ -143,6 +144,22 @@ kotlin {
             }
         }
         binaries.executable()
+    }
+
+    // iosX64 is not supported by Compose 1.12.x / Lifecycle 2.11.x (iOS plan BUG-011).
+    listOf(
+        iosArm64(),
+        iosSimulatorArm64()
+    ).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            // Must equal the Gradle project name: Kotlin 2.4 embedAndSignAppleFrameworkForXcode copies the framework
+            // into the app as "<project name>.framework", and the iOS file system is case-sensitive.
+            baseName = "composeApp"
+            // Dynamic: with Kotlin 2.4, embedAndSignAppleFrameworkForXcode copies the framework into the app's
+            // Frameworks folder; a static framework there (an ar archive) makes the app fail to install.
+            isStatic = false
+            // No export(...): Swift only calls MainViewController() (iOS plan BUG-015).
+        }
     }
 
     sourceSets {

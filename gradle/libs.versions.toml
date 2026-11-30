@@ -36,6 +36,7 @@ billing = "9.1.0"
 firebase-bom = "35.2.0"
 googleServices = "4.6.0"
 koin = "4.2.2"
+atomicfu = "0.33.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -68,6 +69,7 @@ jmdns = { module = "org.jmdns:jmdns", version = "3.6.5" }
 billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 # downgraded to avoid dependency on homebrew libavif
 javacv-platform = "org.bytedeco:javacv-platform:1.5.14"
 

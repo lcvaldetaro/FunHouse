@@ -37,6 +37,9 @@ kotlin {
     wasmJs {
         browser()
     }
+    // iosX64 is not supported by Compose 1.12.x / Lifecycle 2.11.x (iOS plan BUG-011).
+    iosArm64()
+    iosSimulatorArm64()
 
     sourceSets {
         val commonMain by getting {
@@ -69,3 +72,7 @@ kotlin {
         }
     }
 }
+
+// commonTest reads game files from a Mac path relative to the module and from the desktop classpath;
+// it cannot run in the iOS simulator (iOS plan BUG-030). The tests run on desktop (desktopTest).
+tasks.matching { it.name == "iosSimulatorArm64Test" }.configureEach { enabled = false }
