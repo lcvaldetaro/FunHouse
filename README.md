@@ -10,6 +10,7 @@ This project unifies a massive library of retro text adventures, classic board/c
 * **Android**: Optimized application layout matching Material 3 Adaptive Navigation standards.
 * **Desktop**: Fully packaged native apps for **macOS** (`.dmg`, `.pkg`) and **Windows** (`.msi`, `.exe`).
 * **Web (Wasm-JS)**: High-performance canvas-rendered browser target.
+* **iOS**: iPhone and iPad (`iosArm64` devices, `iosSimulatorArm64` simulators on Apple Silicon Macs), wrapped by the Xcode project in `iosApp/`.
 
 ---
 
@@ -60,38 +61,64 @@ These games have been migrated from C/Fortran to clean, coroutine-based Kotlin:
 
 ## 🛠️ Development & Build Tasks
 
-Use these scripts and Gradle commands to run or compile target versions:
+Run all commands from the project root (`~/valdetaro/FunHouse`). Use `./gradlew` (or `gradlew.bat` on Windows) for
+everything except the macOS installers, which use the `globalsdkgradlew` scripts. Do not run plain
+`./gradlew assemble`: it also builds the release variants. For how the app is built inside, see
+`.docs/HOW_IT_WORKS.md`.
 
-### Web (Wasm-JS)
-* **Start Development Server**: 
-  ```bash
-  ./devserver
-  ```
-  *(Runs `:composeApp:wasmJsBrowserDevelopmentRun`)*
-* **Build Production Bundle**: 
-  ```bash
-  ./compweb
-  ```
-  *(Runs `:composeApp:wasmJsBrowserDistribution`)*
-
-### Desktop (Windows/Mac)
-* **Run Desktop Application**:
-  ```bash
-  ./gradlew :composeApp:run
-  ```
-* **Package Native Distributions**:
-  ```bash (for MacOs)
-  ./globalsdwgradlew packageDmg
-  ```
-  ```windows
-  gradlew.bat packageMsi
-  ```
+### Prerequisites
+* **JDK 21** (Gradle downloads it through the foojay toolchain resolver if it is missing).
+* **Android**: Android SDK (`local.properties` → `sdk.dir`). Release builds also need the signing properties
+  `gepetto.store_file`, `gepetto.store_psw`, `gepetto.key_alias`, `gepetto.key_psw` (for example in
+  `~/.gradle/gradle.properties`).
+* **iOS**: a Mac with Xcode, and XcodeGen (`brew install xcodegen`). The first iOS build downloads the
+  Kotlin/Native toolchain (about 1 GB) into `~/.konan`.
 
 ### Android
-* **Assemble Debug APK**:
-  ```bash
-  ./gradlew :composeApp:assembleDebug
-  ```
+| Task | Command | Output |
+| :--- | :--- | :--- |
+| Debug APK | `./gradlew :composeApp:assembleDebug` | `composeApp/build/outputs/apk/debug/` |
+| Install debug on a connected device/emulator | `./gradlew :composeApp:installDebug` | — |
+| Release bundle (Play Store) | `./gradlew :composeApp:bundleRelease` | `composeApp/build/outputs/bundle/release/` |
+| Release APK | `./gradlew :composeApp:assembleRelease` | `composeApp/build/outputs/apk/release/` |
+
+### Desktop (macOS, Windows)
+| Task | Command | Output |
+| :--- | :--- | :--- |
+| Run the app | `./gradlew :composeApp:run` | — |
+| App bundle without installer (current OS) | `./gradlew :composeApp:createDistributable` | `composeApp/build/compose/binaries/main/app/` |
+| macOS installer, Apple Silicon (on an Apple Silicon Mac) | `./globalsdkgradlew :composeApp:packageDmg` | `composeApp/build/outputs/dmg/funhouse-m1.dmg` |
+| macOS installer, Intel (on an Apple Silicon Mac) | `./globalsdkgradlew_intel :composeApp:packageDmg` | `composeApp/build/outputs/dmg/funhouse-intel.dmg` |
+| macOS installer, Intel (on an Intel Mac) | `./globalsdkgradlew :composeApp:packageDmg` | `composeApp/build/outputs/dmg/funhouse-intel.dmg` |
+| Windows installer (on Windows) | `gradlew.bat :composeApp:packageMsi` | `composeApp/build/outputs/msi/funhouse.msi` |
+
+### Web (Wasm-JS)
+| Task | Command | Output |
+| :--- | :--- | :--- |
+| Development server | `./devserver` (runs `:composeApp:wasmJsBrowserDevelopmentRun`) | served locally |
+| Production bundle | `./compweb` (runs `:composeApp:wasmJsBrowserDistribution`) | `composeApp/build/dist/wasmJs/productionExecutable/` |
+
+### iOS
+| Task | Command | Output |
+| :--- | :--- | :--- |
+| Compile all modules (simulator) | `./gradlew compileKotlinIosSimulatorArm64` | — |
+| Kotlin framework only (simulator / device) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` / `linkDebugFrameworkIosArm64` | `composeApp/build/bin/<target>/debugFramework/composeApp.framework` |
+| Generate the Xcode project | `cd iosApp && xcodegen` | `iosApp/iosApp.xcodeproj` (not committed) |
+| Build the app for the simulator | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS Simulator,name=iPhone 17' -configuration Debug -derivedDataPath iosApp/build build` | `iosApp/build/Build/Products/Debug-iphonesimulator/iosApp.app` |
+| Install and start on the booted simulator | `xcrun simctl install booted iosApp/build/Build/Products/Debug-iphonesimulator/iosApp.app` then `xcrun simctl launch booted com.gepetto.gamescollection` | — |
+| Build for an iPhone | `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'platform=iOS,name=<device name>' -configuration Debug -derivedDataPath iosApp/build -allowProvisioningUpdates build` | `iosApp/build/Build/Products/Debug-iphoneos/iosApp.app` |
+| Install and start on an iPhone | `xcrun devicectl device install app --device <device id> iosApp/build/Build/Products/Debug-iphoneos/iosApp.app` then `xcrun devicectl device process launch --device <device id> com.gepetto.gamescollection` | — |
+
+Xcode builds the Kotlin framework itself (the pre-build script runs `:composeApp:embedAndSignAppleFrameworkForXcode`).
+Building for an iPhone needs signing: put your Team ID in `iosApp/Configuration/Local.xcconfig`
+(`DEVELOPMENT_TEAM = …`; this file is not committed). See `.agents/IOS_PORT_PLAN.md` section 3.5 for the
+one-time iPhone setup. You can also open `iosApp/iosApp.xcodeproj` in Xcode and press **Cmd + R**.
+
+### Checks
+| Task | Command |
+| :--- | :--- |
+| Compile Android, desktop and web | `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` |
+| Engine tests (desktop) | `./gradlew :feature:funhouse-engine-kotlin:desktopTest :feature:wander-engine-kotlin:desktopTest` |
 
 ---
 

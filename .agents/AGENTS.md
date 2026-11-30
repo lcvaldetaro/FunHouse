@@ -1,5 +1,7 @@
 # Project Rules: FunHouse (Game Collection Multiplatform)
 
+See `../.docs/HOW_IT_WORKS.md` for how the app is built (modules, game flow, platform shims, multiplayer, iOS shell) and `README.md` for build commands.
+
 ## General Principles
 - **Scope**: Keep changes strictly focused on the requested tasks. Do not refactor unrelated games or modules without explicit confirmation.
 - **Language**: Kotlin Multiplatform (KMP) using functional idioms and Compose Multiplatform.

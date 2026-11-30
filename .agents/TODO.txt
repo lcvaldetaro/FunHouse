@@ -1,2 +1,3 @@
 - [x] migrate to JDK 21
-
+- [x] support iOS
+- [ ] remove dungeon and tetric from iOS distribution
