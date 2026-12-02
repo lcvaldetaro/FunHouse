@@ -53,6 +53,7 @@ targets:
         # owner's iOS AdMob IDs are set there). Without GADApplicationIdentifier the SDK stops the app (BUG-005).
         GADApplicationIdentifier: $(GAD_APPLICATION_ID)
         GCBannerAdUnitId: $(GC_BANNER_AD_UNIT_ID)
+        GCNativeAdUnitId: $(GC_NATIVE_AD_UNIT_ID)
         # Apple's tracking prompt (ATT), shown after Google's consent form. Translations: <lang>.lproj/InfoPlist.strings.
         NSUserTrackingUsageDescription: FunHouse uses this to show ads that are more relevant to you.
         # Google and selected third-party buyers, from developers.google.com/admob/ios/3p-skadnetworks (2026-01-30).

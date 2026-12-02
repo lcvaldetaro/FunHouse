@@ -7,10 +7,11 @@ import club.gepetto.gcadslib.IosAdsBridge
 // to link. These functions give Swift what it needs; IosAdsBridge and IosAdListener still appear in the
 // framework header because they are used here. See iOS plan 6.7.5.
 
-/** Registers the Swift ads bridge. Call before MainViewController(). A null [bannerAdUnitId] keeps the test unit. */
-fun registerIosAdsBridge(bridge: IosAdsBridge, bannerAdUnitId: String?) {
+/** Registers the Swift ads bridge. Call before MainViewController(). A null or blank ad unit keeps Google's test unit. */
+fun registerIosAdsBridge(bridge: IosAdsBridge, bannerAdUnitId: String?, nativeAdUnitId: String?) {
     IosAds.bridge = bridge
     if (!bannerAdUnitId.isNullOrBlank()) IosAds.defaultBannerAdUnitId = bannerAdUnitId
+    if (!nativeAdUnitId.isNullOrBlank()) IosAds.defaultNativeAdUnitId = nativeAdUnitId
 }
 
 /** Set after Google's consent check: true when the user must be able to change consent (EEA/UK). */

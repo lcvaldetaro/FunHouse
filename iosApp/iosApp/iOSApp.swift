@@ -7,7 +7,8 @@ struct iOSApp: App {
         // Ads (iOS plan 6.7): register the Swift bridge before Compose starts, so the ad composables find it.
         IosAdsSetupKt.registerIosAdsBridge(
             bridge: AdsBridge.shared,
-            bannerAdUnitId: Bundle.main.object(forInfoDictionaryKey: "GCBannerAdUnitId") as? String)
+            bannerAdUnitId: Bundle.main.object(forInfoDictionaryKey: "GCBannerAdUnitId") as? String,
+            nativeAdUnitId: Bundle.main.object(forInfoDictionaryKey: "GCNativeAdUnitId") as? String)
     }
 
     var body: some Scene {

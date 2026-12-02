@@ -35,6 +35,8 @@
 	<string>$(GAD_APPLICATION_ID)</string>
 	<key>GCBannerAdUnitId</key>
 	<string>$(GC_BANNER_AD_UNIT_ID)</string>
+	<key>GCNativeAdUnitId</key>
+	<string>$(GC_NATIVE_AD_UNIT_ID)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocalNetworkUsageDescription</key>

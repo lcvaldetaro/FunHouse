@@ -2,10 +2,12 @@
 FUNHOUSE_BUNDLE_ID = com.gepetto.gamescollection
 
 // AdMob (iOS plan 6.7). Google's iOS test IDs. Before TestFlight, set the owner's iOS AdMob app ID and,
-// for Release only, the owner's banner ad unit. Debug must keep the test ad unit.
+// for Release only, the owner's banner and native ad units. Debug must keep the test ad units.
 GAD_APPLICATION_ID = ca-app-pub-3940256099942544~1458002511
 GC_BANNER_AD_UNIT_ID = ca-app-pub-3940256099942544/2934735716
 // GC_BANNER_AD_UNIT_ID[config=Release] = <owner's iOS banner ad unit>
+GC_NATIVE_AD_UNIT_ID = ca-app-pub-3940256099942544/3986624511
+// GC_NATIVE_AD_UNIT_ID[config=Release] = <owner's iOS native ad unit>
 
 // Optional, not committed: DEVELOPMENT_TEAM, and for a free team only a
 // FUNHOUSE_BUNDLE_ID override. See .agents/IOS_PORT_PLAN.md section 3.5.1. Must stay the last line.

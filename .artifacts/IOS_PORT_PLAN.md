@@ -1597,7 +1597,7 @@ FunHouse relies on game data files (CSV, JSON, Markdown, text files) located in 
 
 | ID | Decision | Default (used if the owner does not answer) |
 |---|---|---|
-| OD-5B-1 | Ad format on iOS | **A: standard banner ads (`BannerView`)**, same 4 sizes as the table above (one standard size each). B: native ads, with a Swift `NativeAdView` layout per size (4 hand-built layouts, much more work). This section describes A. |
+| OD-5B-1 | Ad format on iOS | **Decided 2026-12-02: B, native ads**, like Android (see 6.7.7). The defaults first built were A, standard banner ads (`BannerView`); `AdBanner` still uses them. |
 | OD-5B-2 | Tracking prompt (ATT) | **A: ask.** Show Google's consent form (UMP, EEA/UK/Switzerland only), then Apple's ATT prompt, then start ads; personalized ads where allowed. B: no ATT prompt; ads never use the IDFA (lower revenue, no `NSUserTrackingUsageDescription`). |
 | OD-5B-3 | Production AdMob IDs | The owner creates an **iOS app** in AdMob (separate from the Android one) and one banner ad unit. Until then, Google's iOS test IDs are used. Debug builds always use test ad units. |
 | OD-5B-4 | Where to put "Privacy choices" (needed only when UMP says so, EEA/UK) | **Profile screen**, a text button shown only on iOS and only when required. |
@@ -1906,6 +1906,22 @@ private final class BannerDelegate: NSObject, BannerViewDelegate {
 
 ---
 
+
+### 6.7.7 Native ads (owner decision OD-5B-1 = B, 2026-12-02)
+
+The `AdNative*` composables show Google **native** ads on iOS, as on Android. `AdBanner` (5 fixed sizes) shows banner ads; FunHouse does not use it.
+
+- **ads-lib (iosMain, still 0.4.3, republished to mavenLocal only):**
+  - `IosAdsBridge` gains `createNativeAd(adUnitId, style, title, darkMode, listener)` and `reloadNativeAd(view)`.
+  - `enum class IosNativeAdStyle(widthDp, heightDp)`: `Banner` 320 × 50, `LargeBanner` 320 × 100, `FullBanner` 468 × 60, `Leaderboard` 728 × 90, `MediumRectangle` 300 × 250.
+  - `IosAds.defaultNativeAdUnitId` (default: Google's iOS native test unit `ca-app-pub-3940256099942544/3986624511`). `iosNativeAdUnit()` uses it in place of `AD_UNIT_ID_NATIVE`.
+  - `ActualsUi.ios.kt`: one helper, `IosAdView`, runs both kinds (empty box without a bridge, the reload loop, `UIKitView`). `IosNativeAd` resolves `darkMode ?: isDark()` and clips the view to `RoundedCornerShape(12.dp)`. Without the clip, the corners outside the rounded card show the window background (white), because Compose cuts a rectangular hole for interop views.
+- **iosApp:**
+  - `NativeAdHost.swift`: a `UIView` that holds Google's `NativeAdView` and loads with an `AdLoader`. Its layouts copy `ads-lib/.../androidMain/.../NativeAdViewCompose*.kt` (sizes, font sizes, spacing, colors, 12 pt corners, "title • advertiser" line, "View" when there is no call to action). It is hidden until the first ad arrives. The call-to-action label does not take touches; the SDK handles clicks.
+  - `AdsBridge.swift`: `createNativeAd` / `reloadNativeAd`, with the same rules as banners (wait for consent, reload only when active and on screen).
+  - `GCNativeAdUnitId` in `Info.plist` from `GC_NATIVE_AD_UNIT_ID` in `Base.xcconfig`; `registerIosAdsBridge(bridge, bannerAdUnitId, nativeAdUnitId)`.
+- **Production:** the owner creates a **native** ad unit in the iOS AdMob app and sets `GC_NATIVE_AD_UNIT_ID[config=Release]` (5B.8).
+
 ## 7. Phase-by-Phase Execution Plan for Agents
 
 Any agent picking up this plan can execute the phases sequentially using these exact steps:
@@ -1997,10 +2013,11 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 - [x] 5B.4 (done; SPM resolved GoogleMobileAds 13.13.0 and UMP 3.1.0; 50 SKAdNetwork IDs from Google's list of 2026-01-30): `project.yml`: the `GoogleMobileAds` and `GoogleUserMessagingPlatform` packages; Info.plist keys `GADApplicationIdentifier`, `GCBannerAdUnitId`, `SKAdNetworkItems`, `NSUserTrackingUsageDescription` (plus its 5 translations); test IDs in `Base.xcconfig` (6.7.5.2–4).
 - [x] 5B.5 (done): Swift: `AdsBridge.swift`, `AdsConsent.swift`, and the bridge registration and consent start in `iOSApp.swift` (6.7.5.5–7).
 - [x] 5B.6 (done): "Privacy choices" on Profile (`expect`/`actual` in `:shared:common`, strings in 6 languages) and `NSPrivacyTracking` in `PrivacyInfo.xcprivacy` (6.7.5.8–9).
-- [ ] 5B.7: Builds and simulator tests (6.7.6 steps 4–6), then the iPhone 16 (6.7.6 step 7). Done on 2026-12-02 (iPhone 17 simulator): Android, desktop, wasm and iOS compile; Google's tracking explainer and the ATT prompt show; with tracking denied, Slot Machine shows the 320 × 100 test banner; with EEA debug geography, the consent form shows, "Privacy choices" shows on Profile and opens the form, and Roulette shows the 320 × 100 banner after "Do not consent" and the 728 × 90 leaderboard in landscape. Not checked yet: the 60 s reload, tapping an ad, a text game with the keyboard, the iPad, game sounds with ads running, and the iPhone 16.
+- [ ] 5B.7: Builds and simulator tests (6.7.6 steps 4–6), then the iPhone 16 (6.7.6 step 7). Done on 2026-12-02 (iPhone 17 simulator): Android, desktop, wasm and iOS compile; Google's tracking explainer and the ATT prompt show; with tracking denied, Slot Machine shows the 320 × 100 test banner; with EEA debug geography, the consent form shows, "Privacy choices" shows on Profile and opens the form, and Roulette shows the 320 × 100 banner after "Do not consent" and the 728 × 90 leaderboard in landscape. Then (banner ads, same day): a new ad every 60 s; tapping an ad opens Safari and the back link returns to the game as it was; Colossal Cave shows its 320 × 50 ad above the keyboard and typing works; game sounds play while ads run; the iPad consent flow works with "Allow". The iPad Roulette leaderboard first showed a 468 × 60 ad in the 728 × 90 slot (`adSizeFor(cgSize:)` picks the closest smaller ad); `AdsBridge` now asks for Google's named sizes. That fix built but was not re-checked, because FunHouse now shows native ads (5B.7b). Not checked yet: the iPhone 16.
+- [x] 5B.7b (done 2026-12-02, owner decision OD-5B-1 = B): native ads on iOS (6.7.7). iPhone 17 simulator: Slot Machine shows the 320 × 100 dark native ad, Castle Adventure the 320 × 50 light one, Google's native ad validator says "No implementation issues found", tapping INSTALL opens the store sheet. iPad simulator: Roulette shows the 728 × 90 native leaderboard. Not checked: the 60 s reload of native ads, the 468 × 60 and 300 × 250 layouts (FunHouse shows 468 × 60 only on iPad with the keyboard open, and never shows 300 × 250), and the iPhone 16.
 - [ ] 5B.8: Code owner, at the end:
   - publish `gcadslib 0.4.3` to Maven Central;
-  - before TestFlight: production IDs in `Base.xcconfig` (Release ad unit only) and `app-ads.txt` (6.7.6 step 8).
+  - before TestFlight: production IDs in `Base.xcconfig` (the app ID, and for Release the banner and the **native** ad units; create a native ad unit in the iOS AdMob app) and `app-ads.txt` (6.7.6 step 8).
 
 ### Phase 6: App Store Connect & Distribution Preparation
 - [ ] 6.1: Create Apple Developer Account ($99/year individual enrollment).

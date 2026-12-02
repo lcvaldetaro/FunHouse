@@ -1,11 +1,11 @@
 # How FunHouse Works
 
 A technical overview of the FunHouse Game Collection (Kotlin Multiplatform), for agents and humans starting
-work on this codebase. Written from a read of the source at version **2.1.64 (code 164)**, 2026-11-30.
+work on this codebase. Written from a read of the source at version **2.1.64 (code 164)**, 2026-11-30; updated 2026-12-02 (iOS sounds, iOS ads).
 
 Related documents:
 - `../.agents/AGENTS.md` — project rules (read first). The workspace rules are in `~/valdetaro/.agents/AGENTS.md`.
-- `../.artifacts/IOS_PORT_PLAN.md` — the iOS port: history, decisions, bug tracker (BUG-001 … BUG-034), open steps.
+- `../.artifacts/IOS_PORT_PLAN.md` — the iOS port: history, decisions, bug tracker (BUG-001 … BUG-036), open steps.
 - `../README.md` — build and run commands for every platform.
 - `shared/common/src/commonMain/composeResources/files/*.md` — in-app help and about/privacy pages.
 
@@ -38,7 +38,7 @@ actuals and the module dependency. (Dungeon is not in this app on any platform; 
 | Android (phone, tablet, TV) | `composeApp/src/androidMain/.../App.kt`, `ui/FunHouseActivity.kt` | Firebase Analytics through `gcadslib`; `GameService`, `StartUp` receiver |
 | Desktop JVM 21 (macOS Intel/Apple Silicon, Windows) | `../composeApp/src/desktopMain/kotlin/Main.kt` | Data folder from `getAppDataDir("com.gepetto.gamescollection")` |
 | Web (`wasmJs`) | `../composeApp/src/wasmJsMain/kotlin/main.kt` | No file system: files load into `AssetCache`; thread-based games are blocked |
-| iOS (`iosArm64`, `iosSimulatorArm64`) | `../composeApp/src/iosMain/kotlin/Main.kt` → `MainViewController()`, called from `iosApp/iosApp/iOSApp.swift` | `iosX64` is not supported (Compose 1.12 has no artifacts) |
+| iOS (`iosArm64`, `iosSimulatorArm64`) | `../composeApp/src/iosMain/kotlin/Main.kt` → `MainViewController()`, called from `iosApp/iosApp/iOSApp.swift` | Google ads through a Swift bridge (section 9); `iosX64` is not supported (Compose 1.12 has no artifacts) |
 
 Every entry point does the same setup: start Koin with `single { FunHouseIntentProcessor() }`; fill
 `AppData` (package folder, game folder, version, release flag); fill `GcAppInfo`; plant `GcLog.DebugTree`;
@@ -62,12 +62,13 @@ FunHouse/
 │   └── …                        colossal-cave, castle, chimaera, dinkum, eliza, hangman, mistery-mansion,
 │                                secret-forest, space-wars, wizards-castle (Orb of Zot), blackjack, chess,
 │                                craps, poker, roulette, slot-machine, classic-arcades, tetric (not on iOS)
-└── iosApp/            Xcode project spec (XcodeGen project.yml), Swift entry, Info.plist, icon, privacy manifest
+├── iosApp/            Xcode project spec (XcodeGen project.yml), Swift entry, ads bridge, Info.plist, icon, privacy manifest
+└── run-on-device.sh   builds, installs and launches the iOS app on a connected iPhone
 ```
 
 Shared libraries (Maven Central, sources in `~/valdetaro/GepettoLabs`): `circum` (MVI), `gclog` (logging),
 `gepetto-utils` (Compose helpers, `GcAdaptiveScaffold`, `PlatformFile`, TTS, notes), `gcadslib` (ads and
-analytics; no-op on iOS and web).
+analytics; real ads on Android and iOS, no-op on desktop and web).
 
 ## 4. App flow (MVI)
 
@@ -91,7 +92,9 @@ exports a `Game` object in its `utils` package. `CategoryContent` filters by `ga
 
 All text games implement `GameInterface` (`shared/common/.../jni/GameInterface.kt`):
 `start(nickName[, isMultiplayer])`, `sendCommand(text)`, `registerTerminalCallback(cb)`, `stop()`.
-`BaseKotlinGame` adds `myPrintf` (C-style formatting) and sound helpers.
+`BaseKotlinGame` adds `myPrintf` (C-style formatting) and sound helpers
+(`jni/BaseKotlinGameSounds.kt`; iOS: `AVAudioPlayer` in `BaseKotlinGameSoundsIos.kt`, playing the Android mp3
+files from `shared/common/src/androidMain/res/raw`, which `project.yml` copies into the app bundle).
 
 1. `GameStartClicked` picks the engine: `currentGame.gameClass` (most games), `Chess()`, `WanderKotlin(…)` for
    `wander*`, or `GengameKotlin()` for the FunHouse engine.
@@ -172,6 +175,29 @@ served over `http:`, or the browser allows `ws://` from `https:`).
   launch (plan BUG-032, BUG-033). Swift: `import composeApp`, `MainKt.MainViewController()`.
 - Signing: `Configuration/Base.xcconfig` (committed) includes `Local.xcconfig` (not committed: `DEVELOPMENT_TEAM`).
 - Localized Info.plist text: `iosApp/iosApp/<lang>.lproj/InfoPlist.strings`.
+- Sounds: `project.yml` adds `../shared/common/src/androidMain/res/raw` (the Android mp3 files) as a resource
+  folder, so there is one copy of each sound in the repository.
+- Run on an iPhone: `./run-on-device.sh [udid]` (from `FunHouse/`). It builds Debug for the first connected
+  physical device (or the given UDID), installs and launches it. Build log: `iosApp/build/device-build.log`.
+
+### iOS ads (plan 6.7)
+
+gcadslib cannot link Google's Swift SDK, so the app provides the ad views. Swift packages (in `project.yml`):
+`GoogleMobileAds` 13 and `GoogleUserMessagingPlatform` 3.
+- `iOSApp.swift` calls `registerIosAdsBridge(AdsBridge.shared, bannerAdUnitId, nativeAdUnitId)`
+  (`composeApp/src/iosMain/kotlin/IosAdsSetup.kt`) before Compose starts. The ad unit IDs come from
+  `Info.plist` keys `GCBannerAdUnitId` / `GCNativeAdUnitId`, set from `GC_BANNER_AD_UNIT_ID` /
+  `GC_NATIVE_AD_UNIT_ID` in `Configuration/Base.xcconfig` (Google's test units; Release needs real IDs, plan 5B.8).
+- `AdsConsent.swift`: when the app first becomes active, Google's consent form (UMP, only where the law requires
+  it), then Apple's tracking prompt (ATT), then `MobileAds.start`. It tells Kotlin whether the "Privacy
+  choices" button is needed (`setIosAdPrivacyOptionsRequired`); the button is in Settings (`AdPrivacy*.kt`).
+- `AdsBridge.swift` implements gcadslib's `IosAdsBridge`: `createBanner` / `reloadBanner` (Google's named
+  sizes) and `createNativeAd` / `reloadNativeAd`. Views created before ads have started wait in `pending`.
+- `NativeAdHost.swift`: the native ad views, laid out like the Android `NativeAdViewCompose*` layouts in 5
+  sizes (320×50, 320×100, 468×60, 728×90, 300×250), light and dark.
+- In gcadslib (`ActualsUi.ios.kt`) the `AdNative*` composables show native ads and `AdBanner` shows banners,
+  inside a `UIKitView` refreshed every `refreshTimer` seconds. FunHouse uses the `AdNative*` composables.
+- Without a registered bridge the ad composables draw empty boxes.
 
 ## 10. Persistence and settings
 

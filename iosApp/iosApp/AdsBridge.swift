@@ -2,14 +2,14 @@ import GoogleMobileAds
 import UIKit
 import composeApp
 
-/// Google banner ads for the gcadslib ad composables (iOS plan 6.7).
-/// The Kotlin side (gcadslib IosBannerAd) asks for a view, shows it with UIKitView and calls reloadBanner
-/// every refreshTimer seconds. Banners created before the SDK has started (consent first) wait in `pending`.
+/// Google ads for the gcadslib ad composables (iOS plan 6.7): banners (AdBanner) and native ads (AdNative*,
+/// laid out by NativeAdHost). The Kotlin side asks for a view, shows it with UIKitView and calls reloadBanner /
+/// reloadNativeAd every refreshTimer seconds. Views created before the SDK has started (consent first) wait in `pending`.
 final class AdsBridge: NSObject, Ads_libIosAdsBridge {
     static let shared = AdsBridge()
 
     private var started = false
-    private var pending: [BannerView] = []
+    private var pending: [UIView] = []
 
     func createBanner(adUnitId: String, widthDp: Int32, heightDp: Int32, listener: any Ads_libIosAdListener) -> UIView {
         let banner = BannerView(adSize: Self.adSize(widthDp: Int(widthDp), heightDp: Int(heightDp)))
@@ -41,6 +41,19 @@ final class AdsBridge: NSObject, Ads_libIosAdsBridge {
         load(banner)
     }
 
+    func createNativeAd(adUnitId: String, style: Ads_libIosNativeAdStyle, title: String, darkMode: Bool,
+                        listener: any Ads_libIosAdListener) -> UIView {
+        let host = NativeAdHost(adUnitId: adUnitId, style: style, title: title, darkMode: darkMode, listener: listener)
+        if started { host.load() } else { pending.append(host) }
+        return host
+    }
+
+    func reloadNativeAd(view: UIView) {
+        guard started, let host = view as? NativeAdHost, host.window != nil,
+              UIApplication.shared.applicationState == .active else { return }
+        host.load()
+    }
+
     func showPrivacyOptions() {
         AdsConsent.showPrivacyOptions()
     }
@@ -48,7 +61,10 @@ final class AdsBridge: NSObject, Ads_libIosAdsBridge {
     /// Called once by AdsConsent after MobileAds has started.
     func adsStarted() {
         started = true
-        pending.forEach(load)
+        for view in pending {
+            if let banner = view as? BannerView { load(banner) }
+            if let host = view as? NativeAdHost { host.load() }
+        }
         pending.removeAll()
     }
 
