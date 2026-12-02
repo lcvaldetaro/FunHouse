@@ -4,8 +4,8 @@
 > **Target Application**: FunHouse Game Collection (`~/valdetaro/FunHouse`)  
 > **Workspace**: `~/valdetaro`  
 > **Document Location**: `IOS_PORT_PLAN.md`  
-> **Last Updated**: 2026-11-30 (Rev 9.1 — added iPhone 16 device testing (3.5, steps 4.10–4.12, 6.8). Rev 9 — Review against the code: fixed 4 plan errors that stop the build or crash the app (BUG-023 to BUG-026) and 4 runtime errors (BUG-027 to BUG-030); re-checked library versions and iOS dependency availability)  
-> **Current Phase**: Phase 4 — Phases 1–3 done and steps 4.1–4.7 verified on the iPhone 17 simulator (2026-11-30, Rev 10). Next: 4.8 (baseline comparison), then 4.10–4.12 (iPhone 16, needs the code owner). Step 0.7 is still open. Nothing is committed yet.
+> **Last Updated**: 2026-12-02 (Rev 14 — iOS game sounds implemented (BUG-036); FunHouse does show ads on Android, so Phase 5B (AdMob on iOS) is now needed: new section 6.7 and rewritten 5B checklist (BUG-035). Rev 9.1 — added iPhone 16 device testing (3.5, steps 4.10–4.12, 6.8). Rev 9 — Review against the code: fixed 4 plan errors that stop the build or crash the app (BUG-023 to BUG-026) and 4 runtime errors (BUG-027 to BUG-030); re-checked library versions and iOS dependency availability)  
+> **Current Phase**: Phase 4 — Phases 1–3 done and steps 4.1–4.7 verified on the iPhone 17 simulator (2026-11-30, Rev 10). Next: 4.8 (baseline comparison), then 4.10–4.12 (iPhone 16, needs the code owner). Step 0.7 is still open. Phase 5B (ads, section 6.7) is planned; it starts with the `ads-lib` work and then waits for the code owner to bump and publish `gcadslib` (gate G-1).
 
 ---
 
@@ -22,6 +22,7 @@
    - 6.4 [Step 3: FunHouse Engine Networking & Concurrency (`feature:funhouse-engine-kotlin`)](#64-step-3-funhouse-engine-networking--concurrency-featurefunhouse-engine-kotlin)
    - 6.5 [Step 4: `:composeApp` Module & `iosApp` Xcode Project Wrapper](#65-step-4-composeapp-module--iosapp-xcode-project-wrapper)
    - 6.6 [Step 5: Resource & File Installation Pipeline](#66-step-5-resource--file-installation-pipeline)
+   - 6.7 [Step 6: Google Mobile Ads on iOS (Phase 5B)](#67-step-6-google-mobile-ads-on-ios-phase-5b)
 7. [Phase-by-Phase Execution Plan for Agents](#7-phase-by-phase-execution-plan-for-agents)
 8. [Living Document Changelog](#8-living-document-changelog)
 9. [Bug, Blocker & Issue Tracker](#9-bug-blocker--issue-tracker)
@@ -404,7 +405,7 @@ Update this file in Phase 5 if AdMob is added (the Google SDK ships its own mani
 3. **Phase 2 (Game Features)**: Add iOS targets to all 20 `:feature:*` modules and provide iOS actuals for `funhouse-engine-kotlin`.
 4. **Phase 3 (App Shell)**: Add iOS static framework target to `:composeApp` and generate the `iosApp` Xcode project.
 5. **Phase 4 (Asset Pipeline & Simulator Testing)**: Verify asset file installation and test on iOS simulator.
-6. **Phase 5 (Analytics & Monetization)**: Replace the iOS no-ops in `gcadslib`. 5A: Firebase Analytics (FunHouse uses it on Android). 5B: AdMob, only if FunHouse shows ads (today it shows none). Both need library work in `GepettoLabs/ads-lib` and app work in `iosApp` (when ready).
+6. **Phase 5 (Analytics & Monetization)**: Replace the iOS no-ops in `gcadslib`. 5A: Firebase Analytics (FunHouse uses it on Android). 5B: AdMob. FunHouse shows native ads on Android, so 5B is needed (section 6.7, BUG-035). Both need library work in `GepettoLabs/ads-lib` and app work in `iosApp` (when ready).
 7. **Phase 6 (Distribution)**: Prepare App Store metadata, screenshots, and archive.
 
 ---
@@ -510,7 +511,7 @@ Correct dependency order (matches `GepettoLabs/publishlocal`):
   - Implemented `NativeAd`, `AdInterstitial`, `InterstitialAd`, and composable stubs for all ad sizes (`QuarterScreen`, `EightScreen`, `HalfScreen`, `Banner`, `LargeBanner`, `FullBanner`, `Leaderboard`, `MediumRectangle`, `AdNative`, `AdBanner`, `AdBannerAdaptive`, `GcAd`).
 
 > [!NOTE]
-> "Implemented" above means "compiles". Except for `checkFirstRun`, every `ads-lib` iOS function has an empty body: no ads show and no analytics events are sent. This is acceptable for Phases 1–4 (FunHouse shows no ads; on iOS, `AnalyticsTracker.logScreenView` does nothing). Phase 5 replaces the no-ops.
+> "Implemented" above means "compiles". Except for `checkFirstRun`, every `ads-lib` iOS function has an empty body: no ads show and no analytics events are sent. This is acceptable for Phases 1–4 (on iOS, the ad slots are empty and `AnalyticsTracker.logScreenView` does nothing). Phase 5 replaces the no-ops. Rev 9 said "FunHouse shows no ads"; this was wrong: FunHouse shows native ads on Android in 6 places (BUG-035, section 6.7).
 >
 > Do not try to call the Google Mobile Ads or Firebase iOS SDKs directly from `ads-lib` Kotlin code. They are Swift/Objective-C packages that the app links through Swift Package Manager; a published Kotlin library cannot link them without a cinterop setup that every consumer would have to repeat. Use the bridge design in Phase 5: `ads-lib` declares a Kotlin interface, and Swift code in `iosApp` implements it with the SDK and registers it at startup.
 
@@ -1087,24 +1088,18 @@ actual val isLocalWebSocketSupported: Boolean = false
 > [!WARNING]
 > `installFile` and `readAssetFile` call `runBlocking { Res.readBytes(...) }`. `installAssetFiles()` runs on the main thread in `MainViewController()` (6.5.2). If the app shows a blank screen or hangs at launch in Phase 4, the resource reader is waiting for the main thread: move `installAssetFiles()` into a `LaunchedEffect` that runs before `MainView()` is shown, the same way the wasm `main.kt` loads its files.
 
-2. `jni/BaseKotlinGameSoundsIos.kt` (same folder as `androidMain/kotlin/jni/` and `wasmJsMain/kotlin/jni/`; the package is still `com.funhouse.shared.common.jni`):
-```kotlin
-package com.funhouse.shared.common.jni
-
-actual fun playBicycle() {}
-actual fun haltBicycle() {}
-actual fun playCoin() {}
-actual fun playBell() {}
-actual fun playJackpot() {}
-actual fun playJackpotBigger() {}
-actual fun playJackpotMusic() {}
-actual fun playTennisBall() {}
-actual fun playFlip() {}
-actual fun playChip() {}
-actual fun playBump() {}
-actual fun playBoing() {}
-actual fun playDice() {}
-```
+2. `jni/BaseKotlinGameSoundsIos.kt` (same folder as `androidMain/kotlin/jni/` and `wasmJsMain/kotlin/jni/`; the package is still `com.funhouse.shared.common.jni`).
+   - Rev 10 left all 13 functions empty, so Roulette, Slot Machine and the other games had no sound on iOS (BUG-036).
+   - Rev 14 implements them with `AVAudioPlayer`, the same way as Android `MediaPlayer`:
+     - one player per sound, created on first use;
+     - `play()` continues a sound that is playing and restarts one that has finished;
+     - `haltBicycle()` pauses;
+     - all calls run on the main queue;
+     - audio session category `Playback` with `MixWithOthers`.
+   - The file in the repository is the source of truth.
+   - The mp3 files are not copied: `iosApp/project.yml` adds `../shared/common/src/androidMain/res/raw` to the app's resources, and the code loads them with `NSBundle.mainBundle.URLForResource(name, "mp3")`.
+   - Sound is off until the player taps the speaker icon (`Settings.usingVoice = false`), on all platforms.
+   - Desktop and Web are still silent (no-op actuals).
 
 3. `com/funhouse/shared/common/utils/TimeHelpersIos.kt`, `BackHandlerIos.kt`, `CacheHelper.ios.kt` — three separate files, each starting with `package com.funhouse.shared.common.utils`:
 ```kotlin
@@ -1566,6 +1561,341 @@ FunHouse relies on game data files (CSV, JSON, Markdown, text files) located in 
 
 ---
 
+## 6.7 Step 6: Google Mobile Ads on iOS (Phase 5B)
+
+### 6.7.1 What FunHouse does today (checked 2026-12-02)
+
+**Android shows native ads in 6 places.** They show while `currentSubscription == GepettoSubscription.NONE`, which today is always (`shared/common/.../Constants.kt:58`).
+
+| Where | Composables |
+|---|---|
+| `composeApp/.../ui/game/TextGamePlay.kt:183-187` (text games) | `AdNativeBanner`, `AdNativeFullBanner`, `AdNativeLeaderboard`, `AdNativeLargeBanner` |
+| `feature/poker/.../utils/Utils.kt:95,97` | `AdNativeLeaderboard`, `AdNativeLargeBanner` |
+| `feature/chess/.../utils/Utils.kt:89,91` | `AdNativeLeaderboard`, `AdNativeLargeBanner` |
+| `feature/classic-arcades/.../utils/Utils.kt:227,229` | `AdNativeLeaderboard`, `AdNativeLargeBanner` |
+| `feature/roulette/.../utils/Utils.kt:84,96,98` | `AdNativeBanner`, `AdNativeLeaderboard`, `AdNativeLargeBanner` |
+| `feature/slot-machine/.../utils/Utils.kt:72` | `AdNativeLargeBanner` |
+
+**Sizes.** The Android native layouts have fixed sizes (`GepettoLabs/ads-lib/.../androidMain/.../NativeAdViewCompose*.kt`):
+
+| Composable | Size (dp) | Standard Google size |
+|---|---|---|
+| `AdNativeBanner` | 320 × 50 | Banner |
+| `AdNativeLargeBanner` | 320 × 100 | Large banner |
+| `AdNativeFullBanner` | 468 × 60 | Full banner |
+| `AdNativeLeaderboard` | 728 × 90 | Leaderboard |
+
+**Callers.**
+- Every caller passes `refreshTimer = ADS_REFRESH` (60 s, `Constants.kt:55`).
+- No caller passes `adUnit`, so every call uses the default `AD_UNIT_ID_NATIVE`. That is Google's **Android test** native unit (`ads-lib/.../Constants.kt`).
+- The Android AdMob app ID is Google's test app ID (`ads-lib/src/androidMain/AndroidManifest.xml`).
+- So Android shows Google test ads today.
+
+**iOS.** On iOS, every one of these composables draws an empty `Box` (`ads-lib/src/iosMain/.../ui/ActualsUi.ios.kt`). That is why no ads show (BUG-035).
+
+### 6.7.2 Code owner decisions
+
+| ID | Decision | Default (used if the owner does not answer) |
+|---|---|---|
+| OD-5B-1 | Ad format on iOS | **A: standard banner ads (`BannerView`)**, same 4 sizes as the table above (one standard size each). B: native ads, with a Swift `NativeAdView` layout per size (4 hand-built layouts, much more work). This section describes A. |
+| OD-5B-2 | Tracking prompt (ATT) | **A: ask.** Show Google's consent form (UMP, EEA/UK/Switzerland only), then Apple's ATT prompt, then start ads; personalized ads where allowed. B: no ATT prompt; ads never use the IDFA (lower revenue, no `NSUserTrackingUsageDescription`). |
+| OD-5B-3 | Production AdMob IDs | The owner creates an **iOS app** in AdMob (separate from the Android one) and one banner ad unit. Until then, Google's iOS test IDs are used. Debug builds always use test ad units. |
+| OD-5B-4 | Where to put "Privacy choices" (needed only when UMP says so, EEA/UK) | **Profile screen**, a text button shown only on iOS and only when required. |
+
+> [!IMPORTANT]
+> **Library versions are the code owner's job.**
+> - Agents change the `ads-lib` code but never change its version (`VERSION_NAME` in `GepettoLabs/ads-lib/gradle.properties`) and never publish it.
+> - Agents also never change the FunHouse `gepettoAdsLib` pin.
+> - Do not run `publishlocal` with the current version either. FunHouse lists `mavenLocal()` first (`settings.gradle.kts`), so a local `0.4.2` would replace the Maven Central `0.4.2` for every project on this Mac.
+> - The work stops at gate G-1 (6.7.6) until the owner has bumped, published and pinned the new version.
+
+### 6.7.3 Design
+
+- **The bridge (as in 6.1.4).**
+  - `ads-lib` declares Kotlin interfaces.
+  - Swift code in `iosApp` implements them with the Google Mobile Ads SDK (Swift Package Manager) and registers them at startup.
+  - `ads-lib` never links the SDK.
+  - Apps without a bridge (Lap Counter, Toy Collection, Scanner) keep the empty boxes.
+- **Showing the banner.** Each ad composable asks the bridge for a `UIView` (a `BannerView`) and shows it with `UIKitView`.
+- **Refresh.** As on Android, the composable reloads the banner every `refreshTimer` seconds while it is on screen. The Swift side skips the reload when the app is not active or the view has no window.
+  - Turn **off** automatic refresh for the iOS banner ad unit in the AdMob console, so ads are not refreshed twice.
+- **Ad unit IDs.** The composables still get the Android test IDs as defaults. On iOS, `ads-lib` replaces `AD_UNIT_ID_NATIVE` and `AD_UNIT_ID_BANNER` with `IosAds.defaultBannerAdUnitId`.
+  - Swift sets that value from `Info.plist` key `GCBannerAdUnitId`, which comes from the xcconfig (6.7.5).
+  - Any other ID is used as given. Callers must not pass Android production IDs to iOS. FunHouse passes none.
+- **Start order.**
+  1. Google's consent form (UMP).
+  2. ATT prompt (OD-5B-2 A).
+  3. `MobileAds.shared.start`.
+  4. Banners created before step 3 wait in a list and load when the SDK has started.
+- **Visibility to Swift.** Swift must see the Kotlin types, so `composeApp` exports `gcadslib` from the iOS framework (6.7.5).
+
+### 6.7.4 `GepettoLabs/ads-lib` changes (iOS source set only)
+
+Android, desktop and wasm code does not change.
+
+1. **New file `ads-lib/src/iosMain/kotlin/club/gepetto/gcadslib/IosAds.kt`:**
+```kotlin
+package club.gepetto.gcadslib
+
+import platform.UIKit.UIView
+
+/** Implemented in Swift by the app with the Google Mobile Ads SDK, and set in [IosAds.bridge] at startup. */
+interface IosAdsBridge {
+    /** A banner view of [widthDp] x [heightDp] points for [adUnitId]. It loads as soon as ads have started. */
+    fun createBanner(adUnitId: String, widthDp: Int, heightDp: Int, listener: IosAdListener): UIView
+    /** Loads a new ad into a view from [createBanner]. Does nothing if the app is not active or the view is not on screen. */
+    fun reloadBanner(view: UIView)
+    /** Shows Google's privacy options form (UMP). */
+    fun showPrivacyOptions()
+}
+
+interface IosAdListener {
+    fun onAdLoaded()
+    fun onAdImpression()
+    fun onAdClicked()
+    fun onAdFailed(message: String)
+}
+
+object IosAds {
+    /** Null: no ads; the ad composables draw empty boxes (apps that do not register a bridge). */
+    var bridge: IosAdsBridge? = null
+    /** Used instead of the Android default IDs AD_UNIT_ID_NATIVE and AD_UNIT_ID_BANNER. Set by the app. */
+    var defaultBannerAdUnitId: String = IOS_TEST_BANNER_AD_UNIT_ID
+    /** Set by the app after the consent check: true when the user must be able to change consent (EEA/UK). */
+    var privacyOptionsRequired: Boolean = false
+}
+
+/** Google's iOS test ad unit for fixed-size banners. */
+const val IOS_TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/2934735716"
+
+internal fun iosAdUnit(adUnit: String): String =
+    if (adUnit == AD_UNIT_ID_NATIVE || adUnit == AD_UNIT_ID_BANNER) IosAds.defaultBannerAdUnitId else adUnit
+```
+   - `privacyOptionsRequired` is a plain field, not Compose state. That is enough because the Profile screen reads it when it is shown, after the consent check has finished.
+   - If the owner wants it to update live, use a `StateFlow` instead.
+
+2. **`ads-lib/src/iosMain/kotlin/club/gepetto/gcadslib/ui/ActualsUi.ios.kt`.**
+   - Add one private composable, `IosBannerAd`, and use it in these 5 composables:
+
+     | Composable | Size (points) |
+     |---|---|
+     | `AdNativeBanner` | 320 × 50 |
+     | `AdNativeLargeBanner` | 320 × 100 |
+     | `AdNativeFullBanner` | 468 × 60 |
+     | `AdNativeLeaderboard` | 728 × 90 |
+     | `AdNativeMediumRectangle` | 300 × 250 |
+
+   - Everything else stays as it is today: `AdNative`, the `NativeAdViewCompose*` composables, `AdBanner*`, `GcAd` and interstitials. FunHouse does not use them; extend them later if another app needs iOS ads.
+   - `title` and `darkMode` have no effect on banners.
+   - Compose 1.12's `UIKitView` / `UIKitInteropProperties` parameters can differ from this sketch. Compile and follow the API, keeping the banner tappable.
+```kotlin
+@OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@Composable
+private fun IosBannerAd(
+    modifier: Modifier, adUnit: String, widthDp: Int, heightDp: Int, refreshTimer: Int,
+    onAdLoaded: () -> Unit, onAdImpression: () -> Unit, onAdClicked: () -> Unit, onError: () -> Unit,
+) {
+    val bridge = IosAds.bridge
+    if (bridge == null) { Box(modifier); return }
+    val loaded by rememberUpdatedState(onAdLoaded)
+    val impression by rememberUpdatedState(onAdImpression)
+    val clicked by rememberUpdatedState(onAdClicked)
+    val error by rememberUpdatedState(onError)
+    val listener = remember {
+        object : IosAdListener {
+            override fun onAdLoaded() = loaded()
+            override fun onAdImpression() = impression()
+            override fun onAdClicked() = clicked()
+            override fun onAdFailed(message: String) { GcLog.e("IosBannerAd: $message"); error() }
+        }
+    }
+    val view = remember(bridge, adUnit, widthDp, heightDp) {
+        bridge.createBanner(iosAdUnit(adUnit), widthDp, heightDp, listener)
+    }
+    if (refreshTimer > 0) {
+        LaunchedEffect(view, refreshTimer) {
+            while (true) { delay(refreshTimer * 1000L); bridge.reloadBanner(view) }
+        }
+    }
+    UIKitView(
+        factory = { view },
+        modifier = modifier.size(widthDp.dp, heightDp.dp),
+        properties = UIKitInteropProperties(isNativeAccessibilityEnabled = true),
+    )
+}
+
+@Composable actual fun AdNativeLargeBanner(
+    modifier: Modifier, adUnit: String, title: String,
+    darkMode: Boolean?, refreshTimer: Int,
+    adImpressionTag: String, adUnitTag: String, adErrorTag: String,
+    onAdLoaded: () -> Unit, onAdImpression: () -> Unit,
+    onAdClicked: () -> Unit, onError: () -> Unit
+) = IosBannerAd(modifier, adUnit, 320, 100, refreshTimer, onAdLoaded, onAdImpression, onAdClicked, onError)
+// AdNativeBanner 320x50, AdNativeFullBanner 468x60, AdNativeLeaderboard 728x90, AdNativeMediumRectangle 300x250: same pattern.
+```
+
+3. **`initMobileAds` and `initAnalyticsAndAds` stay empty on iOS.** The app starts the SDK itself after consent (6.7.5), and nothing in FunHouse calls them on iOS. Analytics is Phase 5A.
+
+4. **Gates (from `GepettoLabs/ads-lib`):**
+   - `./gradlew :ads-lib:compileKotlinIosSimulatorArm64 :ads-lib:compileKotlinIosArm64`, then
+   - `./gradlew build`: all targets, which proves the Android, desktop and wasm code is unchanged.
+   - Use JDK 21, as for the other libraries (6.1.5).
+
+### 6.7.5 FunHouse and `iosApp` changes (after gate G-1)
+
+1. **`composeApp/build.gradle.kts`.**
+   - In the `iosTarget.binaries.framework { }` block, add `export(libs.gepetto.adslib)`.
+   - Replace the comment `// No export(...)` with a comment that says why the export is needed (Swift implements `IosAdsBridge`).
+   - Add `val iosMain by getting { dependencies { api(libs.gepetto.adslib) } }` (export needs an `api` dependency in that source set, BUG-015).
+   - Check with `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64`. Then look in `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework/Headers/composeApp.h`: it must declare `IosAdsBridge`, `IosAdListener` and `IosAds`. Kotlin/Native may add a prefix to these names; use the names the header shows.
+
+2. **`iosApp/project.yml` — packages.**
+   - Add the packages and add both to the target's `dependencies` (`- package: GoogleMobileAds`, `- package: GoogleUserMessagingPlatform`):
+```yaml
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    from: 13.0.0          # use the newest 13.x when you do this; check the release notes
+  GoogleUserMessagingPlatform:
+    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git
+    from: 3.0.0           # newest at execution time; it may already come with GoogleMobileAds
+```
+   - Swift names: SDK 12 and later use names without the `GAD` prefix (`MobileAds`, `BannerView`, `Request`, `AdSizeBanner`, `BannerViewDelegate`). The sketches below use those names; follow the SDK's own quick-start pages if a name differs.
+
+3. **`iosApp/project.yml` — Info.plist.** Add to `info.properties`:
+   - `GADApplicationIdentifier: $(GAD_APPLICATION_ID)`. Without it the app crashes at launch (BUG-005).
+   - `GCBannerAdUnitId: $(GC_BANNER_AD_UNIT_ID)`.
+   - `SKAdNetworkItems`: copy the full, current list from Google's iOS quick-start page ("Update your Info.plist"). Each item is `- SKAdNetworkIdentifier: cstr6suwn9.skadnetwork`, and so on.
+   - OD-5B-2 A only: `NSUserTrackingUsageDescription: FunHouse uses this to show ads that are more relevant to you.` Add the translations to `iosApp/<lang>.lproj/InfoPlist.strings` for de, es, fr, it and pt (same files as `NSLocalNetworkUsageDescription`).
+
+4. **`iosApp/Configuration/Base.xcconfig`.** xcconfig treats `//` as a comment; a single `/` is fine.
+```
+// Google test IDs. Replace with the owner's iOS AdMob IDs (OD-5B-3) before TestFlight.
+GAD_APPLICATION_ID = ca-app-pub-3940256099942544~1458002511
+GC_BANNER_AD_UNIT_ID = ca-app-pub-3940256099942544/2934735716
+// GC_BANNER_AD_UNIT_ID[config=Release] = <owner's iOS banner ad unit>
+```
+   - Debug builds must keep the test ad unit: clicking real ads during development can get the AdMob account suspended.
+   - Keep the `#include? "Local.xcconfig"` line last.
+
+5. **New `iosApp/iosApp/AdsBridge.swift`** (sketch):
+```swift
+import GoogleMobileAds
+import UIKit
+import composeApp
+
+final class AdsBridge: NSObject, IosAdsBridge {
+    static let shared = AdsBridge()
+    private var started = false
+    private var pending: [BannerView] = []
+
+    func createBanner(adUnitId: String, widthDp: Int32, heightDp: Int32, listener: IosAdListener) -> UIView {
+        let size = adSizeFor(cgSize: CGSize(width: CGFloat(widthDp), height: CGFloat(heightDp)))
+        let banner = BannerView(adSize: size)
+        banner.adUnitID = adUnitId
+        let delegate = BannerDelegate(listener)
+        banner.delegate = delegate   // weak: keep the delegate alive with the banner
+        objc_setAssociatedObject(banner, &BannerDelegate.key, delegate, .OBJC_ASSOCIATION_RETAIN)
+        if started { load(banner) } else { pending.append(banner) }
+        return banner
+    }
+
+    func reloadBanner(view: UIView) {
+        guard started, let banner = view as? BannerView, banner.window != nil,
+              UIApplication.shared.applicationState == .active else { return }
+        load(banner)
+    }
+
+    func showPrivacyOptions() { AdsConsent.showPrivacyOptions() }
+
+    /** Called once by AdsConsent after MobileAds has started. */
+    func adsStarted() {
+        started = true
+        pending.forEach(load)
+        pending.removeAll()
+    }
+
+    private func load(_ banner: BannerView) {
+        banner.rootViewController = banner.window?.rootViewController ?? AdsConsent.rootViewController()
+        banner.load(Request())
+    }
+}
+
+private final class BannerDelegate: NSObject, BannerViewDelegate {
+    static var key = 0
+    let listener: IosAdListener
+    init(_ listener: IosAdListener) { self.listener = listener }
+    func bannerViewDidReceiveAd(_ bannerView: BannerView) { listener.onAdLoaded() }
+    func bannerViewDidRecordImpression(_ bannerView: BannerView) { listener.onAdImpression() }
+    func bannerViewDidRecordClick(_ bannerView: BannerView) { listener.onAdClicked() }
+    func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+        listener.onAdFailed(message: error.localizedDescription)
+    }
+}
+```
+
+6. **New `iosApp/iosApp/AdsConsent.swift`** (sketch):
+   - `start()` runs once, when the app first becomes active (ATT can only be shown to an active app):
+     1. `ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())`.
+     2. `ConsentForm.loadAndPresentIfRequired(from: rootViewController())`.
+     3. OD-5B-2 A only: `ATTrackingManager.requestTrackingAuthorization` (import `AppTrackingTransparency`).
+     4. If `ConsentInformation.shared.canRequestAds`: `MobileAds.shared.start { _ in AdsBridge.shared.adsStarted() }`, run only once.
+     5. Set `IosAds.shared.privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required`.
+   - Also call step 4 right away if `canRequestAds` is already true from an earlier launch, so ads do not wait for the network check.
+   - `showPrivacyOptions()` calls `ConsentForm.presentPrivacyOptionsForm(from: rootViewController())`.
+   - `rootViewController()` returns the key window's root view controller (from `UIApplication.shared.connectedScenes`).
+
+7. **`iosApp/iosApp/iOSApp.swift`.**
+   - Add an `init()` that registers the bridge before Compose starts:
+     - `IosAds.shared.bridge = AdsBridge.shared`;
+     - `IosAds.shared.defaultBannerAdUnitId = Bundle.main.object(forInfoDictionaryKey: "GCBannerAdUnitId") as? String ?? IosAds.shared.defaultBannerAdUnitId`.
+   - On the `WindowGroup` content, call `AdsConsent.start()` from `.onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification))`, guarded to run once.
+
+8. **Privacy choices (OD-5B-4).**
+   - On the Profile screen, add a text button "Privacy choices", translated in all 6 languages (`Res.string`).
+   - Show it only when an `expect val adPrivacyOptionsRequired: Boolean` is true. Its iOS actual is `IosAds.privacyOptionsRequired`; on the other platforms it is `false`.
+   - On tap, call an `expect fun showAdPrivacyOptions()`. Its iOS actual is `IosAds.bridge?.showPrivacyOptions()`; on the other platforms it does nothing.
+   - Put the `expect`/`actual` declarations in `:shared:common` (`utils/`), next to the other platform helpers.
+   - Android's consent flow is not part of this step.
+
+9. **Privacy (OD-5B-2 A).**
+   - In `iosApp/iosApp/PrivacyInfo.xcprivacy`, set `NSPrivacyTracking` to true. Do not list Google's tracking domains: the Google SDK's own manifest covers its domains and data types.
+   - Phase 6.5's App Privacy answers (owner) must declare what AdMob collects: Identifiers (Device ID), Usage Data (Advertising Data), Diagnostics, Location (coarse); "used for tracking" if ATT A.
+   - The privacy policy (6.6) must mention AdMob.
+
+### 6.7.6 Order of work and gates
+
+1. `ads-lib` iOS code (6.7.4), then its gates.
+2. **Gate G-1 (code owner).**
+   - The owner bumps `gcadslib`, publishes it (`publishlocal`, and Maven Central when ready), and sets `gepettoAdsLib` in `FunHouse/gradle/libs.versions.toml`.
+   - The owner may also do step 0.7 (BUG-020) in the same release.
+   - Agents stop here and report.
+3. FunHouse changes (6.7.5).
+4. Gates:
+   - `./gradlew :composeApp:compileKotlinIosSimulatorArm64`;
+   - `xcodegen` and the simulator build (3.3);
+   - the Android, desktop and wasm compile tasks (to prove the common `expect` declarations did not break them).
+5. Simulator test (iPhone 17 and an iPad), using Google test ads ("Test Ad" label):
+   - Slot Machine: 320 × 100 banner.
+   - Roulette and Poker in landscape on iPad: 728 × 90 leaderboard.
+   - A text game with the keyboard open: 320 × 50 on iPhone.
+   - The ad reloads after 60 s (log).
+   - Tapping it opens the ad, and returning to the game works.
+   - Leaving a game and coming back works.
+   - Rotation works.
+   - With the speaker on, game sounds still play: the SDK must not stop the `Playback` audio session.
+6. Consent test (temporary code, not kept):
+   - Set `RequestParameters().debugSettings.geography = .EEA` and reset with `ConsentInformation.shared.reset()`.
+   - The form shows, then the ATT prompt.
+   - "Privacy choices" shows on Profile.
+   - Denying ATT still shows ads.
+7. iPhone 16 (3.5): repeat step 5 on the device. The simulator does not show the ATT prompt the same way.
+8. Before TestFlight (Phase 6.7):
+   - the owner's iOS AdMob app ID and the Release ad unit are in `Base.xcconfig`;
+   - the iOS app is linked to the App Store listing in AdMob (`app-ads.txt` on the developer website).
+
+---
+
 ## 7. Phase-by-Phase Execution Plan for Agents
 
 Any agent picking up this plan can execute the phases sequentially using these exact steps:
@@ -1632,14 +1962,15 @@ Any agent picking up this plan can execute the phases sequentially using these e
 - [ ] 4.15: On the iPhone 16 over Wi-Fi: accept the Local Network prompt at the first multiplayer game, and confirm that a host on another device is found by the subnet scan. Also try multiplayer FunHouse and Aegis.
 
 ### Phase 5: Analytics & Google Mobile Ads (AdMob) on iOS (`gcadslib`)
-Today every `gcadslib` iOS function is a no-op (6.1.4). FunHouse on Android uses Firebase Analytics (`initAnalyticsAndAds` in `App.kt`, `AnalyticsTracker.logScreenView` in `FunHouseIntentProcessor`) and initializes AdMob, but it shows no ad composables. So analytics (5A) is the part that FunHouse uses; ads (5B) are needed only if FunHouse starts to show ads.
+Today every `gcadslib` iOS function is a no-op (6.1.4). FunHouse on Android uses Firebase Analytics (`initAnalyticsAndAds` in `App.kt`, `AnalyticsTracker.logScreenView` in `FunHouseIntentProcessor`) and shows native ads in 6 places (6.7.1). On iOS the ad slots are empty (BUG-035). 5B (ads) is specified in 6.7; 5A (analytics) is still open.
 
 Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 6.1.4). Instead:
 - In `GepettoLabs/ads-lib/ads-lib/src/iosMain`, declare an interface that Swift can implement, for example `interface IosAdsBridge { fun initAnalytics(); fun logEvent(name: String, params: Map<String, Any>); fun initAds(); fun bannerView(adUnitId: String, sizeName: String): platform.UIKit.UIView? }`, and a setter `fun setIosAdsBridge(bridge: IosAdsBridge)`.
 - The iOS actuals forward to the bridge if one is set, and stay no-ops if not. Other apps that use `gcadslib` keep working without a bridge.
 - Ad composables use `UIKitView` to show the `UIView` that the bridge returns.
 - `iosApp` implements the bridge in Swift with the SDKs from Swift Package Manager and calls `setIosAdsBridge` in `iOSApp.swift` before it creates `MainViewController`.
-- This is a library change: bump `gcadslib`, publish, and build all targets of Lap Counter, Toy Collection, FunHouse and Scanner.
+- This is a library change. The code owner bumps `gcadslib`, publishes it and sets the FunHouse pin; agents never change the version or publish (6.7.2). After the release, build all targets of Lap Counter, Toy Collection, FunHouse and Scanner.
+- 5B uses its own interfaces (`IosAdsBridge`, `IosAdListener`, `IosAds` in 6.7.4). When 5A is done, add the analytics methods to the same bridge, or add a second interface.
 
 **5A: Firebase Analytics**
 - [ ] 5A.1: Add the bridge interface and forwarding actuals (`initAnalytics`, `initAnalyticsAndAds`, all `AnalyticsTracker` methods) to `ads-lib` iOS code; publish a new `gcadslib` version; bump FunHouse.
@@ -1648,13 +1979,16 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 - [ ] 5A.4: Verify screen-view events in Firebase DebugView (`-FIRDebugEnabled` launch argument in the simulator).
 - [ ] 5A.5: Update `PrivacyInfo.xcprivacy` collected data types, the App Privacy answers (4.3.D) and the privacy policy.
 
-**5B: AdMob (only if FunHouse shows ads)**
-- [ ] 5B.1: Add Google Mobile Ads SDK (`Google-Mobile-Ads-SDK`) via Swift Package Manager to `iosApp` (`project.yml`).
-- [ ] 5B.2: Configure `GADApplicationIdentifier` in `iosApp/Info.plist`.
-- [ ] 5B.3: Add `NSUserTrackingUsageDescription` (ATT prompt) and `SKAdNetworkItems` to `iosApp/Info.plist`.
-- [ ] 5B.4: Implement the UMP consent form (EEA/UK), then the ATT authorization trigger, in `iOSApp.swift`.
-- [ ] 5B.5: Add the ads half of the bridge to `ads-lib` (`initMobileAds`, ad composables through `UIKitView`); publish; bump FunHouse.
-- [ ] 5B.6: Implement the ads half of the bridge in Swift (`GADBannerView`) and test with Google's iOS test ad unit IDs.
+**5B: AdMob (section 6.7; do the steps in this order)**
+- [ ] 5B.0: Ask the code owner for OD-5B-1 to OD-5B-4 (6.7.2). Without an answer, use the defaults: banners, ATT prompt, Google test IDs, "Privacy choices" on Profile.
+- [ ] 5B.1: `ads-lib` iOS: add `IosAds.kt` and the `IosBannerAd` composable for the 5 composables (6.7.4). Gates: the iOS compile tasks and `./gradlew build`. Do not change `VERSION_NAME`, and do not publish.
+- [ ] 5B.2: **Gate G-1 (code owner):** bump, publish and pin `gcadslib` in FunHouse. Stop and report until this is done.
+- [ ] 5B.3: `composeApp`: `export(libs.gepetto.adslib)` and `iosMain` `api(libs.gepetto.adslib)`; check the framework header (6.7.5.1).
+- [ ] 5B.4: `project.yml`: the `GoogleMobileAds` and `GoogleUserMessagingPlatform` packages; Info.plist keys `GADApplicationIdentifier`, `GCBannerAdUnitId`, `SKAdNetworkItems`, `NSUserTrackingUsageDescription` (plus its 5 translations); test IDs in `Base.xcconfig` (6.7.5.2–4).
+- [ ] 5B.5: Swift: `AdsBridge.swift`, `AdsConsent.swift`, and the bridge registration and consent start in `iOSApp.swift` (6.7.5.5–7).
+- [ ] 5B.6: "Privacy choices" on Profile (`expect`/`actual` in `:shared:common`, strings in 6 languages) and `NSPrivacyTracking` in `PrivacyInfo.xcprivacy` (6.7.5.8–9).
+- [ ] 5B.7: Builds and simulator tests (6.7.6 steps 4–6), then the iPhone 16 (6.7.6 step 7).
+- [ ] 5B.8: Before TestFlight: the owner's production IDs in `Base.xcconfig` (Release ad unit only) and `app-ads.txt` (6.7.6 step 8).
 
 ### Phase 6: App Store Connect & Distribution Preparation
 - [ ] 6.1: Create Apple Developer Account ($99/year individual enrollment).
@@ -1682,6 +2016,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | 2026-11-22 | Audit Agent | Rev 7: Gepetto library gaps. (1) Checked Maven Central: only `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2/2.1.3`, `gcadslib 0.4.2` have iOS artifacts; FunHouse pins older versions (BUG-021, new step 1.0 and 6.2.0). (2) Published iOS artifacts depend on `circum 2.1.1` / `gclog 0.1.1`, which have no iOS artifacts (BUG-020, new step 0.7). (3) Documented that `gcadslib` is a no-op on iOS (BUG-022); Phase 5 split into 5A Firebase Analytics and 5B AdMob, with a Swift bridge registered from `iosApp`, and library-side tasks. (4) Paths changed to `~/valdetaro` so the plan works on every machine. (5) Fixed TOC link for 6.1, stale BUG-002 lock note and BUG-003 rating values. |
 | 2026-11-22 | Audit Agent | Rev 8: Refresh after the dependency upgrade (commits `e7cc007`, `66e8ca1`). (1) FunHouse now pins `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`, which all have iOS artifacts: BUG-021 resolved; step 1.0 reduced to adding `api(libs.circum)` to `../shared/common`. (2) BUG-020 still open: Maven Central has no republished `gepetto-utils 2.1.4` / `gcadslib 0.4.3`. (3) Toolchain: Gradle 9.9.2, AGP 9.5.2, Compose Multiplatform 1.12.2, Lifecycle 2.11.1, Navigation 3 runtime 1.2.2, serialization 1.13.0, `compileSdk` 37.2. (4) Re-checked BUG-011: Compose still publishes no `iosX64` artifacts. (5) Noted the removed `firebase-analytics` / `play-services-ads` catalog entries (no effect: they come through `gcadslib`). |
 | 2026-11-30 | Review Agent | Rev 9: Review against the code (no FunHouse code changed since Rev 8). Plan errors that stop the build or crash the app: (1) `-Xallow-kotlin-package` moved to the top-level `kotlin { compilerOptions }` block — per-target flag fails `compileIosMainKotlinMetadata`, reproduced with Kotlin 2.4.21 (BUG-023); (2) added `StreamTokenizer` and the `Float`/`Char` `println` overloads to the `java.io` shim (BUG-024); (3) `Main.kt` imported a non-existent `com.funhouse.shared.common.Constants` (BUG-025); (4) added `CADisableMinimumFrameDurationOnPhone` to `project.yml` (BUG-026). Runtime errors: (5) `isLocalWebSocketSupported = false` on iOS (BUG-027); (6) explicit socket/discovery stub code — desktop sockets are real, not stubs (BUG-028); (7) iOS `readAssetFile` reads the bundle first, as desktop does (BUG-029, Hangman); (8) iOS test tasks off for the two engine modules (BUG-030). Other: `JAVA_HOME` in the Xcode pre-build script; `saveTextToFile` creates parent folders; empty-file guards; `BetaInteropApi` opt-in; code for `getCurrentTime`; `SuppressLint` copied from wasm; sound actuals path `jni/`; step 1.9 / 2.1 order clarified; optional generated `Version.xcconfig`; re-checked BUG-020 (still open) and iOS availability of all dependencies; noted old `aliens.md` install bug. |
+| 2026-12-02 | Execution Agent | Rev 14: (1) iOS game sounds implemented with `AVAudioPlayer`; the Android mp3 files are added to the app bundle by `project.yml` (BUG-036, 6.2.3). Verified on the iPhone 17 simulator; the code owner confirmed the sound. (2) Phase 5B planned. FunHouse shows native ads on Android (Rev 9 said it does not), so iOS ads are needed (BUG-035). New section 6.7: owner decisions OD-5B-1 to OD-5B-4; banner ads in the 4 sizes FunHouse uses; Swift bridge (`IosAdsBridge`) registered from `iosApp`; UMP consent, then ATT; Google test IDs from `Base.xcconfig`; "Privacy choices" on Profile. Library versions: only the code owner bumps and publishes `gcadslib` (gate G-1). Nothing committed. |
 | 2026-11-30 | Execution Agent | Rev 13: Tetric removed from the iOS distribution only. `:feature:tetric` moved from `composeApp` commonMain to the androidMain/desktopMain/wasmJsMain dependencies; its iOS targets removed; common code uses `expect` `platformOnlyGames` / `PlatformOnlyGameRoot` / `installPlatformOnlyFiles` (empty on iOS). Verified: Android, desktop, web compile; iOS framework links and contains no Tetric code (BUG-004 resolved). |
 | 2026-11-30 | Execution Agent | Rev 12: Cross-platform multiplayer verified: desktop app (Java-WebSocket) hosting with the iOS simulator joining, and the reverse; a client shows "Disconnected from server." when the host leaves. Android tested by the code owner. New docs: `../.docs/HOW_IT_WORKS.md`; README build commands for all platforms, including iOS. |
 | 2026-11-30 | Execution Agent | Rev 11: iOS multiplayer. Ktor 3.6.1 (`ktor-client-cio`, `ktor-server-cio`, `ktor-server-websockets`, iOS only) WebSocket client and server; subnet-scan discovery as on desktop; real per-player threads (BUG-034); `isLocalWebSocketSupported = true` (BUG-027 resolved); `NSLocalNetworkUsageDescription` in 6 languages. Verified on simulators: iOS hosts and a script client joins, plays and gets only its own output; a second iOS simulator finds the host on 127.0.0.1, joins and shares the world. Not verified: iOS with Android or desktop, two real devices on Wi-Fi (local-network permission prompt), multiplayer FunHouse and Aegis. Regression: Android, desktop, web compile; engine `desktopTest` passes; `linkDebugFrameworkIosArm64` builds. |
@@ -1728,5 +2063,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | BUG-033 | `composeApp` / `iosApp` | The embed step copies the framework as `composeApp.framework` (Gradle project name), but `baseName = "ComposeApp"` makes the app load `ComposeApp.framework`; dyld fails on the case-sensitive iOS file system. | Fixed (Rev 10) | `baseName = "composeApp"`, `-framework composeApp`, `import composeApp` in Swift. |
 | BUG-034 | `funhouse-engine-kotlin` iOS | Rev 10 iOS concurrency ran `gcThread` blocks as coroutines on `Dispatchers.Default` and kept `GcThreadLocal` as one shared field: in multiplayer, output for one player could go to another. | Fixed (Rev 11) | Real `NSThread` per `gcThread`, per-thread `GcThreadLocal`. Verified: a remote player's output went only to that player. |
 | BUG-030 | Engine tests | Adding iOS targets creates `iosSimulatorArm64Test` for the engines' `commonTest`; the tests use a Mac-relative path and classpath reads, so they cannot pass in the simulator and would break `check`. Rev 10: `commonTest` also uses `java.lang`, so even `compileTestKotlinIosSimulatorArm64` fails. | Fixed (Rev 10) | Turn off every iOS test task (name contains `Test` and `Ios`) in both engine modules; keep `desktopTest`. |
+| BUG-035 | `gcadslib` iOS / plan | No ads on iOS. Rev 9 said "FunHouse shows no ads", but FunHouse shows native ads on Android in 6 places (`AdNativeBanner`, `AdNativeLargeBanner`, `AdNativeFullBanner`, `AdNativeLeaderboard`), and the iOS actuals draw empty boxes. | Planned (Rev 14, Phase 5B) | Section 6.7: banner ads through a Swift bridge; the owner bumps and publishes `gcadslib` (gate G-1). |
+| BUG-036 | `shared:common` iOS | No game sounds on iOS (Roulette, Slot Machine, Craps…): all 13 `BaseKotlinGameSoundsIos.kt` actuals were empty. | Fixed (Rev 14), confirmed by the code owner on the simulator | `AVAudioPlayer` per sound; the Android mp3 files in `res/raw` are added to the app bundle by `project.yml` (6.2.3). Desktop and Web are still silent. |
 
 *(Agents executing this plan: Add new entries above whenever a bug or obstacle is encountered during implementation)*

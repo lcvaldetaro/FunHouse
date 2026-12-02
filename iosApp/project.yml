@@ -19,7 +19,13 @@ targets:
   iosApp:
     type: application
     platform: iOS
-    sources: [iosApp]
+    sources:
+      - iosApp
+      # Game sounds: the Android mp3 files, copied to the root of the app bundle
+      # (read by shared/common/src/iosMain/kotlin/jni/BaseKotlinGameSoundsIos.kt).
+      - path: ../shared/common/src/androidMain/res/raw
+        name: Sounds
+        buildPhase: resources
     info:
       path: iosApp/Info.plist
       properties:
