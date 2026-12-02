@@ -19,7 +19,7 @@ gepettoUtilsVersion = "2.1.3"
 gcLogVersion = "0.1.2"
 gepettoAdsLib = "0.4.3"
 circumVersion = "2.1.2"
-ui = "1.13.0"
+ui = "1.13.1"
 javaWebsocket = "1.6.0"
 lifecycleViewmodelCompose = "2.11.1"
 kotlinxCollectionsImmutable = "0.5.2"
@@ -38,7 +38,7 @@ googleServices = "4.6.0"
 koin = "4.2.2"
 atomicfu = "0.33.0"
 # Same Ktor version as gepetto-utils (which brings ktor-client-core on every platform).
-ktor = "3.6.1"
+ktor = "3.6.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
