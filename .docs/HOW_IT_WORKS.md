@@ -179,6 +179,18 @@ served over `http:`, or the browser allows `ws://` from `https:`).
   folder, so there is one copy of each sound in the repository.
 - Run on an iPhone: `./run-on-device.sh [udid]` (from `FunHouse/`). It builds Debug for the first connected
   physical device (or the given UDID), installs and launches it. Build log: `iosApp/build/device-build.log`.
+- Gradle daemon JDK: `gradle/gradle-daemon-jvm.properties` asks for **JetBrains JDK 21** (Gradle downloads it
+  for the Mac's architecture). With "any vendor", Gradle picked an installed Intel (x86_64) Zulu 21 on an Apple
+  Silicon Mac, and every build, Xcode's included, ran under Rosetta (slow). The daemon ignores `JAVA_HOME`.
+- Library names must not contain spaces. Kotlin/Native caches the libraries that come from `~/.gradle` (Maven
+  Central downloads, not mavenLocal). A cached library finds its dependencies through the space-separated
+  `depends=` list in its klib manifest, so a dependency named `Gepetto Utils:gepetto-utils` (gepetto-utils'
+  old `rootProject.name`) was never found: every call from gcadslib into gepetto-utils became a stub, and the
+  iPhone app stopped with `IrLinkageError: Function 'isDark' can not be called` when a text game showed a
+  native ad (2026-12-02). Fixed in gepetto-utils 2.1.4 (`rootProject.name = "GepettoUtils"`) and gcadslib 0.4.5.
+  To check a framework, link once with `freeCompilerArgs += "-Xpartial-linkage-loglevel=ERROR"`: any such
+  stub then fails the build.
+- Test native ads show no "AdMob native ad validator" popup: `GADNativeAdValidatorEnabled: false` in `project.yml`.
 
 ### iOS ads (plan 6.7)
 

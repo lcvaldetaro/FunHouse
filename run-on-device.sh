@@ -20,16 +20,44 @@ if [[ -z "$DEVICE" ]]; then
 fi
 echo "Device: $DEVICE"
 
-echo "Building..."
+# project.yml changed since the Xcode project was generated: generate it again.
+if [[ ! -d iosApp.xcodeproj || project.yml -nt iosApp.xcodeproj/project.pbxproj ]]; then
+  echo "Generating the Xcode project (xcodegen)..."
+  xcodegen --quiet
+fi
+
 mkdir -p build
 LOG="build/device-build.log"
+echo "Building (full log: $PWD/$LOG)."
+echo "The first build for a device, or after a dependency upgrade, builds the Kotlin library caches:"
+echo "the :composeApp link step can then take 10-20 minutes without printing anything."
+START=$SECONDS
+
+# Progress: Gradle tasks that do work, Xcode build steps, errors, with the time since the start.
+progress() {
+  local line t step last=""
+  while IFS= read -r line; do
+    t=$(printf '[%2d:%02d]' $(( (SECONDS - START) / 60 )) $(( (SECONDS - START) % 60 )))
+    case "$line" in
+      "> Task "*UP-TO-DATE*|"> Task "*NO-SOURCE*|"> Task "*SKIPPED*|"> Task "*FROM-CACHE*) ;;
+      "> Task "*) echo "$t  Kotlin ${line#> Task }" ;;
+      SwiftCompile\ *|Ld\ *|CodeSign\ *|ProcessInfoPlistFile\ *|CopySwiftLibs\ *|PhaseScriptExecution\ *|CompileAssetCatalog\ *)
+        line=${line%% (in target*}   # "SwiftCompile normal arm64 /path/AdsBridge.swift (in target ...)"
+        step="${line%% *} $(basename "${line##* }")"
+        [[ "$step" != "$last" ]] && echo "$t  Xcode  $step"   # Xcode prints some steps twice
+        last=$step ;;
+      *error:*|"** BUILD"*) echo "$t  $line" ;;
+    esac
+  done
+}
+
 if ! xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Debug \
-  -destination "id=$DEVICE" -derivedDataPath build/dd -allowProvisioningUpdates build > "$LOG" 2>&1; then
-  grep -E "error:" "$LOG" | sort -u | head -20 >&2 || true
-  echo "Build failed. Full log: $PWD/$LOG" >&2
+  -destination "id=$DEVICE" -derivedDataPath build/dd -allowProvisioningUpdates build 2>&1 \
+  | tee "$LOG" | progress; then
+  echo "Build failed after $(( (SECONDS - START) / 60 )) min. Full log: $PWD/$LOG" >&2
   exit 1
 fi
-echo "Build succeeded."
+echo "Build succeeded in $(( (SECONDS - START) / 60 )) min $(( (SECONDS - START) % 60 )) s."
 
 echo "Installing..."
 xcrun devicectl device install app --device "$DEVICE" "$APP"

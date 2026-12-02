@@ -54,6 +54,8 @@ targets:
         GADApplicationIdentifier: $(GAD_APPLICATION_ID)
         GCBannerAdUnitId: $(GC_BANNER_AD_UNIT_ID)
         GCNativeAdUnitId: $(GC_NATIVE_AD_UNIT_ID)
+        # No "native ad validator" popup over test native ads (Android shows none either).
+        GADNativeAdValidatorEnabled: false
         # Apple's tracking prompt (ATT), shown after Google's consent form. Translations: <lang>.lproj/InfoPlist.strings.
         NSUserTrackingUsageDescription: FunHouse uses this to show ads that are more relevant to you.
         # Google and selected third-party buyers, from developers.google.com/admob/ios/3p-skadnetworks (2026-01-30).
@@ -133,6 +135,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           # Xcode does not read the shell profile: select JDK 21 explicitly so every Mac builds the same way.
+          # (This only starts ./gradlew. The Gradle daemon's JDK comes from gradle/gradle-daemon-jvm.properties.)
           export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
           cd "$SRCROOT/.."
           ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode

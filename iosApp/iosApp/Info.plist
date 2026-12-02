@@ -33,6 +33,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>GADApplicationIdentifier</key>
 	<string>$(GAD_APPLICATION_ID)</string>
+	<key>GADNativeAdValidatorEnabled</key>
+	<false/>
 	<key>GCBannerAdUnitId</key>
 	<string>$(GC_BANNER_AD_UNIT_ID)</string>
 	<key>GCNativeAdUnitId</key>
