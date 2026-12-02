@@ -198,4 +198,6 @@
     <string name="you_won_arcade">You Won!</string>
     <string name="you_won_poker"> You won %1$d %2$s </string>
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
+    <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
+    <string name="privacy_choices">Privacy choices</string>
 </resources>

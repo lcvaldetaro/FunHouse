@@ -5,7 +5,7 @@
 > **Workspace**: `~/valdetaro`  
 > **Document Location**: `IOS_PORT_PLAN.md`  
 > **Last Updated**: 2026-12-02 (Rev 14 — iOS game sounds implemented (BUG-036); FunHouse does show ads on Android, so Phase 5B (AdMob on iOS) is now needed: new section 6.7 and rewritten 5B checklist (BUG-035). Rev 9.1 — added iPhone 16 device testing (3.5, steps 4.10–4.12, 6.8). Rev 9 — Review against the code: fixed 4 plan errors that stop the build or crash the app (BUG-023 to BUG-026) and 4 runtime errors (BUG-027 to BUG-030); re-checked library versions and iOS dependency availability)  
-> **Current Phase**: Phase 4 — Phases 1–3 done and steps 4.1–4.7 verified on the iPhone 17 simulator (2026-11-30, Rev 10). Next: 4.8 (baseline comparison), then 4.10–4.12 (iPhone 16, needs the code owner). Step 0.7 is still open. Phase 5B (ads, section 6.7) is planned; it starts with the `ads-lib` work and then waits for the code owner to bump and publish `gcadslib` (gate G-1).
+> **Current Phase**: Phase 4 — Phases 1–3 done and steps 4.1–4.7 verified on the iPhone 17 simulator (2026-11-30, Rev 10). Next: 4.8 (baseline comparison), then 4.10–4.12 (iPhone 16, needs the code owner). Step 0.7 is still open. Phase 5B (ads, section 6.7) is planned; the agent bumps `gcadslib` to `0.4.3` and publishes it to `mavenLocal()` only; the code owner publishes to Maven Central at the end (5B.8).
 
 ---
 
@@ -1603,11 +1603,13 @@ FunHouse relies on game data files (CSV, JSON, Markdown, text files) located in 
 | OD-5B-4 | Where to put "Privacy choices" (needed only when UMP says so, EEA/UK) | **Profile screen**, a text button shown only on iOS and only when required. |
 
 > [!IMPORTANT]
-> **Library versions are the code owner's job.**
-> - Agents change the `ads-lib` code but never change its version (`VERSION_NAME` in `GepettoLabs/ads-lib/gradle.properties`) and never publish it.
-> - Agents also never change the FunHouse `gepettoAdsLib` pin.
-> - Do not run `publishlocal` with the current version either. FunHouse lists `mavenLocal()` first (`settings.gradle.kts`), so a local `0.4.2` would replace the Maven Central `0.4.2` for every project on this Mac.
-> - The work stops at gate G-1 (6.7.6) until the owner has bumped, published and pinned the new version.
+> **Library version: the agent bumps it and publishes locally; the code owner publishes to Maven Central.**
+> - Before FunHouse needs the new `ads-lib` code (step 5B.2), the agent bumps `VERSION_NAME` in `GepettoLabs/ads-lib/ads-lib/gradle.properties` from `0.4.2` to `0.4.3`. Bump it once; later fixes are republished under the same `0.4.3` until the owner releases it.
+> - The agent publishes only to `mavenLocal()`: run `./publishlocal` (`./gradlew publishToMavenLocal`) in `GepettoLabs/ads-lib`. Never publish to Maven Central; the owner does that at the end, once iOS ads are verified (5B.8).
+> - The agent sets `gepettoAdsLib = "0.4.3"` in `FunHouse/gradle/libs.versions.toml`. This works only on this Mac until the owner publishes `0.4.3` to Maven Central.
+> - Never republish under the old version `0.4.2`. FunHouse lists `mavenLocal()` first (`settings.gradle.kts`), so a local `0.4.2` would replace the Maven Central `0.4.2` for every project on this Mac.
+> - Step 0.7 (BUG-020) also plans `gcadslib 0.4.3`, with corrected `gepetto-utils`/`gclog` versions in the ads-lib catalog. The owner decides whether those catalog fixes go into the same release; the agent does not change them.
+> - A composite build (`includeBuild("../GepettoLabs/ads-lib")` with dependency substitution) was tried on 2026-12-02 and rejected. It works for iOS, but the Android compile fails ("Could not resolve project ':ads-lib:ads-lib'"), and the owner chose the simpler version bump.
 
 ### 6.7.3 Design
 
@@ -1741,9 +1743,16 @@ private fun IosBannerAd(
    - `./gradlew build`: all targets, which proves the Android, desktop and wasm code is unchanged.
    - Use JDK 21, as for the other libraries (6.1.5).
 
-### 6.7.5 FunHouse and `iosApp` changes (after gate G-1)
+### 6.7.5 FunHouse and `iosApp` changes (after the local release, 6.7.6 step 2)
 
 1. **`composeApp/build.gradle.kts`.**
+   > [!NOTE]
+   > **Done differently (2026-12-02).** With `export(libs.gepetto.adslib)` the framework compiles, but `linkDebugFrameworkIosSimulatorArm64` fails: "Undefined symbols" for every exported `gcadslib` function that takes `club.gepetto.composeutils.Context` (`checkFirstRun`, `initMobileAds`, `AdInterstitial.load`, …).
+   > - The export and the `iosMain` `api` dependency were removed; `build.gradle.kts` is unchanged.
+   > - Instead, `composeApp/src/iosMain/kotlin/IosAdsSetup.kt` has `registerIosAdsBridge(bridge, bannerAdUnitId)` and `setIosAdPrivacyOptionsRequired(required)`. Swift calls them as `IosAdsSetupKt.…`.
+   > - Kotlin/Native still puts the types these functions use in the header, under a prefix: Swift sees `Ads_libIosAdsBridge` and `Ads_libIosAdListener`.
+   >
+   > The text below is the original plan, kept for reference.
    - In the `iosTarget.binaries.framework { }` block, add `export(libs.gepetto.adslib)`.
    - Replace the comment `// No export(...)` with a comment that says why the export is needed (Swift implements `IosAdsBridge`).
    - Add `val iosMain by getting { dependencies { api(libs.gepetto.adslib) } }` (export needs an `api` dependency in that source set, BUG-015).
@@ -1866,10 +1875,11 @@ private final class BannerDelegate: NSObject, BannerViewDelegate {
 ### 6.7.6 Order of work and gates
 
 1. `ads-lib` iOS code (6.7.4), then its gates.
-2. **Gate G-1 (code owner).**
-   - The owner bumps `gcadslib`, publishes it (`publishlocal`, and Maven Central when ready), and sets `gepettoAdsLib` in `FunHouse/gradle/libs.versions.toml`.
-   - The owner may also do step 0.7 (BUG-020) in the same release.
-   - Agents stop here and report.
+2. **Local release (agent, no stop).**
+   - Bump `ads-lib` to `0.4.3` and run `./publishlocal`.
+   - Set the FunHouse pin to `0.4.3` (see the box in 6.7.2).
+   - Check `~/.m2/repository/club/gepetto/gcadslib-iossimulatorarm64/0.4.3/` exists.
+   - After each later `ads-lib` fix, run `./publishlocal` again, then refresh FunHouse (`./gradlew --refresh-dependencies` or rebuild).
 3. FunHouse changes (6.7.5).
 4. Gates:
    - `./gradlew :composeApp:compileKotlinIosSimulatorArm64`;
@@ -1969,7 +1979,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 - The iOS actuals forward to the bridge if one is set, and stay no-ops if not. Other apps that use `gcadslib` keep working without a bridge.
 - Ad composables use `UIKitView` to show the `UIView` that the bridge returns.
 - `iosApp` implements the bridge in Swift with the SDKs from Swift Package Manager and calls `setIosAdsBridge` in `iOSApp.swift` before it creates `MainViewController`.
-- This is a library change. The code owner bumps `gcadslib`, publishes it and sets the FunHouse pin; agents never change the version or publish (6.7.2). After the release, build all targets of Lap Counter, Toy Collection, FunHouse and Scanner.
+- This is a library change. The agent bumps `gcadslib` to `0.4.3`, publishes it to `mavenLocal()` and sets the FunHouse pin; the code owner publishes to Maven Central once iOS ads work (6.7.2). After that release, build all targets of Lap Counter, Toy Collection, FunHouse and Scanner.
 - 5B uses its own interfaces (`IosAdsBridge`, `IosAdListener`, `IosAds` in 6.7.4). When 5A is done, add the analytics methods to the same bridge, or add a second interface.
 
 **5A: Firebase Analytics**
@@ -1980,15 +1990,17 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 - [ ] 5A.5: Update `PrivacyInfo.xcprivacy` collected data types, the App Privacy answers (4.3.D) and the privacy policy.
 
 **5B: AdMob (section 6.7; do the steps in this order)**
-- [ ] 5B.0: Ask the code owner for OD-5B-1 to OD-5B-4 (6.7.2). Without an answer, use the defaults: banners, ATT prompt, Google test IDs, "Privacy choices" on Profile.
-- [ ] 5B.1: `ads-lib` iOS: add `IosAds.kt` and the `IosBannerAd` composable for the 5 composables (6.7.4). Gates: the iOS compile tasks and `./gradlew build`. Do not change `VERSION_NAME`, and do not publish.
-- [ ] 5B.2: **Gate G-1 (code owner):** bump, publish and pin `gcadslib` in FunHouse. Stop and report until this is done.
-- [ ] 5B.3: `composeApp`: `export(libs.gepetto.adslib)` and `iosMain` `api(libs.gepetto.adslib)`; check the framework header (6.7.5.1).
-- [ ] 5B.4: `project.yml`: the `GoogleMobileAds` and `GoogleUserMessagingPlatform` packages; Info.plist keys `GADApplicationIdentifier`, `GCBannerAdUnitId`, `SKAdNetworkItems`, `NSUserTrackingUsageDescription` (plus its 5 translations); test IDs in `Base.xcconfig` (6.7.5.2–4).
-- [ ] 5B.5: Swift: `AdsBridge.swift`, `AdsConsent.swift`, and the bridge registration and consent start in `iOSApp.swift` (6.7.5.5–7).
-- [ ] 5B.6: "Privacy choices" on Profile (`expect`/`actual` in `:shared:common`, strings in 6 languages) and `NSPrivacyTracking` in `PrivacyInfo.xcprivacy` (6.7.5.8–9).
-- [ ] 5B.7: Builds and simulator tests (6.7.6 steps 4–6), then the iPhone 16 (6.7.6 step 7).
-- [ ] 5B.8: Before TestFlight: the owner's production IDs in `Base.xcconfig` (Release ad unit only) and `app-ads.txt` (6.7.6 step 8).
+- [x] 5B.0 (defaults used, 2026-12-02): Ask the code owner for OD-5B-1 to OD-5B-4 (6.7.2). Without an answer, use the defaults: banners, ATT prompt, Google test IDs, "Privacy choices" on Profile.
+- [x] 5B.1 (done 2026-12-02; `./gradlew build` fails on an existing Compose Preview test setting unrelated to this change, so the gate was `./gradlew assemble :ads-lib:desktopTest`, passed): `ads-lib` iOS: add `IosAds.kt` and the `IosBannerAd` composable for the 5 composables (6.7.4). Gates: the iOS compile tasks and `./gradlew build`.
+- [x] 5B.2 (done: 0.4.3 in mavenLocal, FunHouse pinned): Local release, no stop: bump `ads-lib` `VERSION_NAME` to `0.4.3`, run `./publishlocal`, and set `gepettoAdsLib = "0.4.3"` in FunHouse (6.7.2, 6.7.6 step 2). Never publish to Maven Central.
+- [x] 5B.3 (done differently, see 6.7.5.1): `composeApp` gives Swift access to the bridge.
+- [x] 5B.4 (done; SPM resolved GoogleMobileAds 13.13.0 and UMP 3.1.0; 50 SKAdNetwork IDs from Google's list of 2026-01-30): `project.yml`: the `GoogleMobileAds` and `GoogleUserMessagingPlatform` packages; Info.plist keys `GADApplicationIdentifier`, `GCBannerAdUnitId`, `SKAdNetworkItems`, `NSUserTrackingUsageDescription` (plus its 5 translations); test IDs in `Base.xcconfig` (6.7.5.2–4).
+- [x] 5B.5 (done): Swift: `AdsBridge.swift`, `AdsConsent.swift`, and the bridge registration and consent start in `iOSApp.swift` (6.7.5.5–7).
+- [x] 5B.6 (done): "Privacy choices" on Profile (`expect`/`actual` in `:shared:common`, strings in 6 languages) and `NSPrivacyTracking` in `PrivacyInfo.xcprivacy` (6.7.5.8–9).
+- [ ] 5B.7: Builds and simulator tests (6.7.6 steps 4–6), then the iPhone 16 (6.7.6 step 7). Done on 2026-12-02 (iPhone 17 simulator): Android, desktop, wasm and iOS compile; Google's tracking explainer and the ATT prompt show; with tracking denied, Slot Machine shows the 320 × 100 test banner; with EEA debug geography, the consent form shows, "Privacy choices" shows on Profile and opens the form, and Roulette shows the 320 × 100 banner after "Do not consent" and the 728 × 90 leaderboard in landscape. Not checked yet: the 60 s reload, tapping an ad, a text game with the keyboard, the iPad, game sounds with ads running, and the iPhone 16.
+- [ ] 5B.8: Code owner, at the end:
+  - publish `gcadslib 0.4.3` to Maven Central;
+  - before TestFlight: production IDs in `Base.xcconfig` (Release ad unit only) and `app-ads.txt` (6.7.6 step 8).
 
 ### Phase 6: App Store Connect & Distribution Preparation
 - [ ] 6.1: Create Apple Developer Account ($99/year individual enrollment).
@@ -2016,7 +2028,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | 2026-11-22 | Audit Agent | Rev 7: Gepetto library gaps. (1) Checked Maven Central: only `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.2/2.1.3`, `gcadslib 0.4.2` have iOS artifacts; FunHouse pins older versions (BUG-021, new step 1.0 and 6.2.0). (2) Published iOS artifacts depend on `circum 2.1.1` / `gclog 0.1.1`, which have no iOS artifacts (BUG-020, new step 0.7). (3) Documented that `gcadslib` is a no-op on iOS (BUG-022); Phase 5 split into 5A Firebase Analytics and 5B AdMob, with a Swift bridge registered from `iosApp`, and library-side tasks. (4) Paths changed to `~/valdetaro` so the plan works on every machine. (5) Fixed TOC link for 6.1, stale BUG-002 lock note and BUG-003 rating values. |
 | 2026-11-22 | Audit Agent | Rev 8: Refresh after the dependency upgrade (commits `e7cc007`, `66e8ca1`). (1) FunHouse now pins `circum 2.1.2`, `gclog 0.1.2`, `gepetto-utils 2.1.3`, `gcadslib 0.4.2`, which all have iOS artifacts: BUG-021 resolved; step 1.0 reduced to adding `api(libs.circum)` to `../shared/common`. (2) BUG-020 still open: Maven Central has no republished `gepetto-utils 2.1.4` / `gcadslib 0.4.3`. (3) Toolchain: Gradle 9.9.2, AGP 9.5.2, Compose Multiplatform 1.12.2, Lifecycle 2.11.1, Navigation 3 runtime 1.2.2, serialization 1.13.0, `compileSdk` 37.2. (4) Re-checked BUG-011: Compose still publishes no `iosX64` artifacts. (5) Noted the removed `firebase-analytics` / `play-services-ads` catalog entries (no effect: they come through `gcadslib`). |
 | 2026-11-30 | Review Agent | Rev 9: Review against the code (no FunHouse code changed since Rev 8). Plan errors that stop the build or crash the app: (1) `-Xallow-kotlin-package` moved to the top-level `kotlin { compilerOptions }` block — per-target flag fails `compileIosMainKotlinMetadata`, reproduced with Kotlin 2.4.21 (BUG-023); (2) added `StreamTokenizer` and the `Float`/`Char` `println` overloads to the `java.io` shim (BUG-024); (3) `Main.kt` imported a non-existent `com.funhouse.shared.common.Constants` (BUG-025); (4) added `CADisableMinimumFrameDurationOnPhone` to `project.yml` (BUG-026). Runtime errors: (5) `isLocalWebSocketSupported = false` on iOS (BUG-027); (6) explicit socket/discovery stub code — desktop sockets are real, not stubs (BUG-028); (7) iOS `readAssetFile` reads the bundle first, as desktop does (BUG-029, Hangman); (8) iOS test tasks off for the two engine modules (BUG-030). Other: `JAVA_HOME` in the Xcode pre-build script; `saveTextToFile` creates parent folders; empty-file guards; `BetaInteropApi` opt-in; code for `getCurrentTime`; `SuppressLint` copied from wasm; sound actuals path `jni/`; step 1.9 / 2.1 order clarified; optional generated `Version.xcconfig`; re-checked BUG-020 (still open) and iOS availability of all dependencies; noted old `aliens.md` install bug. |
-| 2026-12-02 | Execution Agent | Rev 14: (1) iOS game sounds implemented with `AVAudioPlayer`; the Android mp3 files are added to the app bundle by `project.yml` (BUG-036, 6.2.3). Verified on the iPhone 17 simulator; the code owner confirmed the sound. (2) Phase 5B planned. FunHouse shows native ads on Android (Rev 9 said it does not), so iOS ads are needed (BUG-035). New section 6.7: owner decisions OD-5B-1 to OD-5B-4; banner ads in the 4 sizes FunHouse uses; Swift bridge (`IosAdsBridge`) registered from `iosApp`; UMP consent, then ATT; Google test IDs from `Base.xcconfig`; "Privacy choices" on Profile. Library versions: only the code owner bumps and publishes `gcadslib` (gate G-1). Nothing committed. |
+| 2026-12-02 | Execution Agent | Rev 14: (1) iOS game sounds implemented with `AVAudioPlayer`; the Android mp3 files are added to the app bundle by `project.yml` (BUG-036, 6.2.3). Verified on the iPhone 17 simulator; the code owner confirmed the sound. (2) Phase 5B planned. FunHouse shows native ads on Android (Rev 9 said it does not), so iOS ads are needed (BUG-035). New section 6.7: owner decisions OD-5B-1 to OD-5B-4; banner ads in the 4 sizes FunHouse uses; Swift bridge (`IosAdsBridge`) registered from `iosApp`; UMP consent, then ATT; Google test IDs from `Base.xcconfig`; "Privacy choices" on Profile. Library version (updated the same day at the owner's request): the agent bumps `gcadslib` to `0.4.3` and publishes it to `mavenLocal()` only; the owner publishes to Maven Central at the end. Nothing committed. |
 | 2026-11-30 | Execution Agent | Rev 13: Tetric removed from the iOS distribution only. `:feature:tetric` moved from `composeApp` commonMain to the androidMain/desktopMain/wasmJsMain dependencies; its iOS targets removed; common code uses `expect` `platformOnlyGames` / `PlatformOnlyGameRoot` / `installPlatformOnlyFiles` (empty on iOS). Verified: Android, desktop, web compile; iOS framework links and contains no Tetric code (BUG-004 resolved). |
 | 2026-11-30 | Execution Agent | Rev 12: Cross-platform multiplayer verified: desktop app (Java-WebSocket) hosting with the iOS simulator joining, and the reverse; a client shows "Disconnected from server." when the host leaves. Android tested by the code owner. New docs: `../.docs/HOW_IT_WORKS.md`; README build commands for all platforms, including iOS. |
 | 2026-11-30 | Execution Agent | Rev 11: iOS multiplayer. Ktor 3.6.1 (`ktor-client-cio`, `ktor-server-cio`, `ktor-server-websockets`, iOS only) WebSocket client and server; subnet-scan discovery as on desktop; real per-player threads (BUG-034); `isLocalWebSocketSupported = true` (BUG-027 resolved); `NSLocalNetworkUsageDescription` in 6 languages. Verified on simulators: iOS hosts and a script client joins, plays and gets only its own output; a second iOS simulator finds the host on 127.0.0.1, joins and shares the world. Not verified: iOS with Android or desktop, two real devices on Wi-Fi (local-network permission prompt), multiplayer FunHouse and Aegis. Regression: Android, desktop, web compile; engine `desktopTest` passes; `linkDebugFrameworkIosArm64` builds. |
@@ -2063,7 +2075,7 @@ Bridge design (both parts): `gcadslib` iOS code cannot link the Swift SDKs (see 
 | BUG-033 | `composeApp` / `iosApp` | The embed step copies the framework as `composeApp.framework` (Gradle project name), but `baseName = "ComposeApp"` makes the app load `ComposeApp.framework`; dyld fails on the case-sensitive iOS file system. | Fixed (Rev 10) | `baseName = "composeApp"`, `-framework composeApp`, `import composeApp` in Swift. |
 | BUG-034 | `funhouse-engine-kotlin` iOS | Rev 10 iOS concurrency ran `gcThread` blocks as coroutines on `Dispatchers.Default` and kept `GcThreadLocal` as one shared field: in multiplayer, output for one player could go to another. | Fixed (Rev 11) | Real `NSThread` per `gcThread`, per-thread `GcThreadLocal`. Verified: a remote player's output went only to that player. |
 | BUG-030 | Engine tests | Adding iOS targets creates `iosSimulatorArm64Test` for the engines' `commonTest`; the tests use a Mac-relative path and classpath reads, so they cannot pass in the simulator and would break `check`. Rev 10: `commonTest` also uses `java.lang`, so even `compileTestKotlinIosSimulatorArm64` fails. | Fixed (Rev 10) | Turn off every iOS test task (name contains `Test` and `Ios`) in both engine modules; keep `desktopTest`. |
-| BUG-035 | `gcadslib` iOS / plan | No ads on iOS. Rev 9 said "FunHouse shows no ads", but FunHouse shows native ads on Android in 6 places (`AdNativeBanner`, `AdNativeLargeBanner`, `AdNativeFullBanner`, `AdNativeLeaderboard`), and the iOS actuals draw empty boxes. | Planned (Rev 14, Phase 5B) | Section 6.7: banner ads through a Swift bridge; the owner bumps and publishes `gcadslib` (gate G-1). |
+| BUG-035 | `gcadslib` iOS / plan | No ads on iOS. Rev 9 said "FunHouse shows no ads", but FunHouse shows native ads on Android in 6 places (`AdNativeBanner`, `AdNativeLargeBanner`, `AdNativeFullBanner`, `AdNativeLeaderboard`), and the iOS actuals draw empty boxes. | Planned (Rev 14, Phase 5B) | Section 6.7: banner ads through a Swift bridge; the agent bumps `gcadslib` to `0.4.3` and publishes it locally; the owner publishes it to Maven Central. |
 | BUG-036 | `shared:common` iOS | No game sounds on iOS (Roulette, Slot Machine, Craps…): all 13 `BaseKotlinGameSoundsIos.kt` actuals were empty. | Fixed (Rev 14), confirmed by the code owner on the simulator | `AVAudioPlayer` per sound; the Android mp3 files in `res/raw` are added to the app bundle by `project.yml` (6.2.3). Desktop and Web are still silent. |
 
 *(Agents executing this plan: Add new entries above whenever a bug or obstacle is encountered during implementation)*

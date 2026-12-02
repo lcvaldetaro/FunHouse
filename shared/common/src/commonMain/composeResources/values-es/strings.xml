@@ -44,4 +44,6 @@
     <string name="multiplayer_title">Juegos Multijugador</string>
     <string name="multiplayer_banner_content">¡Juega a juegos con otros en la red! Debes estar en la misma red WI-FI.\n\nLos iconos de la esquina superior izquierda inician los diferentes juegos. Como estos juegos están basados en texto, puedes activar su función de voz tocando el icono del altavoz.\n\n¡Disfruta!</string>
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
+    <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
+    <string name="privacy_choices">Opciones de privacidad</string>
 </resources>

@@ -1,2 +1,5 @@
 /* Shown by iOS when FunHouse first connects to another device for multiplayer games. */
 "NSLocalNetworkUsageDescription" = "FunHouse verwendet das lokale Netzwerk, um andere Spieler zu finden und mit ihnen Mehrspieler-Abenteuerspiele zu spielen.";
+
+/* Shown by iOS before ads may use the advertising identifier (App Tracking Transparency). */
+"NSUserTrackingUsageDescription" = "FunHouse verwendet dies, um dir Werbung zu zeigen, die für dich relevanter ist.";

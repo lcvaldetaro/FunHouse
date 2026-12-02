@@ -44,4 +44,6 @@
     <string name="multiplayer_title">Mehrspielerspiele</string>
     <string name="multiplayer_banner_content">Spielen Sie mit anderen im Netzwerk! Sie müssen sich im selben WI-FI-Netzwerk befinden.\n\nDie Symbole oben links starten die verschiedenen Spiele. Da diese Spiele textbasiert sind, können Sie deren Sprachfunktion aktivieren, indem Sie auf das Lautsprechersymbol tippen.\n\nViel Spaß!</string>
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
+    <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
+    <string name="privacy_choices">Datenschutzoptionen</string>
 </resources>

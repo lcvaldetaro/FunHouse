@@ -42,6 +42,8 @@ import club.gepetto.composeutils.GcTheme
 import club.gepetto.composeutils.image.GcIcon
 import com.gepetto.funhouse.models.defaultGameList
 import com.funhouse.shared.common.models.currentSettings
+import com.funhouse.shared.common.utils.adPrivacyOptionsRequired
+import com.funhouse.shared.common.utils.showAdPrivacyOptions
 
 @Composable
 fun SettingsContent(
@@ -212,6 +214,20 @@ fun SettingsContent(
                                     )
                                 }
                             }
+                    )
+                }
+                // Google's ad consent form (iOS only, and only where the law requires it).
+                if (adPrivacyOptionsRequired) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(Res.string.privacy_choices),
+                        fontSize = 14.sp,
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .clickable { showAdPrivacyOptions() }
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
             }
