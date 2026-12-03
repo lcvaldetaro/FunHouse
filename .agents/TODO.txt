@@ -1,3 +1,4 @@
-- [x] migrate to JDK 21
-- [x] support iOS
-- [ ] remove dungeon and tetric from iOS distribution
+[x] migrate to JDK 21
+[x] support iOS
+[x] remove tetric from iOS distribution
+[ ] multi-player games should prompt for host or join a game
