@@ -1,6 +1,8 @@
 # Project Rules: FunHouse (Game Collection Multiplatform)
 
-See `../.docs/HOW_IT_WORKS.md` for how the app is built (modules, game flow, platform shims, multiplayer, iOS shell) and `README.md` for build commands.
+See `.docs/HOW_IT_WORKS.md` for how the app is built (modules, game flow, platform shims, multiplayer, iOS shell) and `README.md` for build commands.
+
+Active plan: `.agents/MULTIPLAYER_HOST_JOIN_PLAN.md` (multiplayer Host/Join lobby, Wi-Fi-only host address). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.
 
 ## General Principles
 - **Scope**: Keep changes strictly focused on the requested tasks. Do not refactor unrelated games or modules without explicit confirmation.
