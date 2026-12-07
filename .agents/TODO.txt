@@ -2,3 +2,4 @@
 [x] support iOS
 [x] remove tetric from iOS distribution
 [x] multi-player games should prompt for host or join a game (plan: .agents/MULTIPLAYER_HOST_JOIN_PLAN.md)
+[ ] self-update for desktop versions
