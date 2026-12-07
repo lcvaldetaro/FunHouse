@@ -195,3 +195,7 @@ actual fun gcSleep(ms: Long) {
 
 actual fun isWebPlatform(): Boolean = false
 
+actual fun prewarmLocalNetworkPermission() {
+    // Handled at startup by FunHouseActivity runtime permission request.
+}
+

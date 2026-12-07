@@ -50,3 +50,5 @@ expect fun gcSleep(ms: Long)
 
 expect fun isWebPlatform(): Boolean
 
+expect fun prewarmLocalNetworkPermission()
+

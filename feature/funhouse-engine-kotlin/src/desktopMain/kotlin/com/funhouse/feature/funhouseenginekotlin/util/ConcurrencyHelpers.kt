@@ -158,3 +158,7 @@ actual fun gcSleep(ms: Long) {
 
 actual fun isWebPlatform(): Boolean = false
 
+actual fun prewarmLocalNetworkPermission() {
+    // No-op on Desktop.
+}
+

@@ -10,6 +10,7 @@ import com.funhouse.feature.funhouseenginekotlin.net.DiscoveredHost
 import com.funhouse.feature.funhouseenginekotlin.net.HostBrowser
 import com.funhouse.feature.funhouseenginekotlin.util.bindServerToLanAddressOnly
 import com.funhouse.feature.funhouseenginekotlin.util.getLanIpv4Addresses
+import com.funhouse.feature.funhouseenginekotlin.util.prewarmLocalNetworkPermission
 import com.funhouse.shared.common.AppData
 import com.funhouse.shared.common.GAMES_FOLDER
 import com.funhouse.shared.common.R
@@ -339,6 +340,7 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
 
                 if (currentGame.multiPlayer) {
                     stopHostBrowser()
+                    prewarmLocalNetworkPermission()
                     setState(
                         FunHouseState.MultiplayerLobby(
                             game = currentGame,

@@ -19,6 +19,7 @@ import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.toLong
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.value
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -230,3 +231,26 @@ actual fun gcSleep(ms: Long) {
 }
 
 actual fun isWebPlatform(): Boolean = false
+
+private val localNetworkPrewarmed = atomic(false)
+
+/**
+ * Triggers the iOS Local Network permission dialog once when entering the multiplayer lobby,
+ * before the user taps Join and starts the 3-second subnet scan.
+ */
+actual fun prewarmLocalNetworkPermission() {
+    if (!localNetworkPrewarmed.compareAndSet(expect = false, update = true)) return
+    CoroutineScope(Dispatchers.Default).launch {
+        val lanIp = getLanIpv4Addresses().firstOrNull()
+        val probeIp = lanIp?.substringBeforeLast('.')?.let { "$it.1" } ?: "224.0.0.251"
+        val selector = SelectorManager(Dispatchers.Default)
+        try {
+            withTimeoutOrNull(200) {
+                aSocket(selector).tcp().connect(probeIp, 8082).close()
+            }
+        } catch (_: Throwable) {
+        } finally {
+            selector.close()
+        }
+    }
+}
