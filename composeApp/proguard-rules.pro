@@ -4,6 +4,7 @@
 # --- App-Specific Models ---
 -keep class com.gepetto.funhouse.** { *; }
 -keep class com.funhouse.shared.common.models.** { *; }
+-keep class com.funhouse.feature.funhouseenginekotlin.net.** { *; }
 -keep class models.** { *; }
 -keep class jni.** { *; }
 

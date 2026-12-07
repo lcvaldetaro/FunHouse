@@ -1,9 +1,9 @@
 package com.funhouse.feature.funhouseenginekotlin.net
 
-// Stub, same as desktop and wasm. iOS multiplayer is not implemented yet (iOS plan 6.4.2).
+// Stub until Phase 8 (iOS Bonjour NSNetService / NSNetServiceBrowser).
 actual class DiscoveryHelper actual constructor() {
-    actual var onHostDiscovered: ((String, Int) -> Unit)? = null
-    actual fun registerService(gameNickName: String, hostNickname: String, port: Int) {}
+    actual var onServiceDiscovered: ((DiscoveredService) -> Unit)? = null
+    actual fun registerService(gameNickName: String, hostHandle: String, port: Int, bindAddress: String?) {}
     actual fun unregisterService() {}
     actual fun discoverServices(targetGameNickName: String) {}
     actual fun stopDiscovery() {}

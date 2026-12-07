@@ -140,23 +140,34 @@ The iOS `kotlin.Thread.sleep` sleeps for real (chunked `usleep`); the web one do
 single-player or multiplayer mode (`Game.multiPlayer`, `…single` nicknames for single-player).
 
 **Protocol:** WebSocket on port **8082**, path `/game`; one JSON `NetworkMessage` per text frame (`net/NetworkMessage.kt`):
-`JoinRequest`, `JoinResponse`, `SubmitCommand`, `TerminalUpdate`, `BroadcastUpdate`, `Ping`. The discriminator is
-the full class name (`"type":"com.funhouse.feature.funhouseenginekotlin.net.NetworkMessage.JoinRequest"`).
+`JoinRequest`, `JoinResponse`, `SubmitCommand`, `TerminalUpdate`, `BroadcastUpdate`, `Ping`, `HostInfoRequest`, and
+`HostInfo` (`hostId`, `gameNickName`, `gameTitle`, `hostHandle`, `playerCount`). The discriminator is the full class name
+(`"type":"com.funhouse.feature.funhouseenginekotlin.net.NetworkMessage.JoinRequest"`). Incoming frames are decoded with
+`NetJson = Json { ignoreUnknownKeys = true }`, while outgoing frames use default `Json` so older peers remain compatible.
 
-**Host or client:** on start, the engine looks for a host: NSD/Bonjour (only when `AppData.applicationContext`
-is set, i.e. Android), then `127.0.0.1:8082`, `10.0.2.2:8082` (Android emulator host), then a scan of each local
-/24 subnet (32 parallel probes, 200 ms each, about 3 s). If it finds a host it joins as a client; otherwise it
-becomes the host: it starts the server, registers NSD (Android), and runs player 1 locally. A client that fails
-to join falls back to hosting. The host runs one thread per player (`gcThread`), and `activePlayerIndex`
-(`GcThreadLocal`) sends each player's output to the right socket. All game commands run under
-`gcSynchronized(this)`.
+**Lobby and role-based flow:** starting a multiplayer game opens `MultiplayerLobbyContent` (`FunHouseState.MultiplayerLobby`)
+where the user chooses **Host a new game** (`MultiplayerRole.Host`) or **Join a game** (`MultiplayerRole.Join`); there is no
+automatic fallback from failed join to hosting.
+- **Host:** `selectLanAddresses` (`net/LanAddresses.kt`) picks Wi‑Fi/Ethernet IPv4 addresses and excludes mobile-data
+  (`rmnet*`, `pdp_ip*`), loopback, link-local, VPN, and virtual adapters. On Android and iOS (`bindServerToLanAddressOnly() == true`),
+  hosting requires a LAN IPv4 address (`NO_WIFI` otherwise) and binds the server socket to that address only; on desktop,
+  the server binds to all interfaces and displays the primary LAN IPv4 (or `127.0.0.1`). `loadDatabase()` and Player 1's
+  initial/auto-restored state run before `server.start(...)`, and `TextGamePlay` shows a permanent subtitle under the title
+  (`Hosting · <ip>:<port> · N players`).
+- **Join:** `HostBrowser` (`net/HostBrowser.kt`) runs mDNS discovery, probes `127.0.0.1`, `10.0.2.2`, and local LAN IPs
+  after a 200 ms TCP pre-check, scans local `/24` subnets (`scanSubnetForHosts`, all open ports), and queries each candidate
+  with `probeHostInfo` (`HostInfoRequest` → `HostInfo`). Hosts running another game are filtered out, duplicate addresses
+  for the same `hostId` collapse to one entry (preferring private LAN IPv4 over `127.0.0.1`), and older hosts that do not
+  answer `HostInfoRequest` still appear as "Unknown game". Users can also enter an IPv4/hostname and port manually
+  (saved in `Settings.lastJoinAddress` / `lastJoinPort`). The host runs one thread per player (`gcThread`), and
+  `activePlayerIndex` (`GcThreadLocal`) sends each player's output to the right socket under `gcSynchronized(this)`.
 
 | Platform | Sockets (`GameSocketClient/Server`) | Discovery | Threads |
 | :--- | :--- | :--- | :--- |
-| Android | Java-WebSocket | NSD (`NsdHelper`, `_funhouse-game._tcp`) + scan | Java threads |
-| Desktop | Java-WebSocket | scan only (`DiscoveryHelper` is a stub) | Java threads |
-| iOS | Ktor 3.6.1 (CIO client, CIO server + WebSockets) | scan only (`DiscoveryHelper` is a stub) | one `NSThread` per `gcThread`, `GcThreadLocal` keyed by `pthread_self()` |
-| Web | browser `WebSocket` client only; asks for host IP/port | none | coroutines |
+| Android | Java-WebSocket (binds Wi‑Fi IP) | NSD (`NsdHelper`, `_funhouse-game._tcp`, TXT `game`/`handle`/`v`/`ip`) + scan | Java threads |
+| Desktop | Java-WebSocket (binds all interfaces) | JmDNS (`DiscoveryHelperDesktop`, `_funhouse-game._tcp.local.`) + scan | Java threads |
+| iOS | Ktor 3.6.2 (CIO client, CIO server + WebSockets, binds Wi‑Fi IP) | scan only (`DiscoveryHelper` is a stub until Phase 8 Bonjour) | one `NSThread` per `gcThread`, `GcThreadLocal` keyed by `pthread_self()` |
+| Web | browser `WebSocket` client only; lobby manual IP/port entry (Host disabled) | none | coroutines |
 
 Cross-platform play is verified for iOS ↔ iOS, iOS ↔ desktop (both directions), and iOS ↔ Android
 (2026-11-30). iOS needs `NSLocalNetworkUsageDescription` in `Info.plist` (iOS asks the user the first time).

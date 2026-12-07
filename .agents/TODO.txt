@@ -1,4 +1,4 @@
 [x] migrate to JDK 21
 [x] support iOS
 [x] remove tetric from iOS distribution
-[ ] multi-player games should prompt for host or join a game (plan: .agents/MULTIPLAYER_HOST_JOIN_PLAN.md)
+[x] multi-player games should prompt for host or join a game (plan: .agents/MULTIPLAYER_HOST_JOIN_PLAN.md)

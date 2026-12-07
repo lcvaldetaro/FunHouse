@@ -3,12 +3,15 @@ package jni
 import club.gepetto.GcLog
 import com.funhouse.shared.common.jni.BaseKotlinGame
 import com.funhouse.shared.common.AppData
-import com.funhouse.shared.common.models.Settings
+import com.funhouse.shared.common.models.MultiplayerRole
+import com.funhouse.shared.common.models.NetworkFailure
+import com.funhouse.shared.common.models.NetworkStatus
 import com.funhouse.feature.funhouseenginekotlin.models.Place
 import com.funhouse.feature.funhouseenginekotlin.models.GameObject
 import com.funhouse.feature.funhouseenginekotlin.models.Goal
 import com.funhouse.feature.funhouseenginekotlin.models.PlayerInstance
 import com.funhouse.feature.funhouseenginekotlin.util.DatabaseLoader
+import com.funhouse.feature.funhouseenginekotlin.net.NetJson
 import com.funhouse.feature.funhouseenginekotlin.net.NetworkMessage
 import com.funhouse.feature.funhouseenginekotlin.util.*
 import kotlin.random.Random
@@ -223,12 +226,31 @@ class GengameKotlin : BaseKotlinGame() {
         set(value) { getPlayer().argc = value }
 
     // Network states
+    private var role: MultiplayerRole = MultiplayerRole.SinglePlayer
+    private var networkStatus: NetworkStatus = NetworkStatus.Idle
+    private var statusCallback: ((NetworkStatus) -> Unit)? = null
+    private var databaseLoadedForSession = false
+    private var player1InitializedForSession = false
+    private var hostId: String = ""
     private var isClient = false
     private var networkActive = false
     private var clientSocket: GameSocketClient? = null
     private val clientSessions = GcConcurrentMap<Int, String>()
     private var serverInstance: GameSocketServer? = null
     private var nsdHelper: DiscoveryHelper? = null
+
+    private fun setStatus(status: NetworkStatus) {
+        networkStatus = status
+        GcLog.d("GengameKotlin networkStatus -> $status")
+        statusCallback?.invoke(status)
+    }
+
+    private fun onlineCount(): Int = 1 + clientSessions.entries.size
+
+    override fun registerNetworkStatusCallback(callback: ((NetworkStatus) -> Unit)?) {
+        statusCallback = callback
+        callback?.invoke(networkStatus)
+    }
 
     // Threading & Sockets
     private var gameNickName = "funhouse"
@@ -238,9 +260,11 @@ class GengameKotlin : BaseKotlinGame() {
     private var totalGoals = 0
     private var hostTerminalCallback: TerminalDataCallback? = null
 
-    // Shadowing Print Method to redirect outputs by intercepting terminal callbacks
-    override fun registerTerminalCallback(callback: TerminalDataCallback) {
-        this.hostTerminalCallback = callback
+    init {
+        installTerminalRoutingCallback()
+    }
+
+    private fun installTerminalRoutingCallback() {
         super.registerTerminalCallback(object : TerminalDataCallback {
             override fun onNewTerminalDataReceived(text: String) {
                 val idx = activePlayerIdx
@@ -251,6 +275,12 @@ class GengameKotlin : BaseKotlinGame() {
                 }
             }
         })
+    }
+
+    // Shadowing Print Method to redirect outputs by intercepting terminal callbacks
+    override fun registerTerminalCallback(callback: TerminalDataCallback) {
+        this.hostTerminalCallback = callback
+        installTerminalRoutingCallback()
     }
 
     private fun sendToClient(playerIndex: Int, message: String) {
@@ -288,6 +318,9 @@ class GengameKotlin : BaseKotlinGame() {
 
     internal fun stopNetwork() {
         networkActive = false
+        isClient = false
+        databaseLoadedForSession = false
+        player1InitializedForSession = false
         GcLog.d("GengameKotlin.stopNetwork() called to clean up sockets/servers")
         try {
             nsdHelper?.unregisterService()
@@ -296,14 +329,15 @@ class GengameKotlin : BaseKotlinGame() {
         }
         nsdHelper = null
 
-        clientSessions.forEach { (idx, session) ->
+        val sessionsToClose = clientSessions.values.toList()
+        clientSessions.clear()
+        sessionsToClose.forEach { session ->
             try {
                 serverInstance?.closeSession(session)
             } catch (e: Exception) {
-                GcLog.e("Failed to close client session $idx", e)
+                GcLog.e("Failed to close client session $session", e)
             }
         }
-        clientSessions.clear()
 
         playerThreads.forEach { (idx, thread) ->
             try {
@@ -337,22 +371,40 @@ class GengameKotlin : BaseKotlinGame() {
 
         players.clear()
         playerInputQueues.clear()
+        setStatus(NetworkStatus.Idle)
     }
 
     var isMultiplayer: Boolean = true
 
+    override fun start(gameNickName: String, role: MultiplayerRole) {
+        this.role = role
+        this.isMultiplayer = role !is MultiplayerRole.SinglePlayer
+        if (role is MultiplayerRole.Host) {
+            this.networkPort = role.port
+        }
+        start(gameNickName)
+    }
+
     override fun start(gameNickName: String, isMultiplayer: Boolean) {
         this.isMultiplayer = isMultiplayer
+        this.role = if (isMultiplayer) MultiplayerRole.Host(networkPort) else MultiplayerRole.SinglePlayer
         start(gameNickName)
     }
 
     override fun start(gameNickName: String) {
-        GcLog.d("GengameKotlin.start() called for game $gameNickName (isMultiplayer=$isMultiplayer)")
+        GcLog.d("GengameKotlin.start() called for game $gameNickName (role=$role, isMultiplayer=$isMultiplayer)")
         stopNetwork()
+        isClient = false
         networkActive = true
         this.gameNickName = gameNickName
 
         networkInitThread = gcThread(name = "GameNetworkInitThread") {
+            if (role is MultiplayerRole.Host && bindServerToLanAddressOnly() && getLanIpv4Addresses().isEmpty()) {
+                myPrintf("No Wi-Fi network. Cannot host.\n")
+                setStatus(NetworkStatus.Failed(NetworkFailure.NO_WIFI))
+                return@gcThread
+            }
+
             val settings = com.funhouse.shared.common.models.currentSettings
             if (settings.playerHandle.trim().isEmpty() && !isUnitTest) {
                 myPrintf("Please enter your player handle:\n")
@@ -388,93 +440,37 @@ class GengameKotlin : BaseKotlinGame() {
                 settings.save()
             }
 
-            if (!isMultiplayer) {
-                GcLog.d("Single-player mode active for $gameNickName. Bypassing networking and server setup.")
-                isClient = false
-                gcThread(name = "Player_1_Thread") {
-                    try {
-                        runGameForPlayer(1)
-                    } catch (e: Exception) {
-                        GcLog.e("Host player thread crash", e)
-                    }
-                }
-                return@gcThread
-            }
-
-            // Scan for host
-            var hostFound = false
-            var hostAddress = ""
-            var hostPort = 0
-
-            if (isWebPlatform()) {
-                myPrintf("Enter host IP address (default 127.0.0.1):\n")
-                val ipInput = getLineForPlayer(1).trim()
-                hostAddress = ipInput.ifEmpty { "127.0.0.1" }
-
-                myPrintf("Enter host port (default %d):\n", networkPort)
-                val portInput = getLineForPlayer(1).trim()
-                hostPort = portInput.toIntOrNull() ?: networkPort
-                hostFound = true
-            } else if (!isUnitTest) {
-                val ctx = AppData.applicationContext
-                if (ctx != null) {
-                    GcLog.d("Starting NSD Host discovery for gameNickName=$gameNickName")
-                    val nsd = DiscoveryHelper()
-                    nsd.onHostDiscovered = { ip, port ->
-                        GcLog.d("NSD host discovered! ip=$ip, port=$port")
-                        if (!hostFound) {
-                            hostFound = true
-                            hostAddress = ip
-                            hostPort = port
-                        }
-                    }
-                    nsd.discoverServices(gameNickName)
-                    gcSleep(2000)
-                    nsd.stopDiscovery()
-                } else {
-                    GcLog.w("Application Context is null, skipping NSD discovery")
-                }
-
-                if (!hostFound) {
-                    GcLog.d("NSD discovery found nothing. Checking candidates and local subnet...")
-                    if (isHostPortAvailable("127.0.0.1", networkPort)) {
-                        hostFound = true
-                        hostAddress = "127.0.0.1"
-                        hostPort = networkPort
-                    } else if (isHostPortAvailable("10.0.2.2", networkPort)) {
-                        hostFound = true
-                        hostAddress = "10.0.2.2"
-                        hostPort = networkPort
-                    } else {
-                        val localIps = getLocalIps()
-                        localIps.forEach { myIp ->
-                            if (!hostFound) {
-                                scanSubnetForHost(myIp, networkPort) { ip ->
-                                    if (!hostFound) {
-                                        hostFound = true
-                                        hostAddress = ip
-                                        hostPort = networkPort
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             if (!networkActive) {
                 GcLog.d("Network initialization cancelled: networkActive is false")
                 return@gcThread
             }
 
-            if (hostFound) {
-                GcLog.d("Starting client connection to host=$hostAddress:$hostPort")
-                isClient = true
-                startClient(hostAddress, hostPort)
-            } else {
-                GcLog.d("No host found. Starting server...")
-                isClient = false
-                startServer()
+            when (val r = role) {
+                is MultiplayerRole.SinglePlayer -> {
+                    GcLog.d("Single-player mode active for $gameNickName. Bypassing networking and server setup.")
+                    isClient = false
+                    val hostThread = gcThread(name = "Player_1_Thread") {
+                        try {
+                            runGameForPlayer(1)
+                        } catch (e: Exception) {
+                            GcLog.e("Host player thread crash", e)
+                        } finally {
+                            gcSynchronized(this@GengameKotlin) {
+                                playerThreads.remove(1)
+                            }
+                        }
+                    }
+                    playerThreads[1] = hostThread
+                }
+                is MultiplayerRole.Host -> {
+                    isClient = false
+                    networkPort = r.port
+                    startServer()
+                }
+                is MultiplayerRole.Join -> {
+                    isClient = true
+                    startClient(r.address, r.port, r.hostLabel)
+                }
             }
         }
     }
@@ -516,8 +512,9 @@ class GengameKotlin : BaseKotlinGame() {
         return q.take().trim()
     }
 
-    private fun startClient(hostIp: String, port: Int) {
+    private fun startClient(hostIp: String, port: Int, hostLabel: String? = null) {
         myPrintf("Connecting to host at $hostIp:$port...\n")
+        setStatus(NetworkStatus.Connecting(hostIp, port))
         var joinedSuccessfully = false
         val socket = GameSocketClient()
         clientSocket = socket
@@ -525,7 +522,7 @@ class GengameKotlin : BaseKotlinGame() {
             host = hostIp,
             port = port,
             onOpen = {
-                val settings = Settings.restore()
+                val settings = com.funhouse.shared.common.models.currentSettings
                 val handle = settings.playerHandle.ifEmpty { settings.playerNickName.ifEmpty { "Player_" + Random.nextInt(1000) } }
                 val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
                 val savedTypeEnum = com.funhouse.feature.funhouseenginekotlin.net.HandleType.entries.firstOrNull { 
@@ -561,14 +558,22 @@ class GengameKotlin : BaseKotlinGame() {
             },
             onMessage = { msgText ->
                 try {
-                    val msg = Json.decodeFromString<NetworkMessage>(msgText)
+                    val msg = NetJson.decodeFromString<NetworkMessage>(msgText)
                     when (msg) {
                         is NetworkMessage.JoinResponse -> {
                             if (msg.success) {
                                 myPrintf("Connected! Welcome to %s.\n", msg.gameTitle)
                                 joinedSuccessfully = true
+                                setStatus(NetworkStatus.Connected(hostIp, port, hostLabel))
                             } else {
-                                myPrintf("Connection rejected: ${msg.errorMessage}\n")
+                                val errText = msg.errorMessage ?: ""
+                                myPrintf("Connection rejected: $errText\n")
+                                val reason = if (errText.startsWith("No server found for game")) {
+                                    NetworkFailure.WRONG_GAME
+                                } else {
+                                    NetworkFailure.REJECTED
+                                }
+                                setStatus(NetworkStatus.Failed(reason, hostIp, port, errText))
                                 socket.close()
                             }
                         }
@@ -585,12 +590,14 @@ class GengameKotlin : BaseKotlinGame() {
                 }
             },
             onClose = {
-                myPrintf("Disconnected from server.\n")
                 clientSocket = null
-                if (networkActive && !joinedSuccessfully) {
-                    GcLog.d("Client failed to join. Falling back to startServer()")
-                    isClient = false
-                    startServer()
+                if (!joinedSuccessfully) {
+                    if (networkActive && networkStatus !is NetworkStatus.Failed) {
+                        setStatus(NetworkStatus.Failed(NetworkFailure.CONNECT_FAILED, hostIp, port))
+                    }
+                } else if (networkActive) {
+                    myPrintf("Disconnected from server.\n")
+                    setStatus(NetworkStatus.Disconnected(hostIp, port))
                 }
             }
         )
@@ -601,29 +608,111 @@ class GengameKotlin : BaseKotlinGame() {
             GcLog.d("startServer() aborted: networkActive is false")
             return
         }
-        val ips = getLocalIps()
-        val ipStr = if (ips.isEmpty()) "localhost" else ips.joinToString(", ")
-        myPrintf("Starting host server at IP(s): %s on port: %d\n", ipStr, networkPort)
-
-        val settings = Settings.restore()
-        val nickname = settings.playerNickName.ifEmpty { "Host" }
-        val ctx = AppData.applicationContext
-        if (ctx != null) {
-            nsdHelper = DiscoveryHelper().apply {
-                registerService(gameNickName, nickname, networkPort)
-            }
+        val settings = com.funhouse.shared.common.models.currentSettings
+        val lan = getLanIpv4Addresses()
+        if (bindServerToLanAddressOnly() && lan.isEmpty()) {
+            myPrintf("No Wi-Fi network. Cannot host.\n")
+            setStatus(NetworkStatus.Failed(NetworkFailure.NO_WIFI))
+            return
         }
+
+        loadDatabase()
+        databaseLoadedForSession = true
+        gcSynchronized(this) {
+            activePlayerIndex.set(1)
+            var restored = false
+            if (autoRestore == 1) {
+                restored = restoreGame(silent = true)
+            }
+            if (!restored) {
+                myPosition = gameStarts[Random.nextInt(gameStarts.size)]
+                goalIndex = Random.nextInt(totalGoals) + 1
+                myPoints = 0
+                mySavedPoints = 0
+                myPlacePoints = 0
+                numMovements = 0
+                numObjsCarried = 0
+                gameover = 0
+                helped = 0
+                sand = 0
+                placeVisited.fill(0)
+                placeVisited[myPosition] = 1
+            }
+            val p1 = getPlayer()
+            if (settings.playerHandle.isNotEmpty()) {
+                p1.handle = settings.playerHandle
+            }
+            player1InitializedForSession = true
+        }
+
+        hostId = buildString(16) {
+            repeat(16) { append("0123456789abcdef"[Random.nextInt(16)]) }
+        }
+        val bindAddress = if (bindServerToLanAddressOnly()) lan.first() else null
+        val displayAddress = lan.firstOrNull() ?: "127.0.0.1"
 
         gcThread(name = "GameServerThread") {
             try {
                 val server = GameSocketServer()
                 serverInstance = server
                 server.start(
+                    bindAddress = bindAddress,
                     port = networkPort,
+                    onStartResult = { err ->
+                        if (!networkActive) return@start
+                        if (err == null) {
+                            myPrintf("Hosting game at %s port %d\n", displayAddress, networkPort)
+                            if (!isUnitTest) {
+                                val hostHandle = com.funhouse.shared.common.models.currentSettings.playerHandle.ifEmpty { "Host" }
+                                nsdHelper = DiscoveryHelper().apply {
+                                    registerService(gameNickName, hostHandle, networkPort, bindAddress ?: lan.firstOrNull())
+                                }
+                            }
+                            gcSynchronized(this@GengameKotlin) {
+                                activePlayerIndex.set(1)
+                                getPlayer()
+                            }
+                            setStatus(NetworkStatus.Hosting(displayAddress, networkPort, onlineCount()))
+                            val hostThread = gcThread(name = "Player_1_Thread") {
+                                try {
+                                    runGameForPlayer(1)
+                                } catch (e: Exception) {
+                                    GcLog.e("Host player thread crash", e)
+                                } finally {
+                                    gcSynchronized(this@GengameKotlin) {
+                                        playerThreads.remove(1)
+                                    }
+                                }
+                            }
+                            playerThreads[1] = hostThread
+                        } else {
+                            myPrintf("Error starting server: %s\n", err)
+                            val lowerErr = err.lowercase()
+                            val reason = if (lowerErr.contains("in use") || lowerErr.contains("eaddrinuse")) {
+                                NetworkFailure.PORT_IN_USE
+                            } else {
+                                NetworkFailure.SERVER_START_FAILED
+                            }
+                            setStatus(NetworkStatus.Failed(reason, displayAddress, networkPort, err))
+                        }
+                    },
                     onMessage = { sessionId, text ->
                         try {
-                            val msg = Json.decodeFromString<NetworkMessage>(text)
+                            val msg = NetJson.decodeFromString<NetworkMessage>(text)
                             when (msg) {
+                                is NetworkMessage.HostInfoRequest -> {
+                                    val currentHandle = players[1]?.handle?.ifEmpty { null }
+                                        ?: com.funhouse.shared.common.models.currentSettings.playerHandle.ifEmpty { "Host" }
+                                    val info = NetworkMessage.HostInfo(
+                                        hostId = hostId,
+                                        gameNickName = gameNickName,
+                                        gameTitle = gameTitle,
+                                        hostHandle = currentHandle,
+                                        playerCount = onlineCount()
+                                    )
+                                    server.sendToSession(sessionId, Json.encodeToString<NetworkMessage>(info))
+                                    server.closeSession(sessionId)
+                                }
                                 is NetworkMessage.JoinRequest -> {
                                     if (msg.gameNickName != gameNickName) {
                                         val response = NetworkMessage.JoinResponse(
@@ -645,7 +734,9 @@ class GengameKotlin : BaseKotlinGame() {
                                     var isReconnect = false
                                     var playerIndex = -1
                                     gcSynchronized(this@GengameKotlin) {
-                                        var idx = players.values.find { it.handle == pHandle }?.index ?: -1
+                                        var idx = players.values.find {
+                                            it.index > 1 && !clientSessions.containsKey(it.index) && it.handle == pHandle
+                                        }?.index ?: -1
                                         if (idx == -1) {
                                             idx = 2
                                             while (players.containsKey(idx)) { idx++ }
@@ -679,6 +770,9 @@ class GengameKotlin : BaseKotlinGame() {
                                         playerGoal = goals.getOrNull(players[playerIndex]?.goal ?: 1)?.name ?: ""
                                     )
                                     server.sendToSession(sessionId, Json.encodeToString<NetworkMessage>(response))
+                                    if (networkActive) {
+                                        setStatus(NetworkStatus.Hosting(displayAddress, networkPort, onlineCount()))
+                                    }
 
                                     gcSynchronized(this@GengameKotlin) {
                                         playerThreads[playerIndex]?.let { oldThread ->
@@ -728,7 +822,7 @@ class GengameKotlin : BaseKotlinGame() {
                             GcLog.e("Server connection handler error", e)
                         }
                     },
-                    onConnect = { sessionId ->
+                    onConnect = { _ ->
                         // Connection opened
                     },
                     onClose = { sessionId ->
@@ -738,7 +832,10 @@ class GengameKotlin : BaseKotlinGame() {
                                 players[idx]?.online = 0
                                 clientSessions.remove(idx)
                             }
-                            broadcastToRoom(players[idx]?.myPosition ?: 1, "${players[idx]?.handle} has vanished.\n")
+                            if (networkActive) {
+                                broadcastToRoom(players[idx]?.myPosition ?: 1, "${players[idx]?.handle} has vanished.\n")
+                                setStatus(NetworkStatus.Hosting(displayAddress, networkPort, onlineCount()))
+                            }
                         }
                     }
                 )
@@ -747,19 +844,6 @@ class GengameKotlin : BaseKotlinGame() {
                 myPrintf("Error starting server: ${e.message}. Port $networkPort might already be in use.\n")
             }
         }
-
-        val hostThread = gcThread(name = "Player_1_Thread") {
-            try {
-                runGameForPlayer(1)
-            } catch (e: Exception) {
-                GcLog.e("Host player thread crash", e)
-            } finally {
-                gcSynchronized(this@GengameKotlin) {
-                    playerThreads.remove(1)
-                }
-            }
-        }
-        playerThreads[1] = hostThread
     }
 
     private fun loadDatabase() {
@@ -805,7 +889,7 @@ class GengameKotlin : BaseKotlinGame() {
         }
         if (gameStarts.isEmpty()) gameStarts.add(1)
 
-        val settings = Settings.restore()
+        val settings = com.funhouse.shared.common.models.currentSettings
         autoSave = if (settings.autoSave) 1 else 0
         autoRestore = if (settings.autoRestore) 1 else 0
 
@@ -837,26 +921,32 @@ class GengameKotlin : BaseKotlinGame() {
         activePlayerIndex.set(playerIndex)
 
         if (playerIndex == 1) {
-            loadDatabase()
+            if (!player1InitializedForSession) {
+                if (!databaseLoadedForSession) {
+                    loadDatabase()
+                    databaseLoadedForSession = true
+                }
 
-            var restored = false
-            if (autoRestore == 1) {
-                restored = restoreGame(silent = true)
-            }
+                var restored = false
+                if (autoRestore == 1) {
+                    restored = restoreGame(silent = true)
+                }
 
-            if (!restored) {
-                myPosition = gameStarts[Random.nextInt(gameStarts.size)]
-                goalIndex = Random.nextInt(totalGoals) + 1
-                myPoints = 0
-                mySavedPoints = 0
-                myPlacePoints = 0
-                numMovements = 0
-                numObjsCarried = 0
-                gameover = 0
-                helped = 0
-                sand = 0
-                placeVisited.fill(0)
-                placeVisited[myPosition] = 1
+                if (!restored) {
+                    myPosition = gameStarts[Random.nextInt(gameStarts.size)]
+                    goalIndex = Random.nextInt(totalGoals) + 1
+                    myPoints = 0
+                    mySavedPoints = 0
+                    myPlacePoints = 0
+                    numMovements = 0
+                    numObjsCarried = 0
+                    gameover = 0
+                    helped = 0
+                    sand = 0
+                    placeVisited.fill(0)
+                    placeVisited[myPosition] = 1
+                }
+                player1InitializedForSession = true
             }
         } else {
             // Client initialization
@@ -956,6 +1046,14 @@ class GengameKotlin : BaseKotlinGame() {
                             settings.handleType = pType
                             settings.handleDescription = pDesc
                             settings.save()
+                            if (isMultiplayer && !isClient && !isUnitTest) {
+                                nsdHelper?.registerService(
+                                    gameNickName,
+                                    pHandle,
+                                    networkPort,
+                                    getLanIpv4Addresses().firstOrNull()
+                                )
+                            }
                         }
 
                         if (oldHandle.trim().isNotEmpty()) {
@@ -2036,8 +2134,27 @@ class GengameKotlin : BaseKotlinGame() {
                     }
                 }
             }
+            val livePlayers = mutableMapOf<Int, PlayerInstance>()
+            if (isMultiplayer && !isClient) {
+                clientSessions.forEach { (idx, _) ->
+                    players[idx]?.let { livePlayers[idx] = it }
+                }
+            }
             players.clear()
-            state.players.forEach { players[it.index] = it }
+            state.players.forEach { p ->
+                if (isMultiplayer && !isClient && p.index > 1) {
+                    p.online = if (clientSessions.containsKey(p.index)) 1 else 0
+                }
+                players[p.index] = p
+            }
+            if (isMultiplayer && !isClient) {
+                livePlayers.forEach { (idx, livePlayer) ->
+                    if (!players.containsKey(idx)) {
+                        livePlayer.online = 1
+                        players[idx] = livePlayer
+                    }
+                }
+            }
 
             if (!silent) {
                 myPrintf("Game restored successfully.\n")

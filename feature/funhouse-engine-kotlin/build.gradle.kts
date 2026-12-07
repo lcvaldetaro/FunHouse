@@ -63,6 +63,7 @@ kotlin {
         val desktopMain by getting {
             dependencies {
                 implementation(libs.java.websocket)
+                implementation(libs.jmdns)
             }
         }
         iosMain.dependencies {

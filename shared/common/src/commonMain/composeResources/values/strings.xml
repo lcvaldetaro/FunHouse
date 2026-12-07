@@ -200,4 +200,38 @@
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
     <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
     <string name="privacy_choices">Privacy choices</string>
+    <string name="mp_lobby_question">Do you want to host a new game or join a game on your network?</string>
+    <string name="mp_host_button">Host a new game</string>
+    <string name="mp_host_desc">Other players on your Wi‑Fi network can join your game.</string>
+    <string name="mp_join_button">Join a game</string>
+    <string name="mp_join_desc">Join a game that another player hosts.</string>
+    <string name="mp_hint_same_network">All players must be on the same Wi‑Fi network.</string>
+    <string name="mp_host_web_unavailable">A web browser cannot host a game. Use the Android, iOS or desktop app to host.</string>
+    <string name="mp_join_searching">Searching for games on your network…</string>
+    <string name="mp_join_none_found">No games found on your network.</string>
+    <string name="mp_join_unknown_game">Unknown game</string>
+    <string name="mp_join_unknown_host">Unknown player</string>
+    <string name="mp_join_enter_address">Enter address</string>
+    <string name="mp_join_search_again">Search again</string>
+    <string name="mp_join_address_label">Host IP address</string>
+    <string name="mp_join_port_label">Port</string>
+    <string name="mp_join_connect">Connect</string>
+    <string name="mp_invalid_address">Enter a valid IP address, for example 192.168.1.20.</string>
+    <string name="mp_invalid_port">Enter a port from 1 to 65535.</string>
+    <string name="mp_error_no_wifi">Connect to a Wi‑Fi network to host a game.</string>
+    <string name="mp_error_port_in_use">Cannot start the game server. Port %1$d is in use.</string>
+    <string name="mp_error_server">Cannot start the game server: %1$s</string>
+    <string name="mp_error_connect">Cannot connect to %1$s:%2$d.</string>
+    <string name="mp_error_wrong_game">The host at %1$s:%2$d is not playing this game.</string>
+    <string name="mp_error_rejected">The host did not accept the connection: %1$s</string>
+    <string name="mp_change_address">Change address</string>
+    <string name="mp_host_instead">Host instead</string>
+    <string name="mp_subtitle_connecting">Connecting to %1$s:%2$d…</string>
+    <string name="mp_subtitle_connected">Connected to %1$s · %2$s:%3$d</string>
+    <string name="mp_subtitle_connected_no_name">Connected to %1$s:%2$d</string>
+    <string name="mp_subtitle_disconnected">Disconnected from %1$s:%2$d</string>
+    <plurals name="mp_subtitle_hosting">
+        <item quantity="one">Hosting · %1$s:%2$d · %3$d player</item>
+        <item quantity="other">Hosting · %1$s:%2$d · %3$d players</item>
+    </plurals>
 </resources>

@@ -137,12 +137,14 @@ actual fun gcThread(name: String, block: suspend () -> Unit): GcThreadRef {
     return ref
 }
 
-// IPv4 addresses of the active, non-loopback interfaces (desktop: NetworkInterface).
-actual fun getLocalIps(): List<String> {
-    val ips = mutableListOf<String>()
+actual fun bindServerToLanAddressOnly(): Boolean = true
+
+// LAN (Wi-Fi/Ethernet) IPv4 addresses of the active, non-loopback interfaces, filtered via selectLanAddresses.
+actual fun getLanIpv4Addresses(): List<String> {
+    val candidates = mutableListOf<com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress>()
     memScoped {
         val list = alloc<CPointerVar<ifaddrs>>()
-        if (getifaddrs(list.ptr) != 0) return ips
+        if (getifaddrs(list.ptr) != 0) return emptyList()
         try {
             var current = list.value
             while (current != null) {
@@ -152,10 +154,16 @@ actual fun getLocalIps(): List<String> {
                 if (addr != null && addr.pointed.sa_family.toInt() == AF_INET &&
                     (flags and IFF_UP) != 0 && (flags and IFF_LOOPBACK) == 0
                 ) {
+                    val ifaceName = ifa.ifa_name?.toKString().orEmpty()
                     val buffer = allocArray<ByteVar>(INET_ADDRSTRLEN)
                     val sin = addr.reinterpret<sockaddr_in>()
                     if (inet_ntop(AF_INET, sin.pointed.sin_addr.ptr, buffer, INET_ADDRSTRLEN.toUInt()) != null) {
-                        ips.add(buffer.toKString())
+                        candidates.add(
+                            com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress(
+                                interfaceName = ifaceName,
+                                ipv4 = buffer.toKString()
+                            )
+                        )
                     }
                 }
                 current = ifa.ifa_next
@@ -164,7 +172,7 @@ actual fun getLocalIps(): List<String> {
             freeifaddrs(list.value)
         }
     }
-    return ips.distinct()
+    return com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses(candidates)
 }
 
 private suspend fun canConnect(selector: SelectorManager, ip: String, port: Int, timeoutMs: Long): Boolean =
@@ -187,14 +195,13 @@ actual fun isHostPortAvailable(ip: String, port: Int): Boolean = runBlocking {
     }
 }
 
-// Same as desktop: probe the /24 subnet with up to 32 connections at a time, report the first
-// host that accepts a connection, and return after about 3 seconds.
-actual fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
+// Probe the /24 subnet with up to 32 connections at a time, report every host that accepts
+// a connection, and return within 3 seconds.
+actual fun scanSubnetForHosts(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
     val parts = myIp.split(".")
     if (parts.size != 4) return
     val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
     val candidates = (1..254).map { "$prefix$it" }.filter { it != myIp }
-    val hostFound = atomic(false)
     runBlocking {
         val selector = SelectorManager(Dispatchers.Default)
         try {
@@ -204,19 +211,14 @@ actual fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (
                     for (ip in candidates) {
                         launch(Dispatchers.Default) {
                             permits.withPermit {
-                                if (!hostFound.value && canConnect(selector, ip, networkPort, 200) &&
-                                    hostFound.compareAndSet(false, true)
-                                ) {
+                                if (canConnect(selector, ip, networkPort, 200)) {
                                     onHostDiscovered(ip)
-                                    this@coroutineScope.cancel()
                                 }
                             }
                         }
                     }
                 }
             }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            // A host was found: the remaining probes were cancelled.
         } finally {
             selector.close()
         }

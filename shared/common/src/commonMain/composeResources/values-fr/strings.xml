@@ -46,4 +46,38 @@
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
     <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
     <string name="privacy_choices">Choix de confidentialité</string>
+    <string name="mp_lobby_question">Voulez-vous héberger une nouvelle partie ou rejoindre une partie sur votre réseau ?</string>
+    <string name="mp_host_button">Héberger une nouvelle partie</string>
+    <string name="mp_host_desc">Les autres joueurs sur votre réseau Wi‑Fi peuvent rejoindre votre partie.</string>
+    <string name="mp_join_button">Rejoindre une partie</string>
+    <string name="mp_join_desc">Rejoignez une partie hébergée par un autre joueur.</string>
+    <string name="mp_hint_same_network">Tous les joueurs doivent être sur le même réseau Wi‑Fi.</string>
+    <string name="mp_host_web_unavailable">Un navigateur web ne peut pas héberger une partie. Utilisez l’application Android, iOS ou ordinateur pour héberger.</string>
+    <string name="mp_join_searching">Recherche de parties sur votre réseau…</string>
+    <string name="mp_join_none_found">Aucune partie trouvée sur votre réseau.</string>
+    <string name="mp_join_unknown_game">Partie inconnue</string>
+    <string name="mp_join_unknown_host">Joueur inconnu</string>
+    <string name="mp_join_enter_address">Saisir l’adresse</string>
+    <string name="mp_join_search_again">Rechercher à nouveau</string>
+    <string name="mp_join_address_label">Adresse IP de l’hôte</string>
+    <string name="mp_join_port_label">Port</string>
+    <string name="mp_join_connect">Connecter</string>
+    <string name="mp_invalid_address">Saisissez une adresse IP valide, par exemple 192.168.1.20.</string>
+    <string name="mp_invalid_port">Saisissez un port de 1 à 65535.</string>
+    <string name="mp_error_no_wifi">Connectez-vous à un réseau Wi‑Fi pour héberger une partie.</string>
+    <string name="mp_error_port_in_use">Impossible de démarrer le serveur de jeu. Le port %1$d est déjà utilisé.</string>
+    <string name="mp_error_server">Impossible de démarrer le serveur de jeu : %1$s</string>
+    <string name="mp_error_connect">Impossible de se connecter à %1$s:%2$d.</string>
+    <string name="mp_error_wrong_game">L’hôte à %1$s:%2$d ne joue pas à ce jeu.</string>
+    <string name="mp_error_rejected">L’hôte n’a pas accepté la connexion : %1$s</string>
+    <string name="mp_change_address">Changer l’adresse</string>
+    <string name="mp_host_instead">Héberger à la place</string>
+    <string name="mp_subtitle_connecting">Connexion à %1$s:%2$d…</string>
+    <string name="mp_subtitle_connected">Connecté à %1$s · %2$s:%3$d</string>
+    <string name="mp_subtitle_connected_no_name">Connecté à %1$s:%2$d</string>
+    <string name="mp_subtitle_disconnected">Déconnecté de %1$s:%2$d</string>
+    <plurals name="mp_subtitle_hosting">
+        <item quantity="one">Hébergement · %1$s:%2$d · %3$d joueur</item>
+        <item quantity="other">Hébergement · %1$s:%2$d · %3$d joueurs</item>
+    </plurals>
 </resources>

@@ -25,6 +25,8 @@ data class Settings (
     var stringsMap: MutableMap<String, String> = mutableMapOf(),
     var forceLightMode: Boolean = false,
     var forceDarkMode: Boolean = false,
+    var lastJoinAddress: String = "",
+    var lastJoinPort: Int = DEFAULT_GAME_PORT,
 ) {
     companion object {
         fun fromJson(jsonStr: String): Settings? {

@@ -8,6 +8,7 @@ import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO as ServerCIO
 import io.ktor.server.engine.EmbeddedServer
+import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets as ServerWebSockets
@@ -25,6 +26,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 // iOS multiplayer over WebSockets with Ktor (Java-WebSocket, used on Android and desktop, is JVM-only).
 // Same protocol as the other platforms: ws://<host>:<port>/game, one JSON NetworkMessage per text frame.
@@ -35,6 +37,7 @@ actual class GameSocketClient actual constructor() {
     // Not named "outgoing": inside webSocket { } that name is the session's own frame channel.
     private val pending = Channel<String>(Channel.UNLIMITED)
     private var client: HttpClient? = null
+    private val closedReported = atomic(false)
 
     actual fun connect(
         host: String,
@@ -43,10 +46,26 @@ actual class GameSocketClient actual constructor() {
         onOpen: () -> Unit,
         onClose: () -> Unit
     ) {
-        val httpClient = HttpClient(ClientCIO) {
-            install(ClientWebSockets) {
-                pingIntervalMillis = 10_000
+        val reportClose = {
+            if (closedReported.compareAndSet(expect = false, update = true)) {
+                onClose()
             }
+        }
+        val httpClient = try {
+            HttpClient(ClientCIO) {
+                engine {
+                    endpoint.connectTimeout = CONNECT_TIMEOUT_MS.toLong()
+                    endpoint.connectAttempts = 1
+                }
+                install(ClientWebSockets) {
+                    pingIntervalMillis = 10_000
+                }
+            }
+        } catch (t: Throwable) {
+            GcLog.e("GameSocketClient init failed ($host:$port): ${t.message}", t)
+            reportClose()
+            scope.cancel()
+            return
         }
         client = httpClient
         scope.launch {
@@ -67,9 +86,11 @@ actual class GameSocketClient actual constructor() {
             } catch (e: Exception) {
                 GcLog.e("GameSocketClient: connection to $host:$port failed or ended", e)
             } finally {
+                pending.close()
                 // Same as desktop: onClose also reports a failed connection.
-                onClose()
+                reportClose()
                 httpClient.close()
+                scope.cancel()
             }
         }
     }
@@ -94,12 +115,24 @@ actual class GameSocketServer actual constructor() {
     private var server: EmbeddedServer<*, *>? = null
 
     actual fun start(
+        bindAddress: String?,
         port: Int,
+        onStartResult: (error: String?) -> Unit,
         onMessage: (session: String, message: String) -> Unit,
         onConnect: (session: String) -> Unit,
         onClose: (session: String) -> Unit
     ) {
-        val engine = embeddedServer(ServerCIO, port = port, host = "0.0.0.0") {
+        val listenHost = if (!bindAddress.isNullOrBlank()) bindAddress else "0.0.0.0"
+        val engine = embeddedServer(
+            factory = ServerCIO,
+            configure = {
+                reuseAddress = true
+                connector {
+                    host = listenHost
+                    this.port = port
+                }
+            }
+        ) {
             install(ServerWebSockets) {
                 pingPeriodMillis = 10_000
                 timeoutMillis = 30_000
@@ -129,9 +162,21 @@ actual class GameSocketServer actual constructor() {
                 }
             }
         }
-        server = engine
-        engine.start(wait = false)
-        GcLog.d("WebSocket server started on port $port")
+        try {
+            server = engine
+            engine.start(wait = false)
+            runBlocking { engine.engine.resolvedConnectors() }
+            GcLog.d("WebSocket server started on $listenHost:$port")
+            onStartResult(null)
+        } catch (t: Throwable) {
+            GcLog.e("GameSocketServer bind/start failed on $listenHost:$port: ${t.message}", t)
+            try {
+                engine.stop(gracePeriodMillis = 100, timeoutMillis = 300)
+            } catch (_: Throwable) {
+            }
+            server = null
+            onStartResult(t.message ?: "bind error")
+        }
     }
 
     actual fun sendToSession(session: String, message: String) {

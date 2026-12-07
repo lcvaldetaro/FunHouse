@@ -72,25 +72,41 @@ actual fun <R> gcSynchronized(lock: Any, block: () -> R): R {
     return synchronized(lock, block)
 }
 
-actual fun getLocalIps(): List<String> {
-    val ips = mutableListOf<String>()
+actual fun bindServerToLanAddressOnly(): Boolean = false
+
+actual fun getLanIpv4Addresses(): List<String> {
+    val candidates = mutableListOf<com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress>()
     try {
         val interfaces = java.net.NetworkInterface.getNetworkInterfaces()
-        while (interfaces.hasMoreElements()) {
-            val networkInterface = interfaces.nextElement()
-            if (networkInterface.isLoopback || !networkInterface.isUp) continue
-            val addresses = networkInterface.inetAddresses
-            while (addresses.hasMoreElements()) {
-                val address = addresses.nextElement()
-                if (address is java.net.Inet4Address) {
-                    address.hostAddress?.let { ips.add(it) }
+        if (interfaces != null) {
+            while (interfaces.hasMoreElements()) {
+                val iface = interfaces.nextElement()
+                if (iface.isLoopback || !iface.isUp || iface.isVirtual) continue
+                val ifaceName = iface.name.orEmpty()
+                val dispName = iface.displayName.orEmpty()
+                val addresses = iface.inetAddresses
+                while (addresses.hasMoreElements()) {
+                    val addr = addresses.nextElement()
+                    if (addr is java.net.Inet4Address) {
+                        val ip = addr.hostAddress
+                        if (!ip.isNullOrBlank()) {
+                            candidates.add(
+                                com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress(
+                                    interfaceName = ifaceName,
+                                    ipv4 = ip,
+                                    osSaysWifiOrEthernet = false,
+                                    displayName = dispName
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }
     } catch (e: Exception) {
-        club.gepetto.GcLog.e("Failed to get local IP addresses", e)
+        club.gepetto.GcLog.e("Failed to get LAN IP addresses", e)
     }
-    return ips
+    return com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses(candidates)
 }
 
 actual fun isHostPortAvailable(ip: String, port: Int): Boolean {
@@ -104,8 +120,7 @@ actual fun isHostPortAvailable(ip: String, port: Int): Boolean {
     }
 }
 
-actual fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
-    val hostFound = java.util.concurrent.atomic.AtomicBoolean(false)
+actual fun scanSubnetForHosts(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
     val parts = myIp.split(".")
     if (parts.size == 4) {
         val prefix = "${parts[0]}.${parts[1]}.${parts[2]}."
@@ -116,17 +131,20 @@ actual fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (
         }
         val pool = java.util.concurrent.Executors.newFixedThreadPool(32)
         for (ip in candidates) {
-            if (hostFound.get()) break
             pool.submit {
-                if (!hostFound.get() && isHostPortAvailable(ip, networkPort)) {
-                    if (hostFound.compareAndSet(false, true)) {
-                        onHostDiscovered(ip)
-                    }
+                if (isHostPortAvailable(ip, networkPort)) {
+                    onHostDiscovered(ip)
                 }
             }
         }
         pool.shutdown()
-        try { pool.awaitTermination(3, java.util.concurrent.TimeUnit.SECONDS) } catch (e: Exception) {}
+        try {
+            if (!pool.awaitTermination(3, java.util.concurrent.TimeUnit.SECONDS)) {
+                pool.shutdownNow()
+            }
+        } catch (_: Exception) {
+            pool.shutdownNow()
+        }
     }
 }
 

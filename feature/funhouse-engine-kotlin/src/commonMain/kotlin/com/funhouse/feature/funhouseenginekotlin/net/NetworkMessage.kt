@@ -1,6 +1,9 @@
 package com.funhouse.feature.funhouseenginekotlin.net
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+val NetJson = Json { ignoreUnknownKeys = true }
 
 @Serializable
 sealed class NetworkMessage {
@@ -37,5 +40,17 @@ sealed class NetworkMessage {
 
     @Serializable
     data object Ping : NetworkMessage()
-}
 
+    @Serializable
+    data object HostInfoRequest : NetworkMessage()
+
+    @Serializable
+    data class HostInfo(
+        val protocolVersion: Int = 1,
+        val hostId: String,
+        val gameNickName: String,
+        val gameTitle: String,
+        val hostHandle: String,
+        val playerCount: Int
+    ) : NetworkMessage()
+}

@@ -30,6 +30,7 @@ import com.gepetto.funhouse.models.ComposableGameRoot
 
 import com.gepetto.funhouse.ui.common.About
 import com.gepetto.funhouse.ui.game.GameHelp
+import com.gepetto.funhouse.ui.game.MultiplayerLobbyContent
 import com.gepetto.funhouse.ui.game.TextGamePlay
 import com.gepetto.funhouse.ui.common.SettingsContent
 import club.gepetto.GcLog
@@ -115,6 +116,24 @@ fun MainContent(
                         ActivityGameRoot(state.game, onClickAction = onClickAction)
                     }
 
+                    is FunHouseState.MultiplayerLobby -> {
+                        val darkMode = when {
+                            state.game.forceDark -> true
+                            state.game.forceLight -> false
+                            else -> AppData.darkMode
+                        }
+                        GcTheme(darkMode) {
+                            MultiplayerLobbyContent(
+                                state = state,
+                                onClickAction = {
+                                    resetDarkMode(AppData.darkMode)
+                                    onClickAction(it)
+                                },
+                                modifier = e2eModifier
+                            )
+                        }
+                    }
+
                     is FunHouseState.TextGamePlay -> {
                         val darkMode = when {state.game.forceDark -> true; state.game.forceLight -> false; else -> AppData.darkMode }
 
@@ -123,6 +142,7 @@ fun MainContent(
                                 game = state.game,
                                 textView = state.textView,
                                 usingVoice = state.usingVoice,
+                                networkStatus = state.networkStatus,
                                 commandEntered = { onClickAction(FunHouseAction.CommandEntered(it)) },
                                 onClickAction = {
                                     resetDarkMode(AppData.darkMode)
@@ -141,6 +161,7 @@ fun MainContent(
                                 game = state.game,
                                 textView = state.textView,
                                 usingVoice = state.usingVoice,
+                                networkStatus = state.networkStatus,
                                 commandEntered = { onClickAction(FunHouseAction.CommandEntered(it)) },
                                 onClickAction = {
                                     resetDarkMode(AppData.darkMode)

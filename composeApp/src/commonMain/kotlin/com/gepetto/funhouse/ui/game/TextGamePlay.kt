@@ -3,6 +3,7 @@
 package com.gepetto.funhouse.ui.game
 import kotlin.jvm.JvmName
 import com.funhouse.shared.common.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 
@@ -43,6 +44,7 @@ import club.gepetto.composeutils.sysBackgroundColor
 import club.gepetto.composeutils.sysForegroundColor
 
 import com.funhouse.shared.common.models.Game
+import com.funhouse.shared.common.models.NetworkStatus
 import com.gepetto.funhouse.intentprocessors.FunHouseAction
 import com.gepetto.funhouse.ui.common.FunHouseTopBar
 import kotlinx.collections.immutable.toImmutableList
@@ -68,8 +70,46 @@ fun TextGamePlay(
     modifier: Modifier = Modifier,
     textView: String = "",
     usingVoice: Boolean = false,
+    networkStatus: NetworkStatus = NetworkStatus.Idle,
     onClickAction: (FunHouseAction) -> Unit
 ) {
+    val subtitle: String? = when (networkStatus) {
+        NetworkStatus.Idle, is NetworkStatus.Failed -> null
+        is NetworkStatus.Hosting -> pluralStringResource(
+            Res.plurals.mp_subtitle_hosting,
+            networkStatus.playerCount,
+            networkStatus.address,
+            networkStatus.port,
+            networkStatus.playerCount
+        )
+        is NetworkStatus.Connecting -> stringResource(
+            Res.string.mp_subtitle_connecting,
+            networkStatus.address,
+            networkStatus.port
+        )
+        is NetworkStatus.Connected -> {
+            val hostLabel = networkStatus.hostLabel?.takeIf { it.isNotBlank() }
+            if (hostLabel != null) {
+                stringResource(
+                    Res.string.mp_subtitle_connected,
+                    hostLabel,
+                    networkStatus.address,
+                    networkStatus.port
+                )
+            } else {
+                stringResource(
+                    Res.string.mp_subtitle_connected_no_name,
+                    networkStatus.address,
+                    networkStatus.port
+                )
+            }
+        }
+        is NetworkStatus.Disconnected -> stringResource(
+            Res.string.mp_subtitle_disconnected,
+            networkStatus.address,
+            networkStatus.port
+        )
+    }
     val shouldScroll = remember { mutableStateOf(true) }
     val isKeyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val voiceIcon = if (usingVoice) Icons.Default.VolumeUp else Icons.Default.VolumeMute
@@ -123,6 +163,7 @@ fun TextGamePlay(
                 FunHouseTopBar(
                     hasBackArrow = true,
                     label = game.title,
+                    subtitle = subtitle,
                     backgroundColor = if (game.useBackgroundBitmap) Color.Transparent else sysBackgroundColor(),
                     foregroundColor = foregroundColor,
                     onClickAction = onClickAction

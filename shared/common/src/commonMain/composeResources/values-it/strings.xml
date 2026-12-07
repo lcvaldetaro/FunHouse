@@ -46,4 +46,38 @@
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
     <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
     <string name="privacy_choices">Scelte sulla privacy</string>
+    <string name="mp_lobby_question">Vuoi ospitare una nuova partita o unirti a una partita sulla tua rete?</string>
+    <string name="mp_host_button">Ospita una nuova partita</string>
+    <string name="mp_host_desc">Gli altri giocatori sulla tua rete Wi‑Fi possono unirsi alla tua partita.</string>
+    <string name="mp_join_button">Unisciti a una partita</string>
+    <string name="mp_join_desc">Unisciti a una partita ospitata da un altro giocatore.</string>
+    <string name="mp_hint_same_network">Tutti i giocatori devono essere sulla stessa rete Wi‑Fi.</string>
+    <string name="mp_host_web_unavailable">Un browser web non può ospitare una partita. Usa l’app Android, iOS o desktop per ospitare.</string>
+    <string name="mp_join_searching">Ricerca di partite sulla tua rete…</string>
+    <string name="mp_join_none_found">Nessuna partita trovata sulla tua rete.</string>
+    <string name="mp_join_unknown_game">Partita sconosciuta</string>
+    <string name="mp_join_unknown_host">Giocatore sconosciuto</string>
+    <string name="mp_join_enter_address">Inserisci indirizzo</string>
+    <string name="mp_join_search_again">Cerca di nuovo</string>
+    <string name="mp_join_address_label">Indirizzo IP dell’host</string>
+    <string name="mp_join_port_label">Porta</string>
+    <string name="mp_join_connect">Connetti</string>
+    <string name="mp_invalid_address">Inserisci un indirizzo IP valido, ad esempio 192.168.1.20.</string>
+    <string name="mp_invalid_port">Inserisci una porta da 1 a 65535.</string>
+    <string name="mp_error_no_wifi">Connettiti a una rete Wi‑Fi per ospitare una partita.</string>
+    <string name="mp_error_port_in_use">Impossibile avviare il server di gioco. La porta %1$d è in uso.</string>
+    <string name="mp_error_server">Impossibile avviare il server di gioco: %1$s</string>
+    <string name="mp_error_connect">Impossibile connettersi a %1$s:%2$d.</string>
+    <string name="mp_error_wrong_game">L’host su %1$s:%2$d non sta giocando a questo gioco.</string>
+    <string name="mp_error_rejected">L’host non ha accettato la connessione: %1$s</string>
+    <string name="mp_change_address">Cambia indirizzo</string>
+    <string name="mp_host_instead">Ospita invece</string>
+    <string name="mp_subtitle_connecting">Connessione a %1$s:%2$d…</string>
+    <string name="mp_subtitle_connected">Connesso a %1$s · %2$s:%3$d</string>
+    <string name="mp_subtitle_connected_no_name">Connesso a %1$s:%2$d</string>
+    <string name="mp_subtitle_disconnected">Disconnesso da %1$s:%2$d</string>
+    <plurals name="mp_subtitle_hosting">
+        <item quantity="one">Host · %1$s:%2$d · %3$d giocatore</item>
+        <item quantity="other">Host · %1$s:%2$d · %3$d giocatori</item>
+    </plurals>
 </resources>

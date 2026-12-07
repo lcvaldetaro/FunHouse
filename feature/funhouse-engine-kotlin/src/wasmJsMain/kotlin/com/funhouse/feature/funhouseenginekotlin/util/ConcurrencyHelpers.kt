@@ -79,11 +79,13 @@ actual fun <R> gcSynchronized(lock: Any, block: () -> R): R {
     return block()
 }
 
-actual fun getLocalIps(): List<String> = emptyList()
+actual fun bindServerToLanAddressOnly(): Boolean = false
+
+actual fun getLanIpv4Addresses(): List<String> = emptyList()
 
 actual fun isHostPortAvailable(ip: String, port: Int): Boolean = false
 
-actual fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
+actual fun scanSubnetForHosts(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit) {
     // No-op on Web
 }
 

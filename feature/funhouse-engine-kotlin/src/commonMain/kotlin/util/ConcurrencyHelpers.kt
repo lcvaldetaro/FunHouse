@@ -38,11 +38,13 @@ expect fun gcThread(name: String, block: suspend () -> Unit): GcThreadRef
 
 expect fun <R> gcSynchronized(lock: Any, block: () -> R): R
 
-expect fun getLocalIps(): List<String>
+expect fun getLanIpv4Addresses(): List<String>
+
+expect fun bindServerToLanAddressOnly(): Boolean
 
 expect fun isHostPortAvailable(ip: String, port: Int): Boolean
 
-expect fun scanSubnetForHost(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit)
+expect fun scanSubnetForHosts(myIp: String, networkPort: Int, onHostDiscovered: (String) -> Unit)
 
 expect fun gcSleep(ms: Long)
 
