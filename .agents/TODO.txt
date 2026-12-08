@@ -7,6 +7,6 @@ Build:
 [x] multi-player games should prompt for host or join a game (plan: .agents/MULTIPLAYER_HOST_JOIN_PLAN.md)
 [x] Steamboat Wisstle game
 [x] Pinnochio game
-[ ] Peter Pan game
+[x] Peter game (plan: .agents/PETER_GAME_PLAN.md)
 [ ] Robin Hood game
 [ ] self-update for desktop versions

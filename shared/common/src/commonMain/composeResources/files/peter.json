@@ -1,0 +1,112 @@
+{
+  "gameName": "peter",
+  "nickName": "peter",
+  "library": "gepetto.gensrv",
+  "title": "Peter",
+  "menuTitle": "Peter",
+  "description": "From J. M. Barrie's 1911 book: fly from a London nursery, sew on a lost shadow, save Tiger Lily, find a mother for the Lost Boys and beat Captain Hook on the Jolly Roger.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Second to the right, and straight on till morning!",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    10,
+    20,
+    28
+  ],
+  "saveFilePrefix": "peter",
+  "mainGameFile": {
+    "fileName": "peter.csv"
+  },
+  "placesFile": {
+    "fileName": "peterplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "peterobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "petergoals.csv"
+  },
+  "helpFile": {
+    "fileName": "peter.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

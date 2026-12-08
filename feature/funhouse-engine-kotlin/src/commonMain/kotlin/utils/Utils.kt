@@ -56,6 +56,14 @@ fun installFiles() {
         installFile("pinocchioplaces.csv")
         installFile("pinocchio.md")
 
+        // peter
+        installFile("peter.json")
+        installFile("peter.csv")
+        installFile("petergoals.csv")
+        installFile("peterobjects.csv")
+        installFile("peterplaces.csv")
+        installFile("peter.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -68,6 +76,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "funhouse", "funhousesingle" -> GameGenre.MISTERY
         "steamboat", "steamboatsingle" -> GameGenre.ADVENTURE
         "pinocchio", "pinocchiosingle" -> GameGenre.ADVENTURE
+        "peter", "petersingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -369,6 +378,61 @@ val defaultPinocchioGameSingle = Game(
     objectsFile = DownloadableFile("pinocchioobjects.csv"),
     goalsFile = DownloadableFile("pinocchiogoals.csv"),
     helpFile = DownloadableFile("pinocchio.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultPeterGame = Game(
+    gameName = "peter",
+    nickName = "peter",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "peter",
+    title = "Peter\nMulti Player",
+    menuTitle = "Peter",
+    greeting = "Second to the right, and straight on till morning!",
+    description = "From J. M. Barrie's 1911 book: fly from a London nursery, sew on a lost shadow, save Tiger Lily, find a mother for the Lost Boys and beat Captain Hook on the Jolly Roger.",
+    version = "1.0",
+    about = "Peter\nFrom the 1911 book by J. M. Barrie.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 10, 20, 28),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("peter.csv"),
+    placesFile = DownloadableFile("peterplaces.csv"),
+    objectsFile = DownloadableFile("peterobjects.csv"),
+    goalsFile = DownloadableFile("petergoals.csv"),
+    helpFile = DownloadableFile("peter.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultPeterGameSingle = Game(
+    gameName = "petersingle",
+    nickName = "petersingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "petersingle",
+    title = "Peter\nSingle Player",
+    menuTitle = "Peter",
+    greeting = "Second to the right, and straight on till morning!",
+    description = "From J. M. Barrie's 1911 book: fly from a London nursery, sew on a lost shadow, save Tiger Lily, find a mother for the Lost Boys and beat Captain Hook on the Jolly Roger.",
+    version = "1.0",
+    about = "Peter\nFrom the 1911 book by J. M. Barrie.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 10, 20, 28),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("peter.csv"),
+    placesFile = DownloadableFile("peterplaces.csv"),
+    objectsFile = DownloadableFile("peterobjects.csv"),
+    goalsFile = DownloadableFile("petergoals.csv"),
+    helpFile = DownloadableFile("peter.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

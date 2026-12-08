@@ -54,6 +54,8 @@ fun main() {
                 "steamboat.json", "steamboat.md",
                 "pinocchio.csv", "pinocchioplaces.csv", "pinocchioobjects.csv", "pinocchiogoals.csv",
                 "pinocchio.json", "pinocchio.md",
+                "peter.csv", "peterplaces.csv", "peterobjects.csv", "petergoals.csv",
+                "peter.json", "peter.md",
                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 

@@ -31,6 +31,7 @@ import com.funhouse.shared.common.generated.resources.island
 import com.funhouse.shared.common.generated.resources.aegisquest
 import com.funhouse.shared.common.generated.resources.steamboat_willie
 import com.funhouse.shared.common.generated.resources.pinocchio_marionette_badge
+import com.funhouse.shared.common.generated.resources.peter_pan_pipes
 import com.funhouse.shared.common.generated.resources.funhouseicon
 import com.funhouse.shared.common.generated.resources.wandera3
 import com.funhouse.shared.common.generated.resources.wandercastle
@@ -69,6 +70,7 @@ fun getGameIconResource(nickName: String): org.jetbrains.compose.resources.Drawa
         "aegis", "aegisquest", "aegisquestsingle" -> Res.drawable.aegisquest
         "steamboat", "steamboatsingle" -> Res.drawable.steamboat_willie
         "pinocchio", "pinocchiosingle" -> Res.drawable.pinocchio_marionette_badge
+        "peter", "petersingle" -> Res.drawable.peter_pan_pipes
         "gepetto" -> Res.drawable.funhouseicon
         "slotmachine" -> Res.drawable.slotmachine
         "wandera3" -> Res.drawable.wandera3

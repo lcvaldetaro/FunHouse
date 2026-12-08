@@ -19,7 +19,7 @@ Tout langage utilisé dans l'application, tel que *"gains,"* *"prix"* ou *"espè
 
 ## Droits d'auteur du jeu et des moteurs de jeu
 
-* **Moteur de jeu Fun House, Lost Island, Space Station Aegis, Steam Boat & Pinocchio**
+* **Moteur de jeu Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio & Peter**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Tous droits réservés.*
@@ -39,6 +39,10 @@ Tout langage utilisé dans l'application, tel que *"gains,"* *"prix"* ou *"espè
 * **Pinocchio**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Pinocchio, Gepetto et les autres personnages viennent du livre "Les Aventures de Pinocchio" (1883) de Carlo Collodi, qui est dans le domaine public. Ce jeu n'est ni créé, ni approuvé, ni parrainé par The Walt Disney Company.*
+
+* **Peter**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Peter, Wendy et les autres personnages viennent des livres "Peter et Wendy" (1911) et "Peter Pan in Kensington Gardens" (1906) de J. M. Barrie, qui sont dans le domaine public. Ce jeu n'est ni créé, ni approuvé, ni parrainé par The Walt Disney Company.*
 
 * **Lost Island**
   * *Domaine public.*

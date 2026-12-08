@@ -1,0 +1,9 @@
+Title,Peter,This is the title of the adventure
+Places file,peterplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,peterobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,petergoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,peter,This is the prefix of the filename of files for saved games
+helpfile,peter.md,This is the filename of the help file
+Description,"You are a London child who stayed awake. Tonight a boy dressed in skeleton leaves comes to the nursery window of No. 14 to look for his lost shadow. His name is Peter Pan. With a little fairy dust you can fly, second to the right and straight on till morning, to the Neverland: the Lost Boys, the mermaids, the Neverbird and the crocodile that swallowed a clock. And on the Jolly Roger waits the worst pirate of all, Captain James Hook.",A description for the game
+Start Places,"1,10,20,28","These are possible starting locations, randomly selected"

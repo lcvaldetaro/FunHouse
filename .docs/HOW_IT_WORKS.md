@@ -1,7 +1,7 @@
 # How FunHouse Works
 
 A technical overview of the FunHouse Game Collection (Kotlin Multiplatform), for agents and humans starting
-work on this codebase. Written from a read of the source at version **2.1.64 (code 164)**, 2026-11-30; updated 2026-12-02 (iOS sounds, iOS ads).
+work on this codebase. Written from a read of the source at version **2.1.64 (code 164)**, 2026-11-30; updated 2026-12-02 (iOS sounds, iOS ads); updated 2026-12-08 (Peter game).
 
 Related documents:
 - `../.agents/AGENTS.md` — project rules (read first). The workspace rules are in `~/valdetaro/.agents/AGENTS.md`.
@@ -13,8 +13,8 @@ Related documents:
 
 ## 1. What the app does
 
-FunHouse is a collection of 31 game entries (`DefaultGameList.kt`) in one app: text adventures, chatbots, card and casino
-games, arcade games, and three text adventures that several players can play together on the local network
+FunHouse is a collection of 37 game entries (`DefaultGameList.kt`, 36 on iOS) in one app: text adventures, chatbots, card and casino
+games, arcade games, and six text adventures that several players can play together on the local network
 (Wi-Fi). Most classic games are Kotlin ports of old C/Fortran programs; the original native versions live in
 `~/valdetaro/FunHouseLegacy` (Android only). Gameplay of the ports must match the originals.
 
@@ -57,7 +57,7 @@ FunHouse/
 │                      Compose resources (strings in 6 languages, drawables, game data files),
 │                      JVM/Android API shims for web and iOS
 ├── feature/           One module per game or engine (20 modules), all commonMain-only except the FunHouse engine
-│   ├── funhouse-engine-kotlin   CSV-driven multiplayer engine: Island, FunHouse, Space Station Aegis, Steam Boat, Pinocchio
+│   ├── funhouse-engine-kotlin   CSV-driven multiplayer engine: Island, FunHouse, Space Station Aegis, Steam Boat, Pinocchio, Peter
 │   ├── wander-engine-kotlin     Wander Castle, Aldebaran, Library, Logic Ops
 │   └── …                        colossal-cave, castle, chimaera, dinkum, eliza, hangman, mistery-mansion,
 │                                secret-forest, space-wars, wizards-castle (Orb of Zot), blackjack, chess,
@@ -111,7 +111,7 @@ On web, `FunHouseIntentProcessor.isThreadBasedGame()` blocks games that need rea
 ## 6. Game data files
 
 All data files (CSV, JSON, `.wrld`, `.misc`, help `.md`, licences) are Compose resources in
-`../shared/common/src/commonMain/composeResources/files` (96 files). At startup `installAssetFiles()` calls each
+`../shared/common/src/commonMain/composeResources/files` (114 files). At startup `installAssetFiles()` calls each
 feature's `utils.installFiles()`, which copies its files into `AppData.gameFolderFile`
 (`<app data>/funhouse/`) with `installFile(name)`. `readAssetFile(name)` reads the bundled copy (desktop:
 classpath; iOS: `Res.readBytes`, then the installed copy; web: `AssetCache`).
@@ -136,7 +136,7 @@ The iOS `kotlin.Thread.sleep` sleeps for real (chunked `usleep`); the web one do
 
 ## 8. Multiplayer (FunHouse engine)
 
-`GengameKotlin` (`feature/funhouse-engine-kotlin/.../jni/GengameKotlin.kt`) runs Island, FunHouse, Aegis, Steam Boat and Pinocchio in
+`GengameKotlin` (`feature/funhouse-engine-kotlin/.../jni/GengameKotlin.kt`) runs Island, FunHouse, Aegis, Steam Boat, Pinocchio and Peter in
 single-player or multiplayer mode (`Game.multiPlayer`, `…single` nicknames for single-player).
 
 **Protocol:** WebSocket on port **8082**, path `/game`; one JSON `NetworkMessage` per text frame (`net/NetworkMessage.kt`):
