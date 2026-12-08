@@ -18,6 +18,8 @@ val defaultGameList = GameList(
         com.funhouse.feature.funhouseenginekotlin.utils.defaultFunhouseGameSingle,
         com.funhouse.feature.funhouseenginekotlin.utils.defaultAegisQuestGame,
         com.funhouse.feature.funhouseenginekotlin.utils.defaultAegisQuestGameSingle,
+        com.funhouse.feature.funhouseenginekotlin.utils.defaultSteamboatGame,
+        com.funhouse.feature.funhouseenginekotlin.utils.defaultSteamboatGameSingle,
         //colossalcaveadventure.utils.defaultGame,
         colossalcaveadventurekotlin.utils.adventureGame,
         //chimaera.utils.defaultChimaeraGame,

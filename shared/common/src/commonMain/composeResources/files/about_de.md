@@ -32,6 +32,10 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 * **Das Spiel "Space Station Aegis"**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
 
+* **Das Spiel "Steamboat Whistle"**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Pete und Minnie stammen aus dem Zeichentrickfilm "Steamboat Willie" von 1928, der in den USA gemeinfrei ist. Dieses Spiel wurde nicht von The Walt Disney Company hergestellt, genehmigt oder gesponsert.*
+
 * **Das Spiel "Lost Island"**
   * *Gemeinfrei.*
 

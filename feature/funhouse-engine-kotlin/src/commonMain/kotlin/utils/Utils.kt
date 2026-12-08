@@ -40,6 +40,14 @@ fun installFiles() {
         installFile("aegisquest.md")
         installFile("aegisquest.png")
 
+        // steamboat
+        installFile("steamboat.json")
+        installFile("steamboat.csv")
+        installFile("steamboatgoals.csv")
+        installFile("steamboatobjects.csv")
+        installFile("steamboatplaces.csv")
+        installFile("steamboat.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -50,6 +58,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "aegisquest", "aegisquestsingle" -> GameGenre.SPACE
         "island", "islandsingle" -> GameGenre.ADVENTURE
         "funhouse", "funhousesingle" -> GameGenre.MISTERY
+        "steamboat", "steamboatsingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -241,6 +250,61 @@ val defaultAegisQuestGameSingle = Game(
     goalsFile = DownloadableFile("aegisquestgoals.csv"),
     helpFile = DownloadableFile("aegisquest.md"),
     gameImage = DownloadableFile("aegisquest.png"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultSteamboatGame = Game(
+    gameName = "steamboat",
+    nickName = "steamboat",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "steamboat",
+    title = "Steamboat Whistle\nMulti Player",
+    menuTitle = "Steamboat Whistle",
+    greeting = "Welcome aboard the Podunk Belle!",
+    description = "All aboard the Podunk Belle! A 1928 river adventure: dodge grumpy Captain Pete, help Minnie, make music with the barnyard animals and travel between three boats on the muddy river.",
+    version = "1.0",
+    about = "Steamboat Whistle\nA 1928 river adventure!\nCreated in 2026.\n",
+    startPlaces = listOf(2, 5, 15, 22),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("steamboat.csv"),
+    placesFile = DownloadableFile("steamboatplaces.csv"),
+    objectsFile = DownloadableFile("steamboatobjects.csv"),
+    goalsFile = DownloadableFile("steamboatgoals.csv"),
+    helpFile = DownloadableFile("steamboat.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultSteamboatGameSingle = Game(
+    gameName = "steamboatsingle",
+    nickName = "steamboatsingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "steamboatsingle",
+    title = "Steamboat Whistle\nSingle Player",
+    menuTitle = "Steamboat Whistle",
+    greeting = "Welcome aboard the Podunk Belle!",
+    description = "All aboard the Podunk Belle! A 1928 river adventure: dodge grumpy Captain Pete, help Minnie, make music with the barnyard animals and travel between three boats on the muddy river.",
+    version = "1.0",
+    about = "Steamboat Whistle\nA 1928 river adventure!\nCreated in 2026.\n",
+    startPlaces = listOf(2, 5, 15, 22),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("steamboat.csv"),
+    placesFile = DownloadableFile("steamboatplaces.csv"),
+    objectsFile = DownloadableFile("steamboatobjects.csv"),
+    goalsFile = DownloadableFile("steamboatgoals.csv"),
+    helpFile = DownloadableFile("steamboat.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

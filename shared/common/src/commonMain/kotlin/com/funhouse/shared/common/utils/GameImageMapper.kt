@@ -29,6 +29,7 @@ import com.funhouse.shared.common.generated.resources.ic_launcher
 import com.funhouse.shared.common.generated.resources.wizardscastle
 import com.funhouse.shared.common.generated.resources.island
 import com.funhouse.shared.common.generated.resources.aegisquest
+import com.funhouse.shared.common.generated.resources.steamboat_willie
 import com.funhouse.shared.common.generated.resources.funhouseicon
 import com.funhouse.shared.common.generated.resources.wandera3
 import com.funhouse.shared.common.generated.resources.wandercastle
@@ -65,6 +66,7 @@ fun getGameIconResource(nickName: String): org.jetbrains.compose.resources.Drawa
         "wizardscastle", "wizards" -> Res.drawable.wizardscastle
         "island", "islandsingle" -> Res.drawable.island
         "aegis", "aegisquest", "aegisquestsingle" -> Res.drawable.aegisquest
+        "steamboat", "steamboatsingle" -> Res.drawable.steamboat_willie
         "gepetto" -> Res.drawable.funhouseicon
         "slotmachine" -> Res.drawable.slotmachine
         "wandera3" -> Res.drawable.wandera3

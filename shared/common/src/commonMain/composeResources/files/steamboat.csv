@@ -1,0 +1,9 @@
+Title,Steamboat Whistle,This is the title of the adventure
+Places file,steamboatplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,steamboatobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,steamboatgoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,steamboat,This is the prefix of the filename of files for saved games
+helpfile,steamboat.md,This is the filename of the help file
+Description,"The year is 1928. You are a whistling deckhand mouse on the paddle steamer Podunk Belle. Captain Pete just threw you off the bridge, Minnie missed the boat, and a hungry goat ate her music. Tonight is Amateur Night on the showboat Calliope Queen, downriver at Catfish Bend.",A description for the game
+Start Places,"2,5,15,22","These are possible starting locations, randomly selected"

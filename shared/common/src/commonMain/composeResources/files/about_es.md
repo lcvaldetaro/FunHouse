@@ -32,6 +32,10 @@ Cualquier lenguaje utilizado en la aplicación, como *"ganancias,"* *"premios"* 
 * **Space Station Aegis**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
 
+* **Steamboat Whistle**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Pete y Minnie provienen del dibujo animado "Steamboat Willie" de 1928, que es de dominio público en los Estados Unidos. Este juego no ha sido creado, aprobado ni patrocinado por The Walt Disney Company.*
+
 * **Lost Island**
   * *Dominio público.*
 

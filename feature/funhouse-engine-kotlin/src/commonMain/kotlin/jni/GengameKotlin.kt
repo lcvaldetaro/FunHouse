@@ -479,6 +479,7 @@ class GengameKotlin : BaseKotlinGame() {
         if (command.trim().equals("about", ignoreCase = true)) {
             val about = when (gameNickName) {
                 "funhouse" -> "Fun House Adventure\nVersion 2.0\nEscape if you can!"
+                "steamboat", "steamboatsingle" -> "Steamboat Whistle\nVersion 1.0\nA 1928 river adventure!"
                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
             }
             myPrintf("%s\n", about)
@@ -1409,7 +1410,11 @@ class GengameKotlin : BaseKotlinGame() {
         var describe = true
         if (p.status == 1) { // Dark room
             if (!checkForLight()) {
-                myPrintf("You are in the %s\n", p.name)
+                // Place names such as "in the Cargo Hold" already carry their preposition.
+                val hasPreposition = p.name.trim().lowercase().let { n ->
+                    n.startsWith("in ") || n.startsWith("on ") || n.startsWith("at ")
+                }
+                myPrintf(if (hasPreposition) "You are %s\n" else "You are in the %s\n", p.name)
                 if (p.altdescr.isNotBlank()) {
                     myPrintf("%s\n", p.altdescr)
                 } else {

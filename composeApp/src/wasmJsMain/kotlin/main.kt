@@ -50,6 +50,8 @@ fun main() {
                 "funhousegoals.csv", "funhouseobjects.csv", "islandgame.csv", "island.csv", 
                 "island.json", "aegisquestplaces.csv", "aegisquest.csv", "aegisquestobjects.csv", 
                 "aegisquest.json", "islandplaces.csv", "aegisquestgoals.csv", "islandlicense.txt", 
+                "steamboat.csv", "steamboatplaces.csv", "steamboatobjects.csv", "steamboatgoals.csv",
+                "steamboat.json", "steamboat.md",
                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 

@@ -1,0 +1,44 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,a kerosene lantern,lantern,5,2,0,0,5,off,"get,turn",,0,0,A crew lantern. Carry it into a dark place and turn it on to see.
+2,a brass key,key,15,1,0,4,10,closed,"get,open",,0,0,A brass key with a tag: 'CAPT. PETE - CABIN'. The cook hangs it on the parrot cage so that nobody takes it.
+3,Captain Pete's cap,cap,4,1,0,0,20,,get,,0,0,"A captain's cap with gold braid, a size too big for anyone but Pete. Whoever wears it gives the orders at the wheel."
+4,Pete's logbook,logbook,4,1,0,0,10,,"get,read",MONDAY: Threw the deckhand off the bridge again. TUESDAY: Goat ate the sheet music and ran off to the barge. WEDNESDAY: Cargo crane is rusted stiff and the hook is down in the barge hold. THURSDAY: Cook keeps my cabin key on the parrot cage. FRIDAY: Lost my gold watch somewhere in the coal.,0,0,Captain Pete's logbook. The handwriting is terrible.
+5,a river chart,chart,37,1,0,0,15,,"get,read",PODUNK LANDING TO CATFISH BEND. Keep left of the sandbar. Watch for snags. A pilot with this chart and a captain's cap may steer any boat on this river.,0,0,A long paper chart of the river with every snag and sandbar marked.
+6,a steam whistle,whistle,3,0,0,0,0,,start,,0,0,A big brass steam whistle with a pull cord. Its valve is rusted. A few drops of oil would help.
+7,the ship's wheel,wheel,1,0,0,0,0,,start,,0,0,A big wooden wheel with eight handles. 'Only the captain steers this boat!' says Pete.
+8,"Captain Pete, scowling at the river",pete,1,0,0,0,0,,,,0,0,"Captain Pete is big, grumpy and loud, with a peg leg and an even bigger temper. He left his cap in his cabin and he is in a bad mood about it."
+9,a showboat ticket,ticket,9,1,0,38,10,closed,"get,open,read",CALLIOPE QUEEN - AMATEUR NIGHT - ADMIT ONE,0,0,A ticket for tonight's show on the Calliope Queen. Carry it to open the showboat gangway.
+10,Minnie's ukulele,ukulele,8,2,0,0,15,,get,,0,0,A little ukulele with a tag: 'Miss Minnie - Catfish Bend'. Minnie was going to play it at the showboat tonight.
+11,a piano roll,roll,10,1,0,0,10,,"get,read",TURKEY IN THE STRAW - FOR PLAYER PIANO OR STEAM CALLIOPE,0,0,A paper roll punched full of holes. Put it in a player piano or a steam calliope and it plays a tune by itself.
+12,a steam cargo crane,crane,12,0,0,0,0,,start,,0,0,"A big steam cargo crane with a long boom. It has no hook, and its gears are rusted stiff."
+13,a cargo hook,hook,32,4,0,0,10,,get,,0,0,"A heavy iron hook for a cargo crane. It is big enough to lift a crate, or a friend."
+14,an oil can,oilcan,18,1,0,0,5,,get,,0,0,A long-necked oil can. A few drops fix any squeak or rust.
+15,a hungry goat,goat,14,0,0,0,0,,start,,0,0,"A goat that eats anything: rope, hats, sheet music. Its tail curls like the crank of a phonograph. Feed it some music, turn that tail, and who knows what comes out?"
+16,a tired cat,cat,14,0,0,0,0,,,,0,0,"A skinny cat dozes on a coil of rope. It opens one eye, sees you, and hides its tail. It has heard you play music before."
+17,Minnie's sheet music,music,31,1,0,0,15,,"get,read",TURKEY IN THE STRAW - A LIVELY OLD FIDDLE TUNE. Somebody chewed off the corner.,0,0,"Sheet music, chewed at the corners. The goat has had a taste."
+18,a phonograph crank,crank,33,2,0,0,5,,get,,0,0,The crank handle of an old phonograph. It would fit anything with a curly end.
+19,an iron stove,stove,15,0,0,0,0,,start,,0,0,"A black iron cook stove. Pete wants potato soup tonight, and somebody must peel the potatoes."
+20,a parrot in a cage,parrot,15,0,0,0,0,,,,0,0,A green parrot in a brass cage by the porthole. It squawks 'Man overboard! Ha ha ha!' every time you come in.
+21,a sack of potatoes,potatoes,16,4,0,0,5,,get,,0,0,"A heavy sack of potatoes. Hundreds of them, and every one needs peeling."
+22,a paring knife,knife,33,1,0,0,5,,get,,0,0,"A small, sharp knife for peeling."
+23,a furnace,furnace,17,0,0,0,0,,start,,0,0,The furnace under the boilers. It is cold. Somebody must put in coal and blow up the fire with bellows.
+24,a sack of coal,coal,19,6,0,0,5,,get,,0,0,A heavy sack of shiny black coal.
+25,a pair of bellows,bellows,25,2,0,0,5,,get,,0,0,Leather bellows for blowing up a fire.
+26,a cattle winch,winch,29,0,0,0,0,,start,,0,0,A hand winch with a long boom to swing cattle across to a steamboat. It needs a sling to hold a cow.
+27,a skinny cow,cow,29,0,0,0,0,,,,0,0,The skinniest cow on the river. Her ribs show like the bars of a xylophone. She is too weak to walk the gangplank. A good meal and a sling would help.
+28,a bale of hay,hay,27,5,0,0,5,,get,,0,0,A heavy bale of sweet hay. Any cow would love it.
+29,a belly sling,sling,25,3,0,0,5,,get,,0,0,A wide canvas sling for lifting cattle with a winch.
+30,a telegraph key,telegraph,26,0,0,0,0,,start,,0,0,A brass telegraph key. A card says: 'TELEGRAMS - ONE NICKEL - BRING YOUR MESSAGE WRITTEN DOWN'.
+31,"Minnie, out of breath",minnie,24,0,0,0,0,,,,0,0,"Minnie, in her polka-dot skirt, holds her hat with one hand. She missed the boat, lost her ticket, and the goat ate her music. 'I am supposed to sing on the Calliope Queen tonight!' she cries."
+32,Minnie's note,note,24,1,0,0,10,,"get,read","TO THE CALLIOPE QUEEN, CATFISH BEND: MISSED THE BOAT. PLEASE HOLD MY PLACE IN AMATEUR NIGHT. MINNIE",0,0,A note that Minnie wrote for the telegraph office.
+33,a nickel,nickel,30,1,0,0,10,,get,,0,0,A shiny nickel that you found in the pig mud. It is as good as new after a wipe.
+34,a litter of piglets,piglets,30,0,0,0,0,,,,0,0,"Eight little piglets, each one squealing on a different note. You could almost play a tune on them. Almost."
+35,a family of ducks,ducks,21,0,0,0,0,,,,0,0,"A mother duck and her ducklings, all quacking in time with the paddle wheel."
+36,a sign,sign,22,0,0,0,0,,read,PODUNK LANDING - POPULATION 14 - STEAMBOATS STOP ON SIGNAL,0,0,A painted sign on a post.
+37,a showboat poster,poster,37,0,0,0,0,,read,"THE CALLIOPE QUEEN PRESENTS AMATEUR NIGHT! SINGERS, DANCERS AND MUSICIANS WELCOME! STEAM CALLIOPE CONCERT ON THE ROOF DECK - PERFORMERS ONLY.",0,0,A colorful poster on the dock.
+38,a candle stub,candle,40,1,0,0,5,off,"get,turn",,0,0,A short candle in a tin holder. Carry it into a dark place and turn it on to see.
+39,a stage pass,pass,43,1,0,44,10,closed,"get,open,read",CALLIOPE QUEEN - PERFORMER - ALL AREAS,0,0,A performer's stage pass. Carry it to open the ladder to the calliope deck.
+40,a steam calliope,calliope,44,0,0,0,0,,start,,0,0,"A steam calliope: thirty brass pipes, a keyboard and a slot for a music roll. The steam is up and ready."
+41,a cabin door,door,2,0,0,0,0,,,,0,0,The door of Captain Pete's cabin. It has a brass lock.
+42,Pete's gold watch,watch,19,1,50,4,10,,get,,0,0,A gold pocket watch with a 'P' engraved on it. Pete would be glad to find it back in his cabin.
+43,a mailbag,mailbag,13,3,50,26,5,,get,,0,0,A canvas mailbag stamped 'U.S. MAIL - PODUNK'. It belongs in the post office on the landing.
