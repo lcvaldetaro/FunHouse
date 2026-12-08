@@ -80,4 +80,9 @@
         <item quantity="one">Anfitrión · %1$s:%2$d · %3$d jugador</item>
         <item quantity="other">Anfitrión · %1$s:%2$d · %3$d jugadores</item>
     </plurals>
+    <string name="update_available_title">Actualización disponible</string>
+    <string name="update_available_message">Una nueva versión de Gepetto Club Fun House (v%1$s) está disponible. ¿Desea descargarla ahora?</string>
+    <string name="update_downloading_message">Descargando actualización (v%1$s)&#8230;</string>
+    <string name="update_btn_update">Actualizar</string>
+    <string name="update_btn_later">Más tarde</string>
 </resources>

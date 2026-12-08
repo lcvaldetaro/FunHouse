@@ -121,6 +121,7 @@ one-time iPhone setup. You can also open `iosApp/iosApp.xcodeproj` in Xcode and 
 | Task | Command |
 | :--- | :--- |
 | Compile Android, desktop and web | `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` |
+| Desktop updater tests | `./gradlew :composeApp:desktopTest` |
 | Engine tests (desktop) | `./gradlew :feature:funhouse-engine-kotlin:desktopTest :feature:wander-engine-kotlin:desktopTest` |
 
 ---

@@ -234,4 +234,9 @@
         <item quantity="one">Hosting · %1$s:%2$d · %3$d player</item>
         <item quantity="other">Hosting · %1$s:%2$d · %3$d players</item>
     </plurals>
+    <string name="update_available_title">Update Available</string>
+    <string name="update_available_message">A new version of Gepetto Club Fun House (v%1$s) is available. Do you want to download it now?</string>
+    <string name="update_downloading_message">Downloading update (v%1$s)&#8230;</string>
+    <string name="update_btn_update">Update</string>
+    <string name="update_btn_later">Later</string>
 </resources>

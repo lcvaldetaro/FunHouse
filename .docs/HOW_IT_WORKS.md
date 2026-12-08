@@ -36,7 +36,7 @@ actuals and the module dependency. (Dungeon is not in this app on any platform; 
 | Target | Entry point | Notes |
 | :--- | :--- | :--- |
 | Android (phone, tablet, TV) | `composeApp/src/androidMain/.../App.kt`, `ui/FunHouseActivity.kt` | Firebase Analytics through `gcadslib`; `GameService`, `StartUp` receiver |
-| Desktop JVM 21 (macOS Intel/Apple Silicon, Windows) | `../composeApp/src/desktopMain/kotlin/Main.kt` | Data folder from `getAppDataDir("com.gepetto.gamescollection")` |
+| Desktop JVM 21 (macOS Intel/Apple Silicon, Windows) | `../composeApp/src/desktopMain/kotlin/Main.kt` | Data folder from `getAppDataDir("com.gepetto.gamescollection")`; `DesktopUpdater` checks `https://gepetto.club/games/version.json` (`website/version.json`) and downloads `.dmg` / `.msi` installers directly in the JVM (removing `com.apple.quarantine` on macOS) |
 | Web (`wasmJs`) | `../composeApp/src/wasmJsMain/kotlin/main.kt` | No file system: files load into `AssetCache`; thread-based games are blocked |
 | iOS (`iosArm64`, `iosSimulatorArm64`) | `../composeApp/src/iosMain/kotlin/Main.kt` → `MainViewController()`, called from `iosApp/iosApp/iOSApp.swift` | Google ads through a Swift bridge (section 9); `iosX64` is not supported (Compose 1.12 has no artifacts) |
 
@@ -233,6 +233,7 @@ gcadslib cannot link Google's Swift SDK, so the app provides the ad views. Swift
 
 ## 11. Testing
 
+- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, and localized update strings across all 6 languages.
 - `:feature:funhouse-engine-kotlin:desktopTest` and `:feature:wander-engine-kotlin:desktopTest` (`commonTest`,
   run on desktop). They use `java.lang` and a Mac path relative to the module, so every iOS test task is turned
   off in those two modules. Note: the FunHouse engine tests rewrite the tracked files

@@ -1,5 +1,5 @@
 Build:
-[ ]-audit for unused drwables, move the into a separate folder on the App's root.
+[ ]-audit for unused drawables, move the into a separate folder on the App's root.
 
 [x] migrate to JDK 21
 [x] support iOS
