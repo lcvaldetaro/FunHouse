@@ -19,7 +19,7 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 
 ## Urheberrechte für Spiel-Engines und Spiele
 
-* **Fun House, Lost Island & Space Station Aegis Game Engine**
+* **Fun House, Lost Island, Space Station Aegis & Steamboat Whistle Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Alle Rechte vorbehalten.*

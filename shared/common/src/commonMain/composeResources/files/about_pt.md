@@ -19,7 +19,7 @@ Qualquer linguagem usada no aplicativo, como *"ganhos,"* *"prêmios,"* ou *"dinh
 
 ## Direitos Autorais de Jogos e Motores de Jogo
 
-* **Motor de Jogo Fun House, Lost Island & Space Station Aegis**
+* **Motor de Jogo Fun House, Lost Island, Space Station Aegis & Steamboat Whistle**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Todos os direitos reservados.*
