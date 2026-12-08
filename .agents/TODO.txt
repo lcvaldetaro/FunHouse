@@ -1,3 +1,6 @@
+Build:
+[ ]-audit for unused drwables, move the into a separate folder on the App's root.
+
 [x] migrate to JDK 21
 [x] support iOS
 [x] remove tetric from iOS distribution
@@ -5,4 +8,5 @@
 [x] Steamboat Wisstle game
 [x] Pinnochio game
 [ ] Peter Pan game
+[ ] Robin Hood game
 [ ] self-update for desktop versions

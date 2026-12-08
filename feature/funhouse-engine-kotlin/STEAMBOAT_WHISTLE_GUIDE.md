@@ -1,6 +1,6 @@
-# Steamboat Whistle Game Guide & Map
+# Steam Boat Game Guide & Map
 
-Steamboat Whistle is a 1928 river adventure for the FunHouse engine. The player is a deckhand mouse on the
+Steam Boat is a 1928 river adventure for the FunHouse engine. The player is a deckhand mouse on the
 paddle steamer **Podunk Belle**. Captain **Pete** and **Minnie** come from the public-domain 1928 cartoon
 "Steamboat Willie". The game does not use the names "Mickey Mouse" or "Steamboat Willie" for the player or the title.
 

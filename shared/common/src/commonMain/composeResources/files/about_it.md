@@ -19,7 +19,7 @@ Qualsiasi linguaggio utilizzato nell'app, come *"vincite,"* *"premi"* o *"contan
 
 ## Diritti d'autore del gioco e dei motori di gioco
 
-* **Motore di gioco Fun House, Lost Island, Space Station Aegis, Steamboat Whistle & Pinocchio**
+* **Motore di gioco Fun House, Lost Island, Space Station Aegis, Steam Boat & Pinocchio**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Tutti i diritti riservati.*
@@ -32,7 +32,7 @@ Qualsiasi linguaggio utilizzato nell'app, come *"vincite,"* *"premi"* o *"contan
 * **Space Station Aegis**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
 
-* **Steamboat Whistle**
+* **Steam Boat**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Pete e Minnie provengono dal cartone animato "Steamboat Willie" del 1928, che è di pubblico dominio negli Stati Uniti. Questo gioco non è stato creato, approvato o sponsorizzato da The Walt Disney Company.*
 

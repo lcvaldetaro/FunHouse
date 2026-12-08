@@ -1,14 +1,17 @@
 # Peter: a new FunHouse engine game (living plan)
 
-**Status (Rev 6, 2026-12-08):** The owner approved the plot. The design is verified on desktop with the real
+**Status (Rev 7, 2026-12-08):** The owner approved the plot. The design is verified on desktop with the real
 engine in a throwaway worktree: the 16 Peter tests pass, the whole engine suite passes (68 tests in 8 classes) and
-the desktop app compiles with Peter in the game list. **No app file is changed yet.** Next step: **Phase 0**.
+the desktop app compiles with Peter in the game list. Commit `16e2975` added this plan, `.agents/peter_game/` and
+the five `peter_pan_*.png` drawables. Preserve any uncommitted owner edits in the working tree (see Phase 0.1).
+Next step: **Phase 0**.
 
 **Icon:** the owner saved it as `peter_pan_portrait.png` (Q1 answered). Phase 4 is not blocked. The owner said yes to
 Q4: step 4.1 makes the file smaller.
-**Rights:** read Q2 (UK royalty right of Great Ormond Street Hospital, open owner decision) and Q6 ("Neverland" is
-a trademark of the hospital's charity; answered: option (b), already in the drafts) before the work starts.
-**Owner steps:** web tests and the answer to Q2 (Phase 7). The executing agent tests on desktop only.
+**Rights:** Q2 (UK royalty right of Great Ormond Street Hospital) stays at default option (a) for now (confirmed by
+the owner on 2026-12-08; does not block Phases 0-6). Q6 ("Neverland" is a trademark of the hospital's charity) is
+answered: option (b), already in the drafts.
+**Owner steps:** web tests and final check of Q2 before UK release (Phase 7). The executing agent tests on desktop only.
 
 **Owner:** Luiz Valdetaro. **Rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 
@@ -52,7 +55,7 @@ All files below are verified. Copy them, do not type them again.
 ## 1. Goal and scope
 
 Add a new text adventure, **Peter**, to the FunHouse engine (`feature/funhouse-engine-kotlin`, `GengameKotlin`).
-It is like *Pinocchio* and *Steamboat Whistle*: CSV data files, a multi-player entry (`peter`) and a single-player
+It is like *Pinocchio* and *Steam Boat*: CSV data files, a multi-player entry (`peter`) and a single-player
 entry (`petersingle`), help file, tests, docs and an about-page credit in 6 languages.
 
 The story comes only from J. M. Barrie's books *Peter and Wendy* (1911) and *Peter Pan in Kensington Gardens*
@@ -95,7 +98,7 @@ Out of scope:
 | DD8 | The routes from the start places to the Night Nursery have no `get`. | A `get` of an item that is already carried prints nothing, so a test would fail. |
 | DD9 | Two bonus drops (+50 each): the acorn button in the Night Nursery, the piece of eight in Mr. Darling's Dressing Room. | Like Pinocchio's two bonus drops. |
 | DD10 | Greeting: "Second to the right, and straight on till morning!" | Barrie's words from the book (public domain). Never "second star". |
-| DD11 | The about pages get only the public-domain line and the line "not made, approved or sponsored by The Walt Disney Company". | Same as the Pinocchio and Steamboat Whistle credits. See Q2. |
+| DD11 | The about pages get only the public-domain line and the line "not made, approved or sponsored by The Walt Disney Company". | Same as the Pinocchio and Steam Boat credits. See Q2. |
 | DD12 | The goal room of mission 3 is the Night Nursery. The finish missions end the game for the player who completes them. | Engine rule (§3). Same as the other games. |
 
 ### 2.3 Open questions
@@ -103,10 +106,10 @@ Out of scope:
 | # | Question | Who | Status |
 | :- | :--- | :--- | :--- |
 | Q1 | Filename of the menu icon. | Owner | Answered 2026-12-08: `peter_pan_portrait.png` (D6). |
-| Q2 | What to do about the UK royalty right of Great Ormond Street Hospital (GOSH)? Facts in §4.1. The right is UK only and gives money, not a veto. The hospital says it covers the novels too, and it lists stage, publications, ebooks, radio, TV and films, but not games. It is not clear if a game app in the UK must pay. Options: (a) do nothing; (b) ask GOSH's agent before the app with Peter is released in the UK; (c) also thank GOSH in the about pages (goodwill only, it does not settle a royalty). | Owner | Open. Default: (a), no text about GOSH. This plan is not legal advice. 2026-12-08: the owner asked if it helps not to use the name "Peter Pan" (in the title, or even in the story). Answer: no. The royalty right follows the content (the play, a substantial part of it, or an adaptation of it), not the name. The name matters for trademarks only, and the title is already "Peter" (D3). See §4.1. |
-| Q3 | Keep `.agents/peter_game/` after the work is done? | Owner | Answered 2026-12-08: when the plan is done with success, **ask the owner to confirm, then delete `.agents/peter_game/drafts/`** (step 6.7). Keep `tools/`. |
+| Q2 | What to do about the UK royalty right of Great Ormond Street Hospital (GOSH)? Facts in §4.1. The right is UK only and gives money, not a veto. The hospital says it covers the novels too, and it lists stage, publications, ebooks, radio, TV and films, but not games. It is not clear if a game app in the UK must pay. Options: (a) do nothing; (b) ask GOSH's agent before the app with Peter is released in the UK; (c) also thank GOSH in the about pages (goodwill only, it does not settle a royalty). | Owner | Open (kept at default **(a)** for now, confirmed by the owner on 2026-12-08; does not block Phases 0-6). No text about GOSH. This plan is not legal advice. 2026-12-08: the owner asked if it helps not to use the name "Peter Pan" (in the title, or even in the story). Answer: no. The royalty right follows the content (the play, a substantial part of it, or an adaptation of it), not the name. The name matters for trademarks only, and the title is already "Peter" (D3). See §4.1. |
+| Q3 | Keep `.agents/peter_game/` after the work is done? | Owner | Answered 2026-12-08: when the plan is done with success, **ask the owner to confirm, then delete `.agents/peter_game/drafts/`** with `rm -rf` (never `git rm`, so nothing is staged; step 6.7). Keep `tools/`. |
 | Q4 | Make the icon smaller? It is 670 KB; the Pinocchio badge is 260 KB at the same 1024 × 1024. A 256-colour copy (§6.3, step 1) is 279 KB and looks the same (tested on a scratch copy on 2026-12-08). | Owner | Answered 2026-12-08: **yes**, use 256 colours (step 4.1). |
-| Q5 | Four more new images are in the drawable folder: `peter_pan_hovering.png` (348 KB), `peter_pan_pipes.png` (483 KB), `peter_pan_ship.png` (677 KB), `peter_pan_soaring.png` (490 KB). Nothing uses them. Compose puts every file of that folder into every app build (about 2 MB more). Keep them for later use, or move them out? | Owner | Answered 2026-12-08: do nothing for now. The agent does not touch them. |
+| Q5 | Four more new images are in the drawable folder: `peter_pan_hovering.png` (348 KB), `peter_pan_pipes.png` (483 KB), `peter_pan_ship.png` (677 KB), `peter_pan_soaring.png` (490 KB). Nothing uses them. Compose puts every file of that folder into every app build (about 2 MB more). Keep them for later use, or move them out? | Owner | Answered 2026-12-08: do nothing in this plan. The owner added a separate task in `.agents/TODO.txt` to audit unused drawables across the app. The agent touches only `peter_pan_portrait.png`. |
 | Q6 | The website of the hospital's charity says "Neverland" is its registered trademark (countries and classes not given). The game uses "the Neverland" (the book's name) about 25 times: place 16 "on the Coral Shore of the Neverland", other place, object and mission texts, `peter.md`, the master description in `peter.csv`, and the game-list description in `Utils.kt` and `peter.json`. Options: (a) keep all; (b) keep it in the story texts, but take it out of the game-list description, which is the text people see before they play; (c) replace it everywhere (large text change; tests and guide change too). | Owner | Answered 2026-12-08: **(b)**. The game-list description in `defaultPeterGame`, `defaultPeterGameSingle` (§6.2, `drafts/wiring.patch`) and `drafts/peter.json` is now: "From J. M. Barrie's 1911 book: fly from a London nursery, sew on a lost shadow, save Tiger Lily, find a mother for the Lost Boys and beat Captain Hook on the Jolly Roger." The story texts keep "the Neverland". |
 
 ---
@@ -510,8 +513,10 @@ val defaultPeterGame = Game(
 The file is in place: `shared/common/src/commonMain/composeResources/drawable/peter_pan_portrait.png` (D6). The
 resource name is `peter_pan_portrait`. The `drafts/PETER_GUIDE.md` already uses this name.
 
-1. The owner said yes to Q4 (2026-12-08): make the file smaller with 256 colours. Keep a copy of the original in
-   your scratch folder first. Pillow is installed on the owner's Mac (11.3.0 on 2026-12-08).
+1. The owner said yes to Q4 (2026-12-08): make the file smaller with 256 colours. The original 670 KB file is
+   already in git (`16e2975`); if you keep a temporary copy to compare, save it **outside** `~/valdetaro/FunHouse`
+   (for example `/tmp/peter_pan_portrait_orig.png`, never inside the repository, because `.gitignore` has no
+   `scratch/` rule). Pillow is installed on the owner's Mac (11.3.0 on 2026-12-08).
 
    ```bash
    python3 - <<'EOF'
@@ -540,15 +545,16 @@ what it checks.
 | File | Change |
 | :--- | :--- |
 | `feature/funhouse-engine-kotlin/PETER_GUIDE.md` | New. Copy `drafts/PETER_GUIDE.md` (it names the icon `peter_pan_portrait`). |
-| `.agents/AGENTS.md` line 29 | "…*Steamboat Whistle*, and *Pinocchio*." → "…*Steamboat Whistle*, *Pinocchio*, and *Peter*." |
-| `.agents/AGENTS.md` near line 5 | Phase 0: add "Active plan: `.agents/PETER_GAME_PLAN.md` (new game Peter). It is a living document: …" under the existing Active plan line. Phase 6: remove it again when the plan is done, or ask the owner. |
-| `.agents/TODO.txt` | `[ ] Peter Pan game` → `[x] Peter game (plan: .agents/PETER_GAME_PLAN.md)` |
+| `.agents/AGENTS.md` line 29 | "…*Steam Boat*, and *Pinocchio*." → "…*Steam Boat*, *Pinocchio*, and *Peter*." |
+| `.agents/AGENTS.md` line 5 | Phase 0 (step 0.4): replace the finished `../.artifacts/MULTIPLAYER_HOST_JOIN_PLAN.md` Active plan line with `Active plan: .agents/PETER_GAME_PLAN.md (new game Peter). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove the `Active plan:` line again when the plan is done. |
+| `.agents/TODO.txt` | Keep the owner's `Build:` block at the top of the file and change `[ ] Peter Pan game` → `[x] Peter game (plan: .agents/PETER_GAME_PLAN.md)`. |
 | `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (Peter game)" to the date note. |
-| `.docs/HOW_IT_WORKS.md` lines 16-17 | "31 game entries" → the real count. On 2026-12-08: 34 entries in `defaultGameList` + Tetric = 35 now, **37 after Peter**. Count again before you write it. "three text adventures that several players can play together" → "six text adventures …" (Island, FunHouse, Space Station Aegis, Steamboat Whistle, Pinocchio, Peter). |
-| `.docs/HOW_IT_WORKS.md` line 60 | "…Steamboat Whistle, Pinocchio" → "…Steamboat Whistle, Pinocchio, Peter" |
-| `.docs/HOW_IT_WORKS.md` line 139 | "runs Island, FunHouse, Aegis, Steamboat Whistle and Pinocchio in" → "runs Island, FunHouse, Aegis, Steamboat Whistle, Pinocchio and Peter in" |
+| `.docs/HOW_IT_WORKS.md` lines 16-17 | "31 game entries" → the real count. On 2026-12-08: 34 entries in `defaultGameList` + Tetric = 35 now, **37 after Peter** (36 on iOS, where Tetric is not included). Count again before you write it. "three text adventures that several players can play together" → "six text adventures …" (Island, FunHouse, Space Station Aegis, Steam Boat, Pinocchio, Peter). |
+| `.docs/HOW_IT_WORKS.md` line 60 | "…Steam Boat, Pinocchio" → "…Steam Boat, Pinocchio, Peter" |
+| `.docs/HOW_IT_WORKS.md` line 114 | "(96 files)" → the real count in `shared/common/src/commonMain/composeResources/files` (**114 files** after Peter: 108 before Peter + 6 Peter files). Count again before you write it. |
+| `.docs/HOW_IT_WORKS.md` line 139 | "runs Island, FunHouse, Aegis, Steam Boat and Pinocchio in" → "runs Island, FunHouse, Aegis, Steam Boat, Pinocchio and Peter in" |
 | `README.md` line 27 | After `  * *Pinocchio*` add `  * *Peter*`. |
-| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files/`) | Line 22: change "Steamboat Whistle & Pinocchio" to "Steamboat Whistle, Pinocchio & Peter" in all 6 files (de, es, fr, it, pt keep their own words around the list). After the Pinocchio block (lines 39-41, before Lost Island), add the Peter block below. |
+| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files/`) | Line 22: change "Steam Boat & Pinocchio" to "Steam Boat, Pinocchio & Peter" in all 6 files (de, es, fr, it, pt keep their own words around the list). After the Pinocchio block (lines 39-41, before Lost Island), add the Peter block below. |
 
 Peter blocks for the about pages (keep the empty line before and after; the second book title stays in English):
 
@@ -596,17 +602,18 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-08 the branch was `main` (commit `d0d301c`). Expect only `.agents/PETER_GAME_PLAN.md`,
-      `.agents/peter_game/` and the five `peter_pan_*.png` images in `shared/common/src/commonMain/composeResources/drawable/`
-      as new files (or what the owner committed since). Write down any other change and
-      do not touch it.
-- [ ] 0.2 `python3 .agents/peter_game/tools/peter_design.py` prints
+- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. Commit `16e2975` on `main` already tracks
+      `.agents/PETER_GAME_PLAN.md`, `.agents/peter_game/` and the five `peter_pan_*.png` images in
+      `shared/common/src/commonMain/composeResources/drawable/`. Record any pre-existing uncommitted owner edits
+      (for example `.agents/TODO.txt` lines 1-4 or the *Steam Boat* rename across 19 files if not yet committed)
+      and **preserve** them: never revert them, and keep `.agents/TODO.txt`'s top `Build:` lines intact in step 5.6.
+- [ ] 0.2 `python3 -B .agents/peter_game/tools/peter_design.py` prints
       `OK: 39 places, 64 objects, 9 goals; all routes and walkthroughs pass`.
-      `python3 .agents/peter_game/tools/peter_content.py` prints `OK: … (4930 words)` and must not change the drafts
-      (compare with a copy). Then delete `.agents/peter_game/tools/__pycache__`.
+      `python3 -B .agents/peter_game/tools/peter_content.py` prints `OK: … (4930 words)` and must not change the drafts
+      (compare hashes before and after). Make sure `.agents/peter_game/tools/__pycache__` does not exist.
 - [ ] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 52 tests in 7 classes,
       all pass. Restore the `.sav.json` files (§3, fact 14).
-- [ ] 0.4 Add the "Active plan" line for this plan to `.agents/AGENTS.md` (§6.5).
+- [ ] 0.4 Replace line 5 (`Active plan: …`) in `.agents/AGENTS.md` with the `PETER_GAME_PLAN.md` Active plan line (§6.5).
 
 ### Phase 1: Data files
 - [ ] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files/` (§6.1).
@@ -614,7 +621,7 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 
 ### Phase 2: Code wiring
 - [ ] 2.1 Apply `drafts/wiring.patch`, or make the 5 changes of §6.2 by hand.
-- [ ] 2.2 `git diff --stat` shows the 5 code files only (plus the Phase 0 doc line).
+- [ ] 2.2 `git diff --stat` shows the 5 code files (plus the Phase 0.4 `.agents/AGENTS.md` line and any baseline edits recorded in 0.1).
 
 ### Phase 3: Tests
 - [ ] 3.1 Copy `drafts/PeterGameTest.kt` (§6.4).
@@ -625,17 +632,17 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 
 ### Phase 4: Icon
 - [x] 4.0 The owner saved `peter_pan_portrait.png` in the drawable folder (Q1, 2026-12-08).
-- [ ] 4.1 Make the file smaller with 256 colours (§6.3, step 1; the owner said yes to Q4).
+- [ ] 4.1 Make the file smaller with 256 colours (§6.3, step 1; keep any temporary backup outside the repo, e.g. `/tmp/`).
 - [ ] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2).
 - [ ] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
 
 ### Phase 5: Docs
 - [ ] 5.1 Add `feature/funhouse-engine-kotlin/PETER_GUIDE.md`.
 - [ ] 5.2 `.agents/AGENTS.md` line 29.
-- [ ] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 139). Count the games again.
+- [ ] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
 - [ ] 5.4 `README.md`.
 - [ ] 5.5 The six `about_*.md` files (heading and Peter block).
-- [ ] 5.6 `.agents/TODO.txt`.
+- [ ] 5.6 `.agents/TODO.txt` (preserve the `Build:` block at lines 1-4; update `[ ] Peter Pan game`).
 - [ ] 5.7 `git grep -n -i "pinocchio" -- '*.md' '*.txt'`: every doc line that lists the engine games also lists
       Peter (except `PINOCCHIO_GUIDE.md`, `pinocchio.md` and `dictionary.txt`).
 
@@ -645,20 +652,22 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 - [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
 - [ ] 6.4 Play on desktop: `./gradlew :composeApp:run`. Check:
       - "Peter" shows twice in the game list (multi and single player), with the Peter portrait.
-      - Single player: the greeting, "Welcome to Peter!", a mission line and a start place show.
-      - `help` shows `peter.md`. `about` shows "Peter / Version 1.0 / From the 1911 book by J. M. Barrie.".
+      - Single player: `"Welcome to Peter!"`, the `peter.csv` intro description, `"Your goal is to …"`, `"Would you like instructions?"`, and (after `no`) `"You are …"` show. (`Game.greeting` is descriptor metadata and is not printed by the engine.)
+      - Typing `help` in the terminal shows `Available commands:`. Clicking the top-bar **Help (`?`)** button renders `peter.md`. Typing `about` shows `"Peter / Version 1.0 / From the 1911 book by J. M. Barrie."`, and clicking the top-bar **About** button opens the game's About screen.
       - Walk to the Night Nursery (§5.8) and play walkthrough 5 and walkthrough 9. `score` goes up.
       - Try `up` in the Night Nursery without dust: the shut-way message shows.
-      - The About page shows the Peter credit (check English and one other language).
-      - Multi player: host a game; it starts and shows the Peter greeting.
-- [ ] 6.5 Restore the `.sav.json` files. `git status --short` shows only the files in §6 (and this plan). Nothing
-      is staged.
+      - The app About page shows the Peter credit (check English and one other language).
+      - Multi player: choose **Host a new game**; it starts with `"Welcome to Peter!"` and shows the `Hosting · <ip>:8082 · 1 player` subtitle under the title.
+- [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
+      `git status --short` shows only the files in §6, this plan and any baseline edits recorded in 0.1. Nothing is
+      staged (`git diff --cached --name-only` is empty).
 - [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
 - [ ] 6.7 Only when every step above is done with success (Phase 4 included): ask the owner to confirm, then
-      delete `.agents/peter_game/drafts/` (Q3). Keep `.agents/peter_game/tools/`. If git shows the drafts as staged,
-      do not change the index: tell the owner. Note the deletion in §11. After this, the §6 "Attachments" paths
-      under `drafts/` are history: the files in the app are the source, and `tools/peter_content.py` writes a new
-      `drafts/` folder only if you run it.
+      delete `.agents/peter_game/drafts/` with `rm -rf .agents/peter_game/drafts` (**never `git rm`**, which stages
+      deletions in the git index; Q3). Keep `.agents/peter_game/tools/`. Because `16e2975` committed `drafts/`,
+      `git status --short` will show 9 unstaged `D .agents/peter_game/drafts/...` lines; leave them unstaged for the
+      owner. Note the deletion in §11. After this, the §6 "Attachments" paths under `drafts/` are history: the files
+      in the app are the source, and `tools/peter_content.py` writes a new `drafts/` folder only if you run it.
 
 ### Phase 7: Owner steps
 - [ ] 7.1 Owner: web tests (`./devserver`, then play Peter in the browser).
@@ -693,7 +702,7 @@ Verification run on 2026-12-08 (throwaway worktree, all wiring of §6.2, no icon
 
 | Risk | What to do |
 | :--- | :--- |
-| A shut way opens for all players (engine rule). | Accepted. Same as Pinocchio and Steamboat Whistle. |
+| A shut way opens for all players (engine rule). | Accepted. Same as Pinocchio and Steam Boat. |
 | A finish mission ends the game also for a player who did not have it. | Accepted engine rule. |
 | The texts (about 4,900 words) are new and the owner has not read them yet. | The owner reads `drafts/*.csv` and `peter.md`. Change texts in `tools/peter_content.py` (§10). |
 | Rights questions. | §4 rules, the forbidden-word test, the disclaimer. UK royalty right (Q2) and the "Neverland" trademark (Q6): the owner decides. Not legal advice. |
@@ -706,10 +715,10 @@ Verification run on 2026-12-08 (throwaway worktree, all wiring of §6.2, no icon
 ## 10. How to change the design
 
 1. Change `tools/peter_design.py` (map, objects, missions, walkthroughs) or `tools/peter_content.py` (texts).
-2. Run `python3 .agents/peter_game/tools/peter_design.py`. It must print `OK`. It simulates every walkthrough with
+2. Run `python3 -B .agents/peter_game/tools/peter_design.py`. It must print `OK`. It simulates every walkthrough with
    the engine rules of §3.
-3. Run `python3 .agents/peter_game/tools/peter_content.py`. It writes the three CSV drafts and checks the column
-   counts with a copy of the engine's CSV parser, `%` and the forbidden words. Delete `tools/__pycache__`.
+3. Run `python3 -B .agents/peter_game/tools/peter_content.py`. It writes the three CSV drafts and checks the column
+   counts with a copy of the engine's CSV parser, `%` and the forbidden words. Make sure `tools/__pycache__` does not exist.
 4. If a walkthrough, a message or a count changed, change `drafts/PeterGameTest.kt`, `drafts/peter.md`,
    `drafts/PETER_GUIDE.md` and the tables in §5 (`peter_design.py --md`).
 5. If the app files exist already (after Phase 1), copy the new drafts over them and run Phase 3 again.
@@ -730,6 +739,7 @@ note it in §11.
 | 4 | 2026-12-08 | Q6 answered: option (b). New game-list description (no "Neverland") in §6.2, `drafts/wiring.patch` (both Game entries) and `drafts/peter.json`. `git apply --check` still passes. This string changed after the verification run; it is not tested by the engine, and Phase 3 runs all tests again. |
 | 5 | 2026-12-08 | Q3 answered: delete `drafts/` after success, with the owner's OK (new step 6.7). Q5 answered: leave the four images. Q2 still open; §4.1 now has the exact law text (Schedule 6 paras 1-5, section 21(3)) and the answer to the owner's question: not using the name "Peter Pan" does not change the royalty right. |
 | 6 | 2026-12-08 | §4.1: added that the app shows real ads on Android and iOS, after the owner asked what the problem is if the game makes no money. Q2 still open. |
+| 7 | 2026-12-08 | Plan review and baseline sync: updated baseline to commit `16e2975` and noted preservation of uncommitted working-tree edits (`.agents/TODO.txt` `Build:` block and *Steam Boat* title rename across 19 files, `wiring.patch` verified clean); Q2 confirmed kept at default (a) for now; Phase 0.4 replaces the finished `MULTIPLAYER_HOST_JOIN_PLAN.md` Active plan line in `.agents/AGENTS.md` and Phase 6.5 removes it on completion; added `.docs/HOW_IT_WORKS.md` line 114 file count update (`96` → `114`) and iOS game count note; specified external `/tmp` backup for step 4.1 and `python3 -B` for tools; corrected Phase 6.4 startup checks (`Welcome to Peter!` + `peter.csv` intro rather than unused `Game.greeting`, and terminal `help` vs top-bar Help `?` button for `peter.md`); specified `rm -rf` (never `git rm`) for tracked `drafts/` in step 6.7. |
 
 ---
 

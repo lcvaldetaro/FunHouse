@@ -43,7 +43,7 @@ index 9ac49cc..8a104fc 100644
 +++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
 @@ -481,6 +481,7 @@ class GengameKotlin : BaseKotlinGame() {
                  "funhouse" -> "Fun House Adventure\nVersion 2.0\nEscape if you can!"
-                 "steamboat", "steamboatsingle" -> "Steamboat Whistle\nVersion 1.0\nA 1928 river adventure!"
+                 "steamboat", "steamboatsingle" -> "Steam Boat\nVersion 1.0\nA 1928 river adventure!"
                  "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
 +                "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
                  else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"

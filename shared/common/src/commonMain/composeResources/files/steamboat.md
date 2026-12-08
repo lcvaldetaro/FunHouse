@@ -1,4 +1,4 @@
-# Steamboat Whistle
+# Steam Boat
 
 ### Version 1.0 - A 1928 River Adventure
 

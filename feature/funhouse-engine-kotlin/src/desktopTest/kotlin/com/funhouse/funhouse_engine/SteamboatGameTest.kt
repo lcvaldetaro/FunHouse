@@ -13,7 +13,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Tests the Steamboat Whistle data files and plays every mission from start to end.
+ * Tests the Steam Boat data files and plays every mission from start to end.
  */
 class SteamboatGameTest {
 
@@ -35,7 +35,7 @@ class SteamboatGameTest {
         assertEquals(44, places.size, "place count")
         assertEquals(43, objects.size, "object count")
         assertEquals(9, goals.size, "goal count")
-        assertEquals("Steamboat Whistle", master["title"])
+        assertEquals("Steam Boat", master["title"])
 
         // The engine loops over objects 1..N, so the numbers must have no gaps.
         assertEquals((1..objects.size).toSet(), objects.keys, "objects must be numbered 1..N")
@@ -297,7 +297,7 @@ class SteamboatGameTest {
         assertTrue(transcript.contains("You are in the Pantry"), transcript)
         assertTrue(transcript.contains("It is too dark to see."), transcript)
         assertFalse(transcript.contains("in the in the"), transcript)
-        assertTrue(transcript.contains("Steamboat Whistle"), "about text:\n$transcript")
+        assertTrue(transcript.contains("Steam Boat"), "about text:\n$transcript")
     }
 
     @Test

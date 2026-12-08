@@ -1,4 +1,4 @@
-Title,Steamboat Whistle,This is the title of the adventure
+Title,Steam Boat,This is the title of the adventure
 Places file,steamboatplaces,This defines the comma-delimited file that contains the places of the game
 Objects file,steamboatobjects,This defines the comma-delimited file that contains the objects of the game
 Goals file,steamboatgoals,This defines the comma-delimited file that contains the goals of the game
