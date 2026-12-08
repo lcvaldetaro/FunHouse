@@ -1,7 +1,7 @@
 # How FunHouse Works
 
 A technical overview of the FunHouse Game Collection (Kotlin Multiplatform), for agents and humans starting
-work on this codebase. Written from a read of the source at version **2.1.64 (code 164)**, 2026-11-30; updated 2026-12-02 (iOS sounds, iOS ads); updated 2026-12-08 (Peter game).
+work on this codebase. Written from a read of the source at version **2.1.64 (code 164)**, 2026-11-30; updated 2026-12-02 (iOS sounds, iOS ads); updated 2026-12-08 (Peter and Robin Hood games).
 
 Related documents:
 - `../.agents/AGENTS.md` — project rules (read first). The workspace rules are in `~/valdetaro/.agents/AGENTS.md`.
@@ -57,7 +57,7 @@ FunHouse/
 │                      Compose resources (strings in 6 languages, drawables, game data files),
 │                      JVM/Android API shims for web and iOS
 ├── feature/           One module per game or engine (20 modules), all commonMain-only except the FunHouse engine
-│   ├── funhouse-engine-kotlin   CSV-driven multiplayer engine: Island, FunHouse, Space Station Aegis, Steam Boat, Pinocchio, Peter
+│   ├── funhouse-engine-kotlin   CSV-driven multiplayer engine: Island, FunHouse, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood
 │   ├── wander-engine-kotlin     Wander Castle, Aldebaran, Library, Logic Ops
 │   └── …                        colossal-cave, castle, chimaera, dinkum, eliza, hangman, mistery-mansion,
 │                                secret-forest, space-wars, wizards-castle (Orb of Zot), blackjack, chess,
@@ -136,7 +136,7 @@ The iOS `kotlin.Thread.sleep` sleeps for real (chunked `usleep`); the web one do
 
 ## 8. Multiplayer (FunHouse engine)
 
-`GengameKotlin` (`feature/funhouse-engine-kotlin/.../jni/GengameKotlin.kt`) runs Island, FunHouse, Aegis, Steam Boat, Pinocchio and Peter in
+`GengameKotlin` (`feature/funhouse-engine-kotlin/.../jni/GengameKotlin.kt`) runs Island, FunHouse, Aegis, Steam Boat, Pinocchio, Peter and Robin Hood in
 single-player or multiplayer mode (`Game.multiPlayer`, `…single` nicknames for single-player).
 
 **Protocol:** WebSocket on port **8082**, path `/game`; one JSON `NetworkMessage` per text frame (`net/NetworkMessage.kt`):

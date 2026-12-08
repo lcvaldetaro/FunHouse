@@ -662,7 +662,7 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
         if (game.nickName == "secretforest") return false
         if (game.nickName == "hangman") return false
         if (game.nickName == "castle" || game.nickName == "mansion" || game.nickName == "dinkum" || game.nickName == "wizardscastle" || game.nickName == "chimaera" || game.nickName == "spacewars" || game.nickName == "blackjack") return false
-        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle") return false
+        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle") return false
         return game.composableTextGame || (!game.composableGame && !game.activityGame)
     }
 }

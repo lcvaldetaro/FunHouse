@@ -1,0 +1,74 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,a charcoal-burner's lantern,lantern,9,2,0,0,5,off,"get,turn",,0,0,A horn lantern with a candle inside. Carry it into a dark place and turn it on to see.
+2,a guardroom torch,torch,27,2,0,0,5,off,"get,turn",,0,0,A torch of wood and pitch from an iron ring on the wall. Carry it into a dark place and turn it on to see.
+3,an invitation to dinner,invitation,23,1,0,25,10,closed,"get,open,read",THE SHERIFF OF NOTTINGHAM INVITES A RICH MERCHANT TO DINNER IN HIS HALL. SHOW THIS TO THE GUARDS.,0,0,An invitation with the Sheriff's red seal. A rich butcher dropped it. Carry it to open the doors of the Sheriff's hall.
+4,the jailer's keys,keys,27,1,0,26,10,closed,"get,open",,0,0,A big ring of iron keys. Carry them to open the door of the gaol.
+5,a pilgrim's badge,badge,30,1,0,34,10,closed,"get,open",,0,0,A little tin badge in the shape of a shell. Pilgrims wear it. Carry it to open the gate of the abbey.
+6,the castle doors,door,24,0,0,0,0,,,,0,0,Heavy oak doors with iron bands. Guards stand in front of them.
+7,the greenwood feast table,feast,1,0,0,0,0,,start,,0,0,"A long table of planks under the great oak, with wooden plates and cups. A guest is coming today: a tall abbot with a hood over his face. A feast needs food and drink."
+8,Robin Hood,robin,1,0,0,0,0,,,,0,0,"Robin Hood, in a cloak of Lincoln green, with a longbow on his back and a merry smile. 'We take from the rich and we give to the poor,' he says. 'And we never hurt a woman, a child or a poor man.'"
+9,Maid Marian,marian,1,0,0,0,0,,,,0,0,"Maid Marian, in green like the outlaws. She shoots as well as any man in the band."
+10,a herd of deer,deer,2,0,0,0,0,,,,0,0,"A herd of red deer. They lift their heads and look at you, then eat again. They are the King's deer."
+11,an oak quarterstaff,staff,3,3,0,0,5,,get,,0,0,"A good stout quarterstaff of young oak, as tall as a man. It is the best weapon for a friendly fight."
+12,a giant stranger,john,4,0,0,0,0,,,,0,0,"A stranger more than seven feet tall stands on the other end of the log. His name is John Little. 'Nobody crosses before me,' he says, and he lifts his quarterstaff."
+13,the log,bridge,4,0,0,0,0,,start,,0,0,The one log of the bridge. It is wet and round. A fall means a cold bath in the brook.
+14,a purse of four hundred pounds,purse,5,2,0,0,15,,get,,0,0,"A heavy leather purse with four hundred pounds in gold. It is the outlaws' treasure, taken from rich abbots and greedy barons."
+15,the outlaws' treasure chest,chest,5,0,0,0,0,,,,0,0,An old chest with iron bands. Robin Hood keeps here the money for the poor.
+16,a fat friar,tuck,7,0,0,0,0,,,,0,0,"A fat friar with a round face and a shaved head. He wears a steel cap under his hood, and a sword under his robe. 'Carry me across the stream, friend,' he says, 'and I carry you back.'"
+17,the ford,ford,7,0,0,0,0,,start,,0,0,The shallow place where people cross the stream. It is still deep enough to get very wet.
+18,a venison pasty,venison,8,2,0,0,5,,get,,0,0,A big pie of venison in a golden crust. It is the best food in all of Sherwood.
+19,fifty dogs,dogs,8,0,0,0,0,,,,0,0,"The hermit's dogs. There are about fifty of them, and they all want your dinner."
+20,the charcoal-burner,burner,9,0,0,0,0,,,,0,0,"An old man with a black face. 'Robin Hood is a good man,' he says. 'Take my lantern, if you need it.'"
+21,a sad young minstrel,allan,10,0,0,0,0,,,,0,0,"A young man in red, with a harp. His name is Allan-a-Dale. 'Today my Ellen marries a rich old knight,' he says, 'and I cannot stop it.'"
+22,a minstrel's harp,harp,10,2,0,0,5,,get,,0,0,Allan-a-Dale's harp. It has a sweet sound. A minstrel with a harp can go into any wedding.
+23,the poor widow,widow,11,0,0,0,0,,,,0,0,"An old woman in a patched dress. Her three sons are in trouble with the Sheriff because they shot a deer. 'The tax men took all my silver,' she says."
+24,a gold wedding ring,ring,11,1,0,0,5,,get,,0,0,"The widow's old wedding ring. 'Take it,' she says. 'It is the only gold that I have, but young lovers need it more than I do.'"
+25,a yew longbow,longbow,12,2,0,0,10,,get,,0,0,"A longbow of yew wood, as tall as a man, with a quiver of grey goose arrows. It is the best bow in Sherwood."
+26,a willow wand,wand,12,0,0,0,0,,,,0,0,"A thin willow stick in the ground, far away. Robin Hood can split it with one arrow."
+27,Robin Hood's horn,horn,13,1,0,0,10,,get,,0,0,"A silver bugle horn on a green cord. When Robin blows it three times, every one of his men comes running."
+28,a maypole,maypole,14,0,0,0,0,,,,0,0,A tall pole with long coloured ribbons. The children of Locksley dance around it.
+29,Much the Miller's son,much,15,0,0,0,0,,,,0,0,"Much, the miller's son, white with flour from his head to his shoes. He is small, but he is brave. 'The Sheriff eats from silver plates,' he says, 'and we have nothing.'"
+30,the potter,potter,16,0,0,0,0,,,,0,0,"A strong potter. 'Buy my pots and my smock, and go to market for me,' he laughs, 'but sell my pots cheaply!'"
+31,a basket of pots,pots,16,3,0,0,5,,get,,0,0,A basket of fine red pots and jugs. The Sheriff's wife loves pots like these.
+32,a potter's smock,smock,16,1,0,0,5,,get,,0,0,"A long brown smock with clay on it. In this, nobody knows that you are an outlaw."
+33,the altar,altar,17,0,0,0,0,,start,,0,0,"The altar of the church, with flowers and candles. The wedding begins here."
+34,the bride,ellen,17,0,0,0,0,,,,0,0,"Ellen, a young bride in white. She cries quietly. She looks at the door again and again."
+35,the Bishop of Hereford,bishop,17,0,0,0,0,,,,0,0,A fat bishop in rich robes. A rich knight paid him well to marry the young bride to the old knight.
+36,an old knight,knight,17,0,0,0,0,,,,0,0,A very old knight with a gold chain and a very sour face. He is the rich bridegroom.
+37,the smith,smith,18,0,0,0,0,,,,0,0,"A big smith with arms like oak branches. 'Robin Hood paid my rent last winter,' he says. 'Take what you need.'"
+38,a steel buckler,buckler,18,2,0,0,5,,get,,0,0,A small round shield of steel. A buckler and a sword are the right weapons to fight a friar.
+39,a jug of brown ale,ale,19,2,0,0,5,,get,,0,0,A big jug of the best brown ale of the Blue Boar. No feast in Sherwood is complete without it.
+40,the landlord,landlord,19,0,0,0,0,,,,0,0,"The fat landlord of the Blue Boar. He knows every outlaw, but he never tells the Sheriff."
+41,a bag of tax silver,silver,20,2,50,11,10,,get,,0,0,A bag of silver pennies. The Sheriff's tollman took it from the poor people of the county. It must go back to somebody who needs it.
+42,the tollman,tollman,20,0,0,0,0,,,,0,0,The Sheriff's tollman. He counts his money and he does not look up.
+43,an empty stall,stall,21,0,0,0,0,,start,,0,0,An empty market stall. A butcher could sell his meat here.
+44,the target,target,22,0,0,0,0,,start,,0,0,"A round target of straw, very far away. The archers must shoot from behind a white line."
+45,the Sheriff of Nottingham,sheriff,22,0,0,0,0,,,,0,0,"The Sheriff of Nottingham, in black and gold, with a hard, greedy face. He looks at every archer in the crowd. He looks for Robin Hood."
+46,the golden arrow,arrow,22,0,0,0,0,,,,0,0,"An arrow of pure gold with silver feathers, on a cushion of red velvet. It is the prize of the contest."
+47,a rich butcher,butcher,23,0,0,0,0,,,,0,0,"A rich butcher with a red face. 'A whole cart of meat, for sale?' he laughs. 'Take my apron too!'"
+48,a butcher's apron,apron,23,1,0,0,5,,get,,0,0,"A long white apron. With this, you look like a real butcher."
+49,a side of good meat,meat,23,3,0,0,5,,get,,0,0,"A big side of meat. It is heavy, but poor families need it."
+50,the castle guards,guards,24,0,0,0,0,,,,0,0,Two guards with long spears. They look at every person who comes into the yard.
+51,the Sheriff's dinner table,dinner,25,0,0,0,0,,start,,0,0,A long table with silver plates. The Sheriff comes to dinner soon.
+52,the Sheriff's wife,lady,25,0,0,0,0,,,,0,0,"The Sheriff's wife, in a fine blue dress. She is kinder than her husband. She looks at your hands for pots."
+53,a silver plate,plate,25,2,50,15,10,,get,,0,0,"A heavy plate of silver, with the Sheriff's arms on it. The Sheriff bought it with the taxes of poor millers."
+54,Will Stutely's knife,knife,26,1,0,0,10,,get,,0,0,A sharp hunting knife with a horn handle. The Sheriff's men took it from Will Stutely. It can cut any rope.
+55,rusty chains,chains,26,0,0,0,0,,,,0,0,Rusty chains on the wall. Nobody is in them now. Today they took the prisoner to the gallows.
+56,the jailer,jailer,27,0,0,0,0,,,,0,0,"The jailer, asleep at the table with his head on his arms. He snores loudly."
+57,Will Scarlet,scarlet,28,0,0,0,0,,,,0,0,"Will Scarlet, Robin Hood's cousin, in a fine red coat. He is the best swordsman in the band."
+58,a beggar,beggar,29,0,0,0,0,,,,0,0,"A beggar in many coloured rags. He has a patch on one eye, and he laughs a lot. 'Buy my patch, friend!' he says. 'In this, even your mother does not know you.'"
+59,a beggar's eye patch,patch,29,1,0,0,5,,get,,0,0,"A black patch for one eye and a ragged red cloak. With these, the Sheriff never knows you."
+60,a tired pilgrim,pilgrim,30,0,0,0,0,,,,0,0,"A pilgrim who walks to York. 'I have two badges,' he says. 'Take one. The porter of the abbey lets pilgrims in.'"
+61,Sir Richard at the Lee,richard,32,0,0,0,0,,,,0,0,"Sir Richard at the Lee, a sad knight in an old coat. 'My son killed a man in a fair fight,' he says. 'To save him, I borrowed four hundred pounds from the Abbot of St Mary's. If I do not pay today, I lose all my lands.'"
+62,the deed of Sir Richard's lands,deed,32,1,0,0,10,,"get,read",THE LANDS OF SIR RICHARD AT THE LEE ARE PLEDGED TO THE ABBOT OF ST MARY'S FOR FOUR HUNDRED POUNDS.,0,0,"A long parchment with a red seal. When the debt is paid, the Abbot must sign it and give the lands back."
+63,the porter,porter,33,0,0,0,0,,,,0,0,A sour old porter with a big bunch of keys. He lets in only pilgrims.
+64,the Abbot's ledger,ledger,34,0,0,0,0,,start,,0,0,A big book of debts on the high table. Sir Richard's name is on the open page.
+65,the Abbot of St Mary's,abbot,34,0,0,0,0,,,,0,0,"A fat Abbot in a gold ring. He rubs his hands. 'If the knight does not come by sunset,' he says, 'his lands are mine!'"
+66,old tombs,tombs,35,0,0,0,0,,,,0,0,"Old stone tombs of knights and monks, with their names worn away."
+67,the gallows,gallows,36,0,0,0,0,,start,,0,0,A tall gallows of black wood. A rope hangs from the top.
+68,Will Stutely,stutely,36,0,0,0,0,,,,0,0,"Will Stutely, one of Robin Hood's bravest men, with his hands tied behind his back. He looks at the forest. 'Robin does not forget his men,' he says."
+69,a sly monk,monk,37,0,0,0,0,,,,0,0,"A thin monk with sharp eyes. He watches the door. If he sees an outlaw, he runs to the Sheriff."
+70,the tinker,tinker,38,0,0,0,0,,,,0,0,"A merry tinker with a bag of tools. He has a warrant to catch Robin Hood, but he does not know Robin's face."
+71,the Sheriff's warrant,warrant,38,1,0,0,5,,"get,read","ARREST ROBIN HOOD, THE OUTLAW OF SHERWOOD. REWARD: TWO HUNDRED POUNDS. SIGNED, THE SHERIFF OF NOTTINGHAM.",0,0,A parchment with the Sheriff's seal. The tinker carries it everywhere.
+72,a good sword,sword,39,2,0,0,5,,get,,0,0,"The last good sword in Sir Richard's armoury. 'Take it,' says Sir Richard, 'and use it well.'"
+73,a milestone,milestone,40,0,0,0,0,,read,NOTTINGHAM 3 MILES. SHERWOOD 1 MILE.,0,0,"An old stone beside the road, with letters on it."

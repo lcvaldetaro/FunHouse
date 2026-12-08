@@ -1,0 +1,112 @@
+{
+  "gameName": "robinhood",
+  "nickName": "robinhood",
+  "library": "gepetto.gensrv",
+  "title": "Robin Hood: Outlaws of Sherwood",
+  "menuTitle": "Robin Hood",
+  "description": "From the old ballads and Howard Pyle's 1883 book: fight Little John on the log bridge, win the Sheriff's golden arrow, save Will Stutely from the gallows and win the King's pardon.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Welcome to Sherwood Forest! Robin Hood waits at the Trysting Tree.",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    14,
+    21,
+    28
+  ],
+  "saveFilePrefix": "robinhood",
+  "mainGameFile": {
+    "fileName": "robinhood.csv"
+  },
+  "placesFile": {
+    "fileName": "robinhoodplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "robinhoodobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "robinhoodgoals.csv"
+  },
+  "helpFile": {
+    "fileName": "robinhood.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

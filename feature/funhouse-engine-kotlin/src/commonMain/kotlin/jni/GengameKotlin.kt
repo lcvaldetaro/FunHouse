@@ -482,6 +482,7 @@ class GengameKotlin : BaseKotlinGame() {
                 "steamboat", "steamboatsingle" -> "Steam Boat\nVersion 1.0\nA 1928 river adventure!"
                 "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
                 "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
+                "robinhood", "robinhoodsingle" -> "Robin Hood: Outlaws of Sherwood\nVersion 1.0\nFrom the old ballads and the 1883 book by Howard Pyle."
                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
             }
             myPrintf("%s\n", about)

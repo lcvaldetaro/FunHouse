@@ -64,6 +64,14 @@ fun installFiles() {
         installFile("peterplaces.csv")
         installFile("peter.md")
 
+        // robinhood
+        installFile("robinhood.json")
+        installFile("robinhood.csv")
+        installFile("robinhoodgoals.csv")
+        installFile("robinhoodobjects.csv")
+        installFile("robinhoodplaces.csv")
+        installFile("robinhood.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -77,6 +85,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "steamboat", "steamboatsingle" -> GameGenre.ADVENTURE
         "pinocchio", "pinocchiosingle" -> GameGenre.ADVENTURE
         "peter", "petersingle" -> GameGenre.ADVENTURE
+        "robinhood", "robinhoodsingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -433,6 +442,61 @@ val defaultPeterGameSingle = Game(
     objectsFile = DownloadableFile("peterobjects.csv"),
     goalsFile = DownloadableFile("petergoals.csv"),
     helpFile = DownloadableFile("peter.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultRobinHoodGame = Game(
+    gameName = "robinhood",
+    nickName = "robinhood",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "robinhood",
+    title = "Robin Hood: Outlaws of Sherwood\nMulti Player",
+    menuTitle = "Robin Hood",
+    greeting = "Welcome to Sherwood Forest! Robin Hood waits at the Trysting Tree.",
+    description = "From the old ballads and Howard Pyle's 1883 book: fight Little John on the log bridge, win the Sheriff's golden arrow, save Will Stutely from the gallows and win the King's pardon.",
+    version = "1.0",
+    about = "Robin Hood\nFrom the old ballads and the 1883 book by Howard Pyle.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 14, 21, 28),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("robinhood.csv"),
+    placesFile = DownloadableFile("robinhoodplaces.csv"),
+    objectsFile = DownloadableFile("robinhoodobjects.csv"),
+    goalsFile = DownloadableFile("robinhoodgoals.csv"),
+    helpFile = DownloadableFile("robinhood.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultRobinHoodGameSingle = Game(
+    gameName = "robinhoodsingle",
+    nickName = "robinhoodsingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "robinhoodsingle",
+    title = "Robin Hood: Outlaws of Sherwood\nSingle Player",
+    menuTitle = "Robin Hood",
+    greeting = "Welcome to Sherwood Forest! Robin Hood waits at the Trysting Tree.",
+    description = "From the old ballads and Howard Pyle's 1883 book: fight Little John on the log bridge, win the Sheriff's golden arrow, save Will Stutely from the gallows and win the King's pardon.",
+    version = "1.0",
+    about = "Robin Hood\nFrom the old ballads and the 1883 book by Howard Pyle.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 14, 21, 28),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("robinhood.csv"),
+    placesFile = DownloadableFile("robinhoodplaces.csv"),
+    objectsFile = DownloadableFile("robinhoodobjects.csv"),
+    goalsFile = DownloadableFile("robinhoodgoals.csv"),
+    helpFile = DownloadableFile("robinhood.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

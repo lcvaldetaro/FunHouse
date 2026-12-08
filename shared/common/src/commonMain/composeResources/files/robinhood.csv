@@ -1,0 +1,9 @@
+Title,Robin Hood: Outlaws of Sherwood,This is the title of the adventure
+Places file,robinhoodplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,robinhoodobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,robinhoodgoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,robinhood,This is the prefix of the filename of files for saved games
+helpfile,robinhood.md,This is the filename of the help file
+Description,"You are one of Robin Hood's merry men in Sherwood Forest. King Richard is far away on crusade, and Prince John and the Sheriff of Nottingham tax the poor until they have nothing. Take from the rich, give to the poor and help your friends. Do one great deed, and maybe the King himself pardons the outlaws of Sherwood.",A description for the game
+Start Places,"1,14,21,28","These are possible starting locations, randomly selected"

@@ -19,7 +19,7 @@ Any language used in the app, such as *"winnings,"* *"prizes,"* or *"cash,"* ref
 
 ## Game Engine & Game Copyrights
 
-* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio & Peter Game Engine**
+* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter & Robin Hood Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *All Rights Reserved.*
@@ -43,6 +43,10 @@ Any language used in the app, such as *"winnings,"* *"prizes,"* or *"cash,"* ref
 * **Peter**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Peter, Wendy and the other characters come from the books "Peter and Wendy" (1911) and "Peter Pan in Kensington Gardens" (1906) by J. M. Barrie, which are in the public domain. This game is not made, approved or sponsored by The Walt Disney Company.*
+
+* **Robin Hood**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Robin Hood, Little John and the other characters come from the medieval Robin Hood ballads and the book "The Merry Adventures of Robin Hood" (1883) by Howard Pyle, which are in the public domain. This game is not made, approved or sponsored by any film, television or game company.*
 
 * **Lost Island**
   * *Public domain.*
