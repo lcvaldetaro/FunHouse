@@ -1,0 +1,68 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,the innkeeper's lantern,lantern,13,2,0,0,5,off,"get,turn",,0,0,An oil lantern from the Red Crayfish Inn. Carry it into a dark place and turn it on to see.
+2,a theatre ticket,ticket,5,1,0,7,10,closed,"get,open,read",GREAT MARIONETTE THEATRE - ADMIT ONE - FOUR PENNIES,0,0,A ticket for the Great Marionette Theatre. Somebody dropped it in the square. Carry it to open the theatre door.
+3,a spelling book,book,10,1,0,4,15,closed,"get,open,read","A B C D E F G... Learn to read and write, and be a good boy. The first page has the name GEPETTO.",0,0,"A new spelling book. Gepetto sold his only coat to buy it for you, and you sold it to the old-clothes dealer for a theatre ticket. Carry it to open the school door."
+4,a paper suit,suit,1,1,0,0,10,,get,,0,0,"A little suit of flowered paper that Gepetto made for you, with a cap of bread crumb and shoes of tree bark. It is the best suit you have."
+5,Gepetto's coat,coat,10,2,50,37,10,,get,,0,0,"An old brown coat with patches. Gepetto sold it to buy your spelling book, on a day of snow. He must be very cold without it."
+6,a note from Gepetto,note,1,1,0,0,5,,"get,read","My dear son, I looked for you everywhere. Now I go to sea in a little boat to look for you across the water. Be good, go to school and do not listen to bad company. Your father, Gepetto.",0,0,"A note on the table, in Gepetto's shaky handwriting."
+7,a painted fireplace,fireplace,1,0,0,0,0,,,,0,0,"A fireplace painted on the wall, with a pot of soup that seems to boil. You put your nose close to it. It is only paint. Your nose almost goes through the wall."
+8,the Talking Cricket,cricket,1,0,0,0,0,,,,0,0,"A big cricket climbs slowly up the wall. 'Woe to boys who run away from home and do not go to school,' it says. 'I have lived in this room for more than a hundred years.'"
+9,a brazier of hot coals,brazier,1,0,0,0,0,,start,,0,0,"A little iron brazier full of hot coals. Keep your wooden feet away from it! It is good for cooking, if you have something to cook and a pan."
+10,an egg,egg,3,1,0,0,5,,get,,0,0,A white egg on the rubbish heap. A whole egg! It is the best food you can find in this house.
+11,Master Cherry,cherry,2,0,0,0,0,,,,0,0,"Master Cherry the carpenter, with his red nose. He keeps a stick near him, because the last time he took his axe to a log, the log said: 'Do not hit me so hard!'"
+12,a bundle of firewood,firewood,2,4,0,0,5,,get,,0,0,"A heavy bundle of dry pine wood from Master Cherry's woodpile. It burns well, much better than a puppet."
+13,the schoolteacher,teacher,4,0,0,0,0,,,,0,0,A kind old teacher with spectacles. He waits for every pupil to be ready before he rings the bell.
+14,the school bell,bell,4,0,0,0,0,,start,,0,0,A brass bell on the teacher's desk. A pupil with a book and good clothes may ring it to start the lesson.
+15,the village well,well,5,0,0,0,0,,,,0,0,An old stone well in the middle of the square. Children throw pennies in it to make wishes.
+16,a big poster,poster,6,0,0,0,0,,read,"GREAT MARIONETTE THEATRE! THE PUPPETS OF THE FAMOUS SHOWMAN FIRE-EATER! HARLEQUIN, PUNCHINELLO AND SIGNORA ROSAURA! TICKETS FOUR PENNIES.",0,0,A big poster in letters as red as fire.
+17,the theatre door,door,6,0,0,0,0,,,,0,0,A red wooden door with a brass handle. A ticket opens it.
+18,Harlequin,harlequin,8,0,0,0,0,,,,0,0,"Harlequin, the puppet in a suit of colored diamonds. He hugs you and calls you brother. He does not know that Fire-Eater wants to use him as firewood."
+19,Punchinello,punchinello,8,0,0,0,0,,,,0,0,"Punchinello, with his big nose and his white suit. He dances for joy because a new puppet came to the show."
+20,Fire-Eater,fireeater,9,0,0,0,0,,,,0,0,"Fire-Eater, the showman. He is so ugly that he frightens everybody. His black beard is so long that it touches the floor, and he walks on it. But when he is sorry for somebody, he sneezes, and that is a good sign."
+21,the empty hearth,fire,9,0,0,0,0,,start,,0,0,A big hearth under the spit. The firewood is all gone. Fire-Eater shouts: 'Bring me Harlequin! He is made of good dry wood and he will make a fine fire for my supper!'
+22,five gold coins,coins,9,1,50,1,15,,get,,0,0,"Five shiny gold coins on the table. Fire-Eater meant them for Gepetto, to buy him a new coat. Put them in Gepetto's room, and do not show them to the Fox and the Cat!"
+23,the old-clothes dealer,dealer,10,0,0,0,0,,,,0,0,"The old-clothes dealer sleeps in his chair. He bought your spelling book for four pennies. He does not wake up, even when you sneeze."
+24,the Fox,fox,12,0,0,0,0,,,,0,0,A Fox who pretends to be lame in one leg. He leans on the Cat and smiles at your pockets. 'Do you want to make a thousand coins from five?' he asks.
+25,the Cat,cat,12,0,0,0,0,,,,0,0,"A Cat who pretends to be blind in both eyes. He lets the Fox lead him, but he sees your gold very well."
+26,the innkeeper,innkeeper,13,0,0,0,0,,,,0,0,The innkeeper of the Red Crayfish. He wants payment for the supper of the Fox and the Cat.
+27,a pinch of salt,salt,13,1,0,0,5,,get,,0,0,A pinch of salt from the salt cellar of the inn. The Fox said that you must put salt on the gold coins you plant.
+28,two assassins in charcoal sacks,assassins,14,0,0,0,0,,,,0,0,"Two thin shapes in black charcoal sacks, with holes for the eyes. One is small, one has a long tail. They look very much like a Fox and a Cat."
+29,a big falcon,falcon,16,0,0,0,0,,,,0,0,A big falcon with sharp eyes. It belongs to the Fairy with Turquoise Hair and it helps puppets in trouble.
+30,the Snail,snail,17,0,0,0,0,,,,0,0,"The Snail, the servant of the Fairy. She carries a little lamp on her head. She is very kind and very, very slow."
+31,a lettuce leaf,lettuce,23,1,0,18,5,closed,"get,open",,0,0,A fresh green lettuce leaf. Snails love lettuce more than anything. Carry it to the Fairy's door and open the door.
+32,the Fairy with Turquoise Hair,fairy,18,0,0,0,0,,,,0,0,"A beautiful girl with hair as blue as turquoise. She lives in the forest and she has a good heart. If you tell her a lie, your nose grows so long that you cannot turn round in the room."
+33,a glass of medicine,medicine,18,0,0,0,0,,,,0,0,A glass of very bitter medicine. The Fairy says that it makes sick puppets well. You do not want to drink it.
+34,a handful of river pebbles,pebbles,19,1,0,0,5,,get,,0,0,"Round smooth pebbles from the ditch. In the dark, they look a lot like gold coins."
+35,a sign,sign,20,0,0,0,0,,read,WELCOME TO CATCHFOOLS. FOOLS WELCOME. FIELD OF MIRACLES TO THE NORTH.,0,0,A crooked wooden sign at the edge of town.
+36,a little hole in the field,hole,21,0,0,0,0,,start,,0,0,"A little hole in the soft earth. The Fox said: plant your coins here, cover them, add a pinch of salt and water, and come back in twenty minutes."
+37,a laughing Parrot,parrot,21,0,0,0,0,,,,0,0,"A Parrot with bright feathers. It laughs and laughs. 'Money does not grow in fields,' it says. 'Ask the Fox and the Cat where it goes!'"
+38,the Gorilla judge,gorilla,22,0,0,0,0,,,,0,0,An old Gorilla with a white beard and gold spectacles that have no glass. He listens to every word and then sends the honest person to jail.
+39,a big stone,stone,23,4,0,0,5,,get,,0,0,A big heavy stone from the wall of the vineyard. It is just the right size to block a small door.
+40,a dog collar,collar,24,1,0,0,5,,get,,0,0,"The collar of Melampo, the old watchdog, with a brass ring for a chain. Whoever wears it is the guard of the henhouse."
+41,Melampo's kennel,kennel,24,0,0,0,0,,,,0,0,An empty kennel of wood and straw. The name MELAMPO is painted above the door.
+42,the henhouse hatch,hatch,25,0,0,0,0,,start,,0,0,The small door of the chickens. The weasels come in through it every night.
+43,four weasels,weasels,25,0,0,0,0,,,,0,0,"Four thin weasels with bright eyes. 'Good evening, Melampo,' they whisper. 'Let us in, and we will give you one chicken. You can keep quiet, as before.'"
+44,a big Pigeon,pigeon,26,0,0,0,0,,,,0,0,"A big Pigeon, larger than a turkey. It flew you here from far away, and now it rests on the sand."
+45,a tin mug,mug,27,1,0,0,5,,get,,0,0,"A small tin mug. It holds one glass of milk, just enough for a sick old man."
+46,the water wheel,wheel,28,0,0,0,0,,start,,0,0,A big wooden wheel with buckets. To fill the water tank you must turn it one hundred times. Farmer Giangio pays one glass of milk for the work.
+47,Farmer Giangio,giangio,28,0,0,0,0,,,,0,0,"A farmer with big hands and a big heart. 'A glass of milk for a hundred buckets,' he says. 'Bring a mug, and I will fill it.'"
+48,an old grey donkey,donkey,28,0,0,0,0,,,,0,0,"A tired old donkey lies on the straw. He looks at you, and it seems that he knows you."
+49,a friendly Dolphin,dolphin,30,0,0,0,0,,,,0,0,"A friendly Dolphin. 'Be careful of the Terrible Dogfish,' it says. 'It is bigger than a house of five floors.'"
+50,a copper jug,jug,31,3,0,0,5,,get,,0,0,A heavy copper jug that a little woman left on the beach. It is very heavy when it is full of water.
+51,forty pennies,pennies,32,1,0,0,10,,get,,0,0,"Forty copper pennies in a small bag, your pay for a day of honest work in the village. Spend them well."
+52,the stone fountain,fountain,33,0,0,0,0,,start,,0,0,A stone fountain with cold clear water. It is a long way from here to the little woman's house.
+53,a good little woman,woman,33,0,0,0,0,,,,0,0,"A good little woman with two copper jugs. One jug is lost. Her hair is a little blue, like turquoise. Have you seen her before?"
+54,the Green Fisherman's frying pan,pan,34,3,0,0,5,,get,,0,0,"A big black frying pan. The Green Fisherman uses it to fry fish, and puppets. It is better in your hands than in his."
+55,the Green Fisherman,fisherman,34,0,0,0,0,,,,0,0,"The Green Fisherman looks at you and licks his lips. 'A puppet fish! Rolled in flour and fried, it must be delicious!' Fortunately he is busy with his nets."
+56,the Tunny,tunny,35,0,0,0,0,,start,,0,0,"A big Tunny fish, as big as a horse. The Dogfish swallowed him too. 'I am a philosopher,' he says. 'I wait. But if you show me the way out in the dark, I will carry you and your father to the shore.'"
+57,the Terrible Dogfish,dogfish,35,0,0,0,0,,,,0,0,"The Terrible Dogfish: more than a kilometer long, not counting the tail. It sleeps with its mouth open, and it snores."
+58,Gepetto's candle,candle,37,1,0,0,5,off,"get,turn",,0,0,"The last candle of the swallowed ship, in a green glass bottle. Carry it into a dark place and turn it on to see."
+59,Gepetto,gepetto,37,0,0,0,0,,,,0,0,"Gepetto, your father, thin and pale, with a white beard. He cries with joy when he sees you. 'My son! My dear little Pinocchio! I knew you would come!' He shivers from the cold."
+60,a box of ship's biscuits,biscuits,38,2,0,0,5,,get,,0,0,"The last box of hard ship's biscuits. Gepetto is very weak, and he needs food for the long swim to the shore."
+61,the Little Man,man,39,0,0,0,0,,,,0,0,"The Little Man, fat and soft like butter, with a sweet smile and a sweet voice. 'Come to the Land of Toys, my boy!' he says. Nobody knows that he sells the boys afterward."
+62,a painted wall,wall,40,0,0,0,0,,read,LONG LIVE TOYS! DOWN WITH SKOOLS! DOWN WITH ARITMETIC!,0,0,Big letters in charcoal on a wall. The spelling is very bad.
+63,a Dormouse,dormouse,41,0,0,0,0,,,,0,0,"A little Dormouse. She looks at the ears of the boys. 'You have donkey fever,' she says sadly. 'Boys who only play and never study become donkeys.'"
+64,Candlewick,candlewick,42,0,0,0,0,,,,0,0,"Candlewick, your best friend. He was the laziest boy in school. Now he is a donkey with long ears and a tail, and he cries 'Hee-haw!' when he wants to say 'Help!'"
+65,the Little Man's cart,cart,42,0,0,0,0,,start,,0,0,"The big cart of the Little Man, with harness for twelve pairs of donkeys. Nobody is on the driver's seat."
+66,a sack of oats,oats,43,3,0,0,5,,get,,0,0,A sack of good oats from the circus horses. Donkeys love oats more than anything.
+67,the Ringmaster,ringmaster,43,0,0,0,0,,,,0,0,"The Ringmaster, in a red coat and tall boots. He cracks his whip and looks for new donkeys for his show."

@@ -57,7 +57,7 @@ FunHouse/
 │                      Compose resources (strings in 6 languages, drawables, game data files),
 │                      JVM/Android API shims for web and iOS
 ├── feature/           One module per game or engine (20 modules), all commonMain-only except the FunHouse engine
-│   ├── funhouse-engine-kotlin   CSV-driven multiplayer engine: Island, FunHouse, Space Station Aegis, Steamboat Whistle
+│   ├── funhouse-engine-kotlin   CSV-driven multiplayer engine: Island, FunHouse, Space Station Aegis, Steamboat Whistle, Pinocchio
 │   ├── wander-engine-kotlin     Wander Castle, Aldebaran, Library, Logic Ops
 │   └── …                        colossal-cave, castle, chimaera, dinkum, eliza, hangman, mistery-mansion,
 │                                secret-forest, space-wars, wizards-castle (Orb of Zot), blackjack, chess,
@@ -136,7 +136,7 @@ The iOS `kotlin.Thread.sleep` sleeps for real (chunked `usleep`); the web one do
 
 ## 8. Multiplayer (FunHouse engine)
 
-`GengameKotlin` (`feature/funhouse-engine-kotlin/.../jni/GengameKotlin.kt`) runs Island, FunHouse, Aegis and Steamboat Whistle in
+`GengameKotlin` (`feature/funhouse-engine-kotlin/.../jni/GengameKotlin.kt`) runs Island, FunHouse, Aegis, Steamboat Whistle and Pinocchio in
 single-player or multiplayer mode (`Game.multiPlayer`, `…single` nicknames for single-player).
 
 **Protocol:** WebSocket on port **8082**, path `/game`; one JSON `NetworkMessage` per text frame (`net/NetworkMessage.kt`):

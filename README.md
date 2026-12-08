@@ -24,6 +24,7 @@ The codebase is modularized using distinct feature modules located under `featur
   * *FunHouse*
   * *Space Station Aegis*
   * *Steamboat Whistle*
+  * *Pinocchio*
 * **Wander Engine** (`:feature:wander-engine-kotlin`): Drive-driven logic engine powering:
   * *Wander Castle*
   * *Wander Aldebaran*

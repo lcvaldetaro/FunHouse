@@ -480,6 +480,7 @@ class GengameKotlin : BaseKotlinGame() {
             val about = when (gameNickName) {
                 "funhouse" -> "Fun House Adventure\nVersion 2.0\nEscape if you can!"
                 "steamboat", "steamboatsingle" -> "Steamboat Whistle\nVersion 1.0\nA 1928 river adventure!"
+                "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
             }
             myPrintf("%s\n", about)

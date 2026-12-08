@@ -48,6 +48,14 @@ fun installFiles() {
         installFile("steamboatplaces.csv")
         installFile("steamboat.md")
 
+        // pinocchio
+        installFile("pinocchio.json")
+        installFile("pinocchio.csv")
+        installFile("pinocchiogoals.csv")
+        installFile("pinocchioobjects.csv")
+        installFile("pinocchioplaces.csv")
+        installFile("pinocchio.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -59,6 +67,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "island", "islandsingle" -> GameGenre.ADVENTURE
         "funhouse", "funhousesingle" -> GameGenre.MISTERY
         "steamboat", "steamboatsingle" -> GameGenre.ADVENTURE
+        "pinocchio", "pinocchiosingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -305,6 +314,61 @@ val defaultSteamboatGameSingle = Game(
     objectsFile = DownloadableFile("steamboatobjects.csv"),
     goalsFile = DownloadableFile("steamboatgoals.csv"),
     helpFile = DownloadableFile("steamboat.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultPinocchioGame = Game(
+    gameName = "pinocchio",
+    nickName = "pinocchio",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "pinocchio",
+    title = "Pinocchio\nMulti Player",
+    menuTitle = "Pinocchio",
+    greeting = "Welcome, little puppet! Gepetto is waiting for you.",
+    description = "A wooden puppet's journey from Carlo Collodi's 1883 book: run from the Fox and the Cat, save Harlequin from Fire-Eater, escape the Land of Toys and rescue Gepetto from the Terrible Dogfish.",
+    version = "1.0",
+    about = "Pinocchio\nFrom the 1883 book by Carlo Collodi.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 5, 12, 26),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("pinocchio.csv"),
+    placesFile = DownloadableFile("pinocchioplaces.csv"),
+    objectsFile = DownloadableFile("pinocchioobjects.csv"),
+    goalsFile = DownloadableFile("pinocchiogoals.csv"),
+    helpFile = DownloadableFile("pinocchio.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultPinocchioGameSingle = Game(
+    gameName = "pinocchiosingle",
+    nickName = "pinocchiosingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "pinocchiosingle",
+    title = "Pinocchio\nSingle Player",
+    menuTitle = "Pinocchio",
+    greeting = "Welcome, little puppet! Gepetto is waiting for you.",
+    description = "A wooden puppet's journey from Carlo Collodi's 1883 book: run from the Fox and the Cat, save Harlequin from Fire-Eater, escape the Land of Toys and rescue Gepetto from the Terrible Dogfish.",
+    version = "1.0",
+    about = "Pinocchio\nFrom the 1883 book by Carlo Collodi.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 5, 12, 26),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("pinocchio.csv"),
+    placesFile = DownloadableFile("pinocchioplaces.csv"),
+    objectsFile = DownloadableFile("pinocchioobjects.csv"),
+    goalsFile = DownloadableFile("pinocchiogoals.csv"),
+    helpFile = DownloadableFile("pinocchio.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

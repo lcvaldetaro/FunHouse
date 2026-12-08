@@ -1,0 +1,112 @@
+{
+  "gameName": "pinocchio",
+  "nickName": "pinocchio",
+  "library": "gepetto.gensrv",
+  "title": "Pinocchio",
+  "menuTitle": "Pinocchio",
+  "description": "A wooden puppet's journey from Carlo Collodi's 1883 book: run from the Fox and the Cat, save Harlequin from Fire-Eater, escape the Land of Toys and rescue Gepetto from the Terrible Dogfish.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Welcome, little puppet! Gepetto is waiting for you.",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    5,
+    12,
+    26
+  ],
+  "saveFilePrefix": "pinocchio",
+  "mainGameFile": {
+    "fileName": "pinocchio.csv"
+  },
+  "placesFile": {
+    "fileName": "pinocchioplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "pinocchioobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "pinocchiogoals.csv"
+  },
+  "helpFile": {
+    "fileName": "pinocchio.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

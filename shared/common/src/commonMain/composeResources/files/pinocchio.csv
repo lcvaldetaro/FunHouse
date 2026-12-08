@@ -1,0 +1,9 @@
+Title,Pinocchio,This is the title of the adventure
+Places file,pinocchioplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,pinocchioobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,pinocchiogoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,pinocchio,This is the prefix of the filename of files for saved games
+helpfile,pinocchio.md,This is the filename of the help file
+Description,"You are a wooden puppet. Poor old Gepetto carved you from a log of wood that laughed and talked, and you ran away from home on the first day. Now Gepetto has gone to sea to look for you. On the road wait the Fox and the Cat, the puppet show of Fire-Eater and the Land of Toys. Somewhere the Fairy with Turquoise Hair waits too. Be good, and maybe one day you become a real boy.",A description for the game
+Start Places,"1,5,12,26","These are possible starting locations, randomly selected"
