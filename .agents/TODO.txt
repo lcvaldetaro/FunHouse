@@ -1,6 +1,8 @@
 Build:
 [ ]-audit for unused drawables, move the into a separate folder on the App's root.
 
+[ ] Robin Hood game
+
 [x] migrate to JDK 21
 [x] support iOS
 [x] remove tetric from iOS distribution
@@ -8,5 +10,4 @@ Build:
 [x] Steamboat Wisstle game
 [x] Pinnochio game
 [x] Peter game (plan: .agents/PETER_GAME_PLAN.md)
-[ ] Robin Hood game
-[ ] self-update for desktop versions
+[x] self-update for desktop versions
