@@ -1,6 +1,4 @@
-Build:
 [ ]-audit for unused drawables, move the into a separate folder on the App's root.
-
 [ ] Robin Hood game
 
 [x] migrate to JDK 21
