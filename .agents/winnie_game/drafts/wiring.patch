@@ -1,61 +1,61 @@
 diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
-index 2b5086c..4fcd58a 100644
+index 48c6e8e..87312e8 100644
 --- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
 +++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
 @@ -662,7 +662,7 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
          if (game.nickName == "secretforest") return false
          if (game.nickName == "hangman") return false
          if (game.nickName == "castle" || game.nickName == "mansion" || game.nickName == "dinkum" || game.nickName == "wizardscastle" || game.nickName == "chimaera" || game.nickName == "spacewars" || game.nickName == "blackjack") return false
--        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle") return false
-+        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "winnie" || game.nickName == "winniesingle") return false
+-        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle") return false
++        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle" || game.nickName == "winnie" || game.nickName == "winniesingle") return false
          return game.composableTextGame || (!game.composableGame && !game.activityGame)
      }
  }
 diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
-index a663cee..e90967b 100644
+index 9aa3399..470f58b 100644
 --- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
 +++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
-@@ -24,6 +24,8 @@ val defaultGameList = GameList(
-         com.funhouse.feature.funhouseenginekotlin.utils.defaultPinocchioGameSingle,
-         com.funhouse.feature.funhouseenginekotlin.utils.defaultPeterGame,
+@@ -26,6 +26,8 @@ val defaultGameList = GameList(
          com.funhouse.feature.funhouseenginekotlin.utils.defaultPeterGameSingle,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultRobinHoodGame,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultRobinHoodGameSingle,
 +        com.funhouse.feature.funhouseenginekotlin.utils.defaultWinnieGame,
 +        com.funhouse.feature.funhouseenginekotlin.utils.defaultWinnieGameSingle,
          //colossalcaveadventure.utils.defaultGame,
          colossalcaveadventurekotlin.utils.adventureGame,
          //chimaera.utils.defaultChimaeraGame,
 diff --git a/composeApp/src/wasmJsMain/kotlin/main.kt b/composeApp/src/wasmJsMain/kotlin/main.kt
-index e89f7b5..720224b 100644
+index 05c3992..10ecab3 100644
 --- a/composeApp/src/wasmJsMain/kotlin/main.kt
 +++ b/composeApp/src/wasmJsMain/kotlin/main.kt
-@@ -56,6 +56,8 @@ fun main() {
-                 "pinocchio.json", "pinocchio.md",
-                 "peter.csv", "peterplaces.csv", "peterobjects.csv", "petergoals.csv",
+@@ -58,6 +58,8 @@ fun main() {
                  "peter.json", "peter.md",
+                 "robinhood.csv", "robinhoodplaces.csv", "robinhoodobjects.csv", "robinhoodgoals.csv",
+                 "robinhood.json", "robinhood.md",
 +                "winnie.csv", "winnieplaces.csv", "winnieobjects.csv", "winniegoals.csv",
 +                "winnie.json", "winnie.md",
                  "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
                  "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
                  "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 
 diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
-index 1ed3e5d..5d4494f 100644
+index dfaa15e..a3a0aeb 100644
 --- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
 +++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
-@@ -482,6 +482,7 @@ class GengameKotlin : BaseKotlinGame() {
-                 "steamboat", "steamboatsingle" -> "Steam Boat\nVersion 1.0\nA 1928 river adventure!"
+@@ -483,6 +483,7 @@ class GengameKotlin : BaseKotlinGame() {
                  "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
                  "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
+                 "robinhood", "robinhoodsingle" -> "Robin Hood: Outlaws of Sherwood\nVersion 1.0\nFrom the old ballads and the 1883 book by Howard Pyle."
 +                "winnie", "winniesingle" -> "Winnie's Hunny\nVersion 1.0\nFrom the books by A. A. Milne."
                  else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
              }
              myPrintf("%s\n", about)
 diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
-index 9191e38..9ed5c59 100644
+index cac0c38..9c9544f 100644
 --- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
 +++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
-@@ -64,6 +64,14 @@ fun installFiles() {
-         installFile("peterplaces.csv")
-         installFile("peter.md")
+@@ -72,6 +72,14 @@ fun installFiles() {
+         installFile("robinhoodplaces.csv")
+         installFile("robinhood.md")
  
 +        // winnie
 +        installFile("winnie.json")
@@ -68,15 +68,15 @@ index 9191e38..9ed5c59 100644
      } catch (e: Exception) {
          e.printStackTrace()
      }
-@@ -77,6 +85,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
-         "steamboat", "steamboatsingle" -> GameGenre.ADVENTURE
+@@ -86,6 +94,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
          "pinocchio", "pinocchiosingle" -> GameGenre.ADVENTURE
          "peter", "petersingle" -> GameGenre.ADVENTURE
+         "robinhood", "robinhoodsingle" -> GameGenre.ADVENTURE
 +        "winnie", "winniesingle" -> GameGenre.ADVENTURE
          else -> GameGenre.OTHER
      }
  }
-@@ -438,3 +447,58 @@ val defaultPeterGameSingle = Game(
+@@ -502,3 +511,58 @@ val defaultRobinHoodGameSingle = Game(
      gameClass = GengameKotlin(),
      localGame = null,
  )

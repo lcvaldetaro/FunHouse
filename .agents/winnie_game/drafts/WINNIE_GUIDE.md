@@ -22,8 +22,8 @@ Data files (in `shared/common/src/commonMain/composeResources/files`):
 | `winnie.json` | Game descriptor |
 | `winnie.md` | Player help |
 
-Nicknames: `winnie` (multi player) and `winniesingle` (single player). The menu icon: see `GameImageMapper.kt`
-(until the owner gives an icon, the engine shows the default `funhouse` drawable).
+Nicknames: `winnie` (multi player) and `winniesingle` (single player). The menu icon is the
+`willies_hunny` drawable (the owner's own design).
 
 Tests: `src/desktopTest/kotlin/com/funhouse/funhouse_engine/WinnieGameTest.kt` checks the data files, checks that no
 words from other adaptations are in the game, and plays every mission below from start to end.
