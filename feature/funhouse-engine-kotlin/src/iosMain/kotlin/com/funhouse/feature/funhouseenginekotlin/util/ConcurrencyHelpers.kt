@@ -140,8 +140,7 @@ actual fun gcThread(name: String, block: suspend () -> Unit): GcThreadRef {
 
 actual fun bindServerToLanAddressOnly(): Boolean = true
 
-// LAN (Wi-Fi/Ethernet) IPv4 addresses of the active, non-loopback interfaces, filtered via selectLanAddresses.
-actual fun getLanIpv4Addresses(): List<String> {
+private fun collectIosInterfaceCandidates(): List<com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress> {
     val candidates = mutableListOf<com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress>()
     memScoped {
         val list = alloc<CPointerVar<ifaddrs>>()
@@ -173,8 +172,18 @@ actual fun getLanIpv4Addresses(): List<String> {
             freeifaddrs(list.value)
         }
     }
-    return com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses(candidates)
+    return candidates
 }
+
+// LAN (Wi-Fi/Ethernet) IPv4 addresses of the active, non-loopback interfaces, filtered via selectLanAddresses.
+actual fun getLanIpv4Addresses(): List<String> =
+    com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses(collectIosInterfaceCandidates())
+
+actual fun isMultiplayerWifiAvailable(): Boolean =
+    com.funhouse.feature.funhouseenginekotlin.net.isMobileWifiInterfaceCandidate(
+        candidates = collectIosInterfaceCandidates(),
+        hasAuthoritativeConnectivityManager = false
+    )
 
 private suspend fun canConnect(selector: SelectorManager, ip: String, port: Int, timeoutMs: Long): Boolean =
     try {

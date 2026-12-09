@@ -8,8 +8,8 @@ options:
     iOS: "16.0"
 settings:
   base:
-    MARKETING_VERSION: "2.1.64"        # = versionName in gradle/libs.versions.toml
-    CURRENT_PROJECT_VERSION: "1647"    # = CommonConfig.iosVersionCode (versionCode * 10 + 7)
+    MARKETING_VERSION: "2.1.70"        # = versionName in gradle/libs.versions.toml
+    CURRENT_PROJECT_VERSION: "1707"    # = CommonConfig.iosVersionCode (versionCode * 10 + 7)
     CODE_SIGN_STYLE: Automatic         # signing for the iPhone (plan 3.5) and App Store (plan 4.2)
 # Google Mobile Ads (AdMob) and Google's consent form (UMP). See .artifacts/IOS_PORT_PLAN.md section 6.7.
 packages:

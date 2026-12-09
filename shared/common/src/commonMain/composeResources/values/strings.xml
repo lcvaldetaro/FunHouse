@@ -239,4 +239,7 @@
     <string name="update_downloading_message">Downloading update (v%1$s)&#8230;</string>
     <string name="update_btn_update">Update</string>
     <string name="update_btn_later">Later</string>
+    <string name="mp_no_wifi_title">Wi‑Fi Not Available</string>
+    <string name="mp_no_wifi_message">Multiplayer games need a Wi‑Fi connection. Connect to Wi‑Fi and try again.</string>
+    <string name="mp_no_wifi_ok">OK</string>
 </resources>

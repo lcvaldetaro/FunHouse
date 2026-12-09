@@ -74,8 +74,9 @@ actual fun <R> gcSynchronized(lock: Any, block: () -> R): R {
 
 actual fun bindServerToLanAddressOnly(): Boolean = true
 
-actual fun getLanIpv4Addresses(): List<String> {
+private fun collectAndroidInterfaceCandidates(): Pair<List<com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress>, Boolean> {
     val candidates = mutableListOf<com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress>()
+    var cmAvailable = false
     val context = (com.funhouse.shared.common.AppData.applicationContext as? android.content.Context)
         ?: (club.gepetto.utils.GcAppInfo.application_Context as? android.content.Context)
 
@@ -83,6 +84,7 @@ actual fun getLanIpv4Addresses(): List<String> {
         try {
             val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
             if (cm != null) {
+                cmAvailable = true
                 for (network in cm.allNetworks) {
                     val caps = cm.getNetworkCapabilities(network) ?: continue
                     val isWifiOrEth = caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
@@ -143,7 +145,18 @@ actual fun getLanIpv4Addresses(): List<String> {
         club.gepetto.GcLog.e("Failed to get LAN IP addresses", e)
     }
 
-    return com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses(candidates)
+    return candidates to cmAvailable
+}
+
+actual fun getLanIpv4Addresses(): List<String> =
+    com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses(collectAndroidInterfaceCandidates().first)
+
+actual fun isMultiplayerWifiAvailable(): Boolean {
+    val (candidates, cmAvailable) = collectAndroidInterfaceCandidates()
+    return com.funhouse.feature.funhouseenginekotlin.net.isMobileWifiInterfaceCandidate(
+        candidates = candidates,
+        hasAuthoritativeConnectivityManager = cmAvailable
+    )
 }
 
 actual fun isHostPortAvailable(ip: String, port: Int): Boolean {

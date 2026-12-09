@@ -85,4 +85,7 @@
     <string name="update_downloading_message">Update wird heruntergeladen (v%1$s)&#8230;</string>
     <string name="update_btn_update">Aktualisieren</string>
     <string name="update_btn_later">Später</string>
+    <string name="mp_no_wifi_title">WLAN nicht verfügbar</string>
+    <string name="mp_no_wifi_message">Mehrspieler-Spiele benötigen eine WLAN-Verbindung. Verbinden Sie sich mit einem WLAN und versuchen Sie es erneut.</string>
+    <string name="mp_no_wifi_ok">OK</string>
 </resources>

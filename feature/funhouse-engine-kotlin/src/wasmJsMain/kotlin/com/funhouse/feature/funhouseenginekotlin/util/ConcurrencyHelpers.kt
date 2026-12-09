@@ -95,6 +95,8 @@ actual fun gcSleep(ms: Long) {
 
 actual fun isWebPlatform(): Boolean = true
 
+actual fun isMultiplayerWifiAvailable(): Boolean = true
+
 actual fun prewarmLocalNetworkPermission() {
     // No-op on Web.
 }

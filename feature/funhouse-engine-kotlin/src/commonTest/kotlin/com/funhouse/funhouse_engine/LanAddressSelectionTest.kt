@@ -1,6 +1,7 @@
 package com.funhouse.funhouse_engine
 
 import com.funhouse.feature.funhouseenginekotlin.net.InterfaceAddress
+import com.funhouse.feature.funhouseenginekotlin.net.isMobileWifiInterfaceCandidate
 import com.funhouse.feature.funhouseenginekotlin.net.selectLanAddresses
 import com.funhouse.shared.common.models.isValidJoinAddress
 import com.funhouse.shared.common.models.isValidJoinPort
@@ -127,5 +128,61 @@ class LanAddressSelectionTest {
         assertFalse(isValidJoinPort("0"))
         assertFalse(isValidJoinPort("65536"))
         assertFalse(isValidJoinPort("abc"))
+    }
+
+    @Test
+    fun testMobileWifiCheckAndroidWifiOffCellularOn() {
+        val candidates = listOf(
+            InterfaceAddress("rmnet0", "10.12.0.5", osSaysWifiOrEthernet = false),
+            InterfaceAddress("seth_lte0", "10.99.1.2", osSaysWifiOrEthernet = false),
+            InterfaceAddress("oem_cell0", "10.99.2.3", osSaysWifiOrEthernet = false)
+        )
+        assertFalse(isMobileWifiInterfaceCandidate(candidates, hasAuthoritativeConnectivityManager = true))
+    }
+
+    @Test
+    fun testMobileWifiCheckAndroidWifiConnected() {
+        val candidates = listOf(
+            InterfaceAddress("wlan0", "192.168.1.20", osSaysWifiOrEthernet = true)
+        )
+        assertTrue(isMobileWifiInterfaceCandidate(candidates, hasAuthoritativeConnectivityManager = true))
+    }
+
+    @Test
+    fun testMobileWifiCheckAndroidHotspotAllowed() {
+        val candidates = listOf(
+            InterfaceAddress("ap0", "192.168.43.1", osSaysWifiOrEthernet = false)
+        )
+        assertTrue(isMobileWifiInterfaceCandidate(candidates, hasAuthoritativeConnectivityManager = true))
+    }
+
+    @Test
+    fun testMobileWifiCheckIosCellularImsAndVpnExcluded() {
+        val candidates = listOf(
+            InterfaceAddress("pdp_ip0", "10.40.1.2"),
+            InterfaceAddress("ipsec0", "10.50.0.8"),
+            InterfaceAddress("epdg0", "10.60.0.4"),
+            InterfaceAddress("ppp0", "10.70.0.2"),
+            InterfaceAddress("utun2", "10.8.0.2"),
+            InterfaceAddress("awdl0", "192.168.5.1")
+        )
+        assertFalse(isMobileWifiInterfaceCandidate(candidates, hasAuthoritativeConnectivityManager = false))
+        assertEquals(emptyList(), selectLanAddresses(candidates))
+    }
+
+    @Test
+    fun testMobileWifiCheckIosWifiConnectedAndLinkLocalRejected() {
+        assertTrue(
+            isMobileWifiInterfaceCandidate(
+                listOf(InterfaceAddress("en0", "192.168.0.7")),
+                hasAuthoritativeConnectivityManager = false
+            )
+        )
+        assertFalse(
+            isMobileWifiInterfaceCandidate(
+                listOf(InterfaceAddress("en0", "169.254.12.34")),
+                hasAuthoritativeConnectivityManager = false
+            )
+        )
     }
 }

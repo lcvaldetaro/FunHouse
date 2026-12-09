@@ -85,4 +85,7 @@
     <string name="update_downloading_message">Descargando actualización (v%1$s)&#8230;</string>
     <string name="update_btn_update">Actualizar</string>
     <string name="update_btn_later">Más tarde</string>
+    <string name="mp_no_wifi_title">Wi‑Fi no disponible</string>
+    <string name="mp_no_wifi_message">Los juegos multijugador necesitan una conexión Wi‑Fi. Conéctate a una red Wi‑Fi e inténtalo de nuevo.</string>
+    <string name="mp_no_wifi_ok">Aceptar</string>
 </resources>

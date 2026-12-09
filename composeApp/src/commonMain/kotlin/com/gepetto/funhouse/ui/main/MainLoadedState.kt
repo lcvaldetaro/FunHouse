@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,7 +43,9 @@ import club.gepetto.composeutils.scaffold.GcAdaptiveLayoutType
 import club.gepetto.composeutils.scaffold.GcAdaptiveScaffold
 import club.gepetto.composeutils.sysBackgroundColor
 import club.gepetto.composeutils.sysForegroundColor
+import com.funhouse.feature.funhouseenginekotlin.util.isMultiplayerWifiAvailable
 import com.funhouse.shared.common.AppData
+import com.funhouse.shared.common.models.GameType
 import com.gepetto.funhouse.Constants
 
 import com.gepetto.funhouse.intentprocessors.FunHouseAction
@@ -61,6 +64,7 @@ fun MainLoadedState (
     onClickAction: (FunHouseAction) -> Unit,
     onIntentCommand: (FunHouseIntentCommand) -> Unit,
     onThemeChanged: () -> Unit = {},
+    isWifiAvailable: () -> Boolean = ::isMultiplayerWifiAvailable,
     modifier: Modifier = Modifier
 ) {
     val profileLabel = stringResource(Res.string.nav_profile)
@@ -68,6 +72,7 @@ fun MainLoadedState (
     var categoryClicked by remember { mutableStateOf(state.gameType) }
     var showProfile by remember { mutableStateOf(false)}
     var showingAboutBanner by remember { mutableStateOf(true) }
+    var scaffoldResetKey by remember { mutableStateOf(0) }
 
     if (state.forceType != null && state.forceType) categoryClicked = state.gameType
 
@@ -117,10 +122,15 @@ fun MainLoadedState (
                     onClickAction(action)
                 },
                 onCategoryChosen = { ch, type ->
-                    choice = ch
-                    categoryClicked = type
                     showProfile = false
-                    onIntentCommand(FunHouseIntentCommand.UpdateGameType(type))
+                    if (type == GameType.MULTIPLAYER && !isWifiAvailable()) {
+                        scaffoldResetKey++
+                        onClickAction(FunHouseAction.MultiplayerWifiUnavailable)
+                    } else {
+                        choice = ch
+                        categoryClicked = type
+                        onIntentCommand(FunHouseIntentCommand.UpdateGameType(type))
+                    }
                 },
                 landscape = isLandscape(),
                 profileTint = sysForegroundColor(),
@@ -135,18 +145,20 @@ fun MainLoadedState (
                 multiplayerLabel = stringResource(Res.string.nav_multiplayer),
             )
 
-            GcAdaptiveScaffold(
-                iconBackgroundColor = sysBackgroundColor(),
-                modifier = Modifier.align(Alignment.BottomCenter),
-                layoutType = if (isLandscape()) GcAdaptiveLayoutType.PORTRAIT_USES_RAIL else GcAdaptiveLayoutType.PORTRAIT_USES_BAR,
-                gcNavButtons = buttonList.buttonList,
-            ) {
-                if (categoryClicked != null)
-                    CategoryContent(
-                        gameList = state.gameList,
-                        gameType = categoryClicked!!,
-                        onClickAction = onClickAction
-                    )
+            key(scaffoldResetKey) {
+                GcAdaptiveScaffold(
+                    iconBackgroundColor = sysBackgroundColor(),
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    layoutType = if (isLandscape()) GcAdaptiveLayoutType.PORTRAIT_USES_RAIL else GcAdaptiveLayoutType.PORTRAIT_USES_BAR,
+                    gcNavButtons = buttonList.buttonList,
+                ) {
+                    if (categoryClicked != null)
+                        CategoryContent(
+                            gameList = state.gameList,
+                            gameType = categoryClicked!!,
+                            onClickAction = onClickAction
+                        )
+                }
             }
 
             if (categoryClicked == null && showingAboutBanner) {
@@ -177,6 +189,12 @@ fun MainLoadedState (
                     onExit = { showProfile = false },
                     onThemeChanged = onThemeChanged
                 )
+
+            if (state.showNoWifiDialog) {
+                NoWifiDialog(
+                    onDismiss = { onClickAction(FunHouseAction.DismissNoWifiDialog) }
+                )
+            }
         }
     }
 }

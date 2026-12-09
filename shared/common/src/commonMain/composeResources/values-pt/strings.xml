@@ -85,4 +85,7 @@
     <string name="update_downloading_message">Baixando atualização (v%1$s)&#8230;</string>
     <string name="update_btn_update">Atualizar</string>
     <string name="update_btn_later">Mais tarde</string>
+    <string name="mp_no_wifi_title">Wi‑Fi indisponível</string>
+    <string name="mp_no_wifi_message">Os jogos multiplayer precisam de uma conexão Wi‑Fi. Conecte-se ao Wi‑Fi e tente novamente.</string>
+    <string name="mp_no_wifi_ok">OK</string>
 </resources>

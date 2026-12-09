@@ -174,6 +174,11 @@ Cross-platform play is verified for iOS ↔ iOS, iOS ↔ desktop (both direction
 The Multiplayer category is shown only when `isLocalWebSocketSupported` is true: always on Android, desktop
 and iOS; on web only when the page may open a plain `ws://` connection (`isLocalWebSocketSupportedJs()`: page
 served over `http:`, or the browser allows `ws://` from `https:`).
+On Android and iOS, tapping the **Multip** menu button calls `isMultiplayerWifiAvailable()` once in
+`MainLoadedState` (`isMobileWifiInterfaceCandidate` in `net/LanAddresses.kt`). Desktop and web always return
+`true`. If no Wi‑Fi or Ethernet IPv4 address is active on mobile, `MainLoadedState` keeps the current screen,
+resets the scaffold selection, and sends `FunHouseAction.MultiplayerWifiUnavailable` so `FunHouseState.Loaded`
+(`showNoWifiDialog = true`) shows `NoWifiDialog` instead of opening the Multiplayer list.
 
 ## 9. iOS app shell
 
@@ -233,7 +238,7 @@ gcadslib cannot link Google's Swift SDK, so the app provides the ad views. Swift
 
 ## 11. Testing
 
-- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, and localized update strings across all 6 languages.
+- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, localized update strings across all 6 languages, and `MultiplayerWifiCheckTest` (mobile Wi-Fi check MVI transitions and localized `NoWifiDialog` strings).
 - `:feature:funhouse-engine-kotlin:desktopTest` and `:feature:wander-engine-kotlin:desktopTest` (`commonTest`,
   run on desktop). They use `java.lang` and a Mac path relative to the module, so every iOS test task is turned
   off in those two modules. Note: the FunHouse engine tests rewrite the tracked files

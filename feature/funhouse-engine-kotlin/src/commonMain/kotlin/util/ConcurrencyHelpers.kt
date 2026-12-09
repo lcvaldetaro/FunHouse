@@ -40,6 +40,8 @@ expect fun <R> gcSynchronized(lock: Any, block: () -> R): R
 
 expect fun getLanIpv4Addresses(): List<String>
 
+expect fun isMultiplayerWifiAvailable(): Boolean
+
 expect fun bindServerToLanAddressOnly(): Boolean
 
 expect fun isHostPortAvailable(ip: String, port: Int): Boolean

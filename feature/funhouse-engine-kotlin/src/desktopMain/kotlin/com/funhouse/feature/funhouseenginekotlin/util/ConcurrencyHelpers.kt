@@ -158,6 +158,8 @@ actual fun gcSleep(ms: Long) {
 
 actual fun isWebPlatform(): Boolean = false
 
+actual fun isMultiplayerWifiAvailable(): Boolean = true
+
 actual fun prewarmLocalNetworkPermission() {
     // No-op on Desktop.
 }

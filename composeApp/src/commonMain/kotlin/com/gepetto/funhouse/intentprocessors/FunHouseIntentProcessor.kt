@@ -37,7 +37,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 
-class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseIntentCommand, CircumEffect>() {
+class FunHouseIntentProcessor(
+    loadInitialGames: Boolean = true
+) : CircumIntentProcessor<FunHouseState, FunHouseIntentCommand, CircumEffect>() {
     var textView = ""
     lateinit var currentGame: Game
     var gameList = GameList(gameFiles = emptyList(), games = emptyList())
@@ -56,7 +58,9 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
     private var hostBrowser: HostBrowser? = null
 
     init {
-        getGamesList()
+        if (loadInitialGames) {
+            getGamesList()
+        }
     }
 
     override fun onIntentCommand(intent: FunHouseIntentCommand, state: FunHouseState?) {
@@ -249,6 +253,19 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
                 }
             }
 
+            is FunHouseAction.MultiplayerWifiUnavailable -> {
+                GcLog.d("Multiplayer menu clicked while Wi-Fi is not available")
+                if (state is FunHouseState.Loaded && !state.showNoWifiDialog) {
+                    setState(state.copy(showNoWifiDialog = true, forceType = null))
+                }
+            }
+
+            is FunHouseAction.DismissNoWifiDialog -> {
+                if (state is FunHouseState.Loaded && state.showNoWifiDialog) {
+                    setState(state.copy(showNoWifiDialog = false, forceType = null))
+                }
+            }
+
             is FunHouseAction.BackClicked -> {
                 GcLog.d("Back clicked")
                 when {
@@ -275,6 +292,10 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
                     }
                     else -> {
                         if (state is FunHouseState.Loaded) {
+                            if (state.showNoWifiDialog) {
+                                setState(state.copy(showNoWifiDialog = false, forceType = null))
+                                return
+                            }
                             System.exit(0)
                         }
                         if (state is FunHouseState.TextGamePlay ||
@@ -686,7 +707,8 @@ sealed interface FunHouseState {
         val gameList: GameList,
         val cached: Boolean = false,
         val gameType: GameType? = null,
-        val forceType: Boolean? = null
+        val forceType: Boolean? = null,
+        val showNoWifiDialog: Boolean = false
     ) : FunHouseState
     data object Error : FunHouseState
     data class MultiplayerLobby(
@@ -764,4 +786,6 @@ sealed interface FunHouseAction {
     data class MpManualConnect(val address: String, val port: String) : FunHouseAction
     data object MpSearchAgain : FunHouseAction
     data object MpRetry : FunHouseAction
+    data object MultiplayerWifiUnavailable : FunHouseAction
+    data object DismissNoWifiDialog : FunHouseAction
 }

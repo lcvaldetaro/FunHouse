@@ -8,7 +8,8 @@ data class InterfaceAddress(
 )
 
 private val excludedInterfacePrefixes = listOf(
-    "lo", "rmnet", "ccmni", "pdp", "wwan", "radio", "clat", "v4-", "dummy",
+    "lo", "rmnet", "rev_rmnet", "ccmni", "pdp", "wwan", "radio", "clat", "v4-",
+    "seth_lte", "qmi", "epdg", "ipsec", "ppp", "dummy",
     "docker", "vbox", "vmnet", "vmenet", "vnic", "bridge", "tun", "utun",
     "tap", "p2p", "aware", "awdl", "llw", "bond", "sit", "ip6tnl", "gif", "stf"
 )
@@ -22,6 +23,48 @@ private val excludedCombinedSubstrings = listOf(
 private val preferredInterfacePrefixes = listOf(
     "wlan", "wifi", "wl", "swlan", "ap", "eth", "en"
 )
+
+private val wifiApInterfacePrefixes = listOf(
+    "wlan", "wifi", "wl", "swlan", "ap"
+)
+
+/**
+ * Pure, unit-tested mobile Wi-Fi / local-LAN availability check used on Android and iOS.
+ *
+ * - If the OS explicitly tagged an interface as Wi-Fi or Ethernet (`osSaysWifiOrEthernet == true`,
+ *   e.g. Android `ConnectivityManager` with `TRANSPORT_WIFI` or `TRANSPORT_ETHERNET`) and its IPv4
+ *   is valid according to `selectLanAddresses`, returns `true`.
+ * - Otherwise, when `hasAuthoritativeConnectivityManager` is `true` (Android with a live
+ *   `ConnectivityManager` that reported NO active Wi-Fi/Ethernet network), accepts fallback
+ *   `NetworkInterface` entries ONLY if their interface name starts with an explicit Wi-Fi / hotspot AP
+ *   prefix (`wlan*`, `wifi*`, `wl*`, `swlan*`, `ap*`) so Android Wi-Fi Hotspot hosting still works
+ *   while unrecognized OEM cellular/USB interfaces cannot produce false positives.
+ * - When `hasAuthoritativeConnectivityManager` is `false` (iOS `getifaddrs`, where Wi-Fi/Ethernet
+ *   interfaces are `en*`, or Android without `ConnectivityManager`), requires the interface name to
+ *   start with one of `preferredInterfacePrefixes` (`wlan*`, `wifi*`, `wl*`, `swlan*`, `ap*`, `eth*`, `en*`)
+ *   and pass `selectLanAddresses`.
+ */
+fun isMobileWifiInterfaceCandidate(
+    candidates: List<InterfaceAddress>,
+    hasAuthoritativeConnectivityManager: Boolean
+): Boolean {
+    val osVerified = candidates.filter { it.osSaysWifiOrEthernet }
+    if (selectLanAddresses(osVerified).isNotEmpty()) {
+        return true
+    }
+
+    val allowedPrefixes = if (hasAuthoritativeConnectivityManager) {
+        wifiApInterfacePrefixes
+    } else {
+        preferredInterfacePrefixes
+    }
+
+    val fallbackWifiCandidates = candidates.filter { candidate ->
+        val nameLower = candidate.interfaceName.trim().lowercase()
+        allowedPrefixes.any { prefix -> nameLower.startsWith(prefix) }
+    }
+    return selectLanAddresses(fallbackWifiCandidates).isNotEmpty()
+}
 
 /**
  * Pure, unit-tested. Returns usable IPv4 addresses, best first, without mobile-data, VPN, virtual or link-local addresses.

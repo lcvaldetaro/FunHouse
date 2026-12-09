@@ -49,7 +49,10 @@ class MultiplayerStringsTest {
         "mp_subtitle_connecting",
         "mp_subtitle_connected",
         "mp_subtitle_connected_no_name",
-        "mp_subtitle_disconnected"
+        "mp_subtitle_disconnected",
+        "mp_no_wifi_title",
+        "mp_no_wifi_message",
+        "mp_no_wifi_ok"
     )
 
     private val specifierRegex = Regex("""%(\d+)\$[sd]""")
