@@ -112,7 +112,7 @@ fun SettingsContent(
                     }
                 }
                 Text(text = walletString, color = Color.Black)
-                Text(text = stringResource(Res.string.total_in_wallet).replace("%s", total.toString()), color = Color.Black)
+                Text(text = stringResource(Res.string.total_in_wallet, total.toString()), color = Color.Black)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.align(Alignment.CenterHorizontally),

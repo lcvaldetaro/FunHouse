@@ -1,5 +1,3 @@
-[ ]-audit for unused drawables, move the into a separate folder on the App's root.
-[ ] Robin Hood game
 
 [x] migrate to JDK 21
 [x] support iOS
@@ -9,3 +7,6 @@
 [x] Pinnochio game
 [x] Peter game (plan: .agents/PETER_GAME_PLAN.md)
 [x] self-update for desktop versions
+[x] bad display on profile
+[x]-audit for unused drawables, move the into a separate folder on the App's root the files that aren't used.
+[x] Robin Hood game
