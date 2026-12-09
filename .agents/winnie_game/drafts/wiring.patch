@@ -1,0 +1,137 @@
+diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
+index 2b5086c..4fcd58a 100644
+--- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
++++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
+@@ -662,7 +662,7 @@ class FunHouseIntentProcessor : CircumIntentProcessor<FunHouseState, FunHouseInt
+         if (game.nickName == "secretforest") return false
+         if (game.nickName == "hangman") return false
+         if (game.nickName == "castle" || game.nickName == "mansion" || game.nickName == "dinkum" || game.nickName == "wizardscastle" || game.nickName == "chimaera" || game.nickName == "spacewars" || game.nickName == "blackjack") return false
+-        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle") return false
++        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "winnie" || game.nickName == "winniesingle") return false
+         return game.composableTextGame || (!game.composableGame && !game.activityGame)
+     }
+ }
+diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
+index a663cee..e90967b 100644
+--- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
++++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
+@@ -24,6 +24,8 @@ val defaultGameList = GameList(
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultPinocchioGameSingle,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultPeterGame,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultPeterGameSingle,
++        com.funhouse.feature.funhouseenginekotlin.utils.defaultWinnieGame,
++        com.funhouse.feature.funhouseenginekotlin.utils.defaultWinnieGameSingle,
+         //colossalcaveadventure.utils.defaultGame,
+         colossalcaveadventurekotlin.utils.adventureGame,
+         //chimaera.utils.defaultChimaeraGame,
+diff --git a/composeApp/src/wasmJsMain/kotlin/main.kt b/composeApp/src/wasmJsMain/kotlin/main.kt
+index e89f7b5..720224b 100644
+--- a/composeApp/src/wasmJsMain/kotlin/main.kt
++++ b/composeApp/src/wasmJsMain/kotlin/main.kt
+@@ -56,6 +56,8 @@ fun main() {
+                 "pinocchio.json", "pinocchio.md",
+                 "peter.csv", "peterplaces.csv", "peterobjects.csv", "petergoals.csv",
+                 "peter.json", "peter.md",
++                "winnie.csv", "winnieplaces.csv", "winnieobjects.csv", "winniegoals.csv",
++                "winnie.json", "winnie.md",
+                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
+                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
+                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 
+diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
+index 1ed3e5d..5d4494f 100644
+--- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
++++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
+@@ -482,6 +482,7 @@ class GengameKotlin : BaseKotlinGame() {
+                 "steamboat", "steamboatsingle" -> "Steam Boat\nVersion 1.0\nA 1928 river adventure!"
+                 "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
+                 "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
++                "winnie", "winniesingle" -> "Winnie's Hunny\nVersion 1.0\nFrom the books by A. A. Milne."
+                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
+             }
+             myPrintf("%s\n", about)
+diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
+index 9191e38..9ed5c59 100644
+--- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
++++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
+@@ -64,6 +64,14 @@ fun installFiles() {
+         installFile("peterplaces.csv")
+         installFile("peter.md")
+ 
++        // winnie
++        installFile("winnie.json")
++        installFile("winnie.csv")
++        installFile("winniegoals.csv")
++        installFile("winnieobjects.csv")
++        installFile("winnieplaces.csv")
++        installFile("winnie.md")
++
+     } catch (e: Exception) {
+         e.printStackTrace()
+     }
+@@ -77,6 +85,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
+         "steamboat", "steamboatsingle" -> GameGenre.ADVENTURE
+         "pinocchio", "pinocchiosingle" -> GameGenre.ADVENTURE
+         "peter", "petersingle" -> GameGenre.ADVENTURE
++        "winnie", "winniesingle" -> GameGenre.ADVENTURE
+         else -> GameGenre.OTHER
+     }
+ }
+@@ -438,3 +447,58 @@ val defaultPeterGameSingle = Game(
+     gameClass = GengameKotlin(),
+     localGame = null,
+ )
++
++val defaultWinnieGame = Game(
++    gameName = "winnie",
++    nickName = "winnie",
++    multiPlayer = true,
++    gameType = GameType.MULTIPLAYER,
++    gameGenre = GameGenre.ADVENTURE,
++    saveFilePrefix = "winnie",
++    title = "Winnie's Hunny\nMulti Player",
++    menuTitle = "Winnie's Hunny",
++    greeting = "Time for a little something!",
++    description = "From A. A. Milne's books of 1926 and 1928: help Pooh fill his empty honey cupboard. Rescue Piglet from the flood, find the North Pole, give Eeyore a happy birthday and find out what Tiggers like.",
++    version = "1.0",
++    about = "Winnie's Hunny\nFrom the 1926 and 1928 books by A. A. Milne.\nCreated in 2026.\n",
++    startPlaces = listOf(1, 11, 14, 21),
++    maxObjects = 5,
++    directions = defaultFunhouseDirections,
++    directionColumns = 6,
++    mainGameFile = DownloadableFile("winnie.csv"),
++    placesFile = DownloadableFile("winnieplaces.csv"),
++    objectsFile = DownloadableFile("winnieobjects.csv"),
++    goalsFile = DownloadableFile("winniegoals.csv"),
++    helpFile = DownloadableFile("winnie.md"),
++    licenseFile = DownloadableFile("funhouselicense.txt"),
++    composableTextGame = true,
++    gameClass = GengameKotlin(),
++    localGame = null,
++)
++
++val defaultWinnieGameSingle = Game(
++    gameName = "winniesingle",
++    nickName = "winniesingle",
++    multiPlayer = false,
++    gameGenre = GameGenre.ADVENTURE,
++    saveFilePrefix = "winniesingle",
++    title = "Winnie's Hunny\nSingle Player",
++    menuTitle = "Winnie's Hunny",
++    greeting = "Time for a little something!",
++    description = "From A. A. Milne's books of 1926 and 1928: help Pooh fill his empty honey cupboard. Rescue Piglet from the flood, find the North Pole, give Eeyore a happy birthday and find out what Tiggers like.",
++    version = "1.0",
++    about = "Winnie's Hunny\nFrom the 1926 and 1928 books by A. A. Milne.\nCreated in 2026.\n",
++    startPlaces = listOf(1, 11, 14, 21),
++    maxObjects = 5,
++    directions = defaultFunhouseDirections,
++    directionColumns = 6,
++    mainGameFile = DownloadableFile("winnie.csv"),
++    placesFile = DownloadableFile("winnieplaces.csv"),
++    objectsFile = DownloadableFile("winnieobjects.csv"),
++    goalsFile = DownloadableFile("winniegoals.csv"),
++    helpFile = DownloadableFile("winnie.md"),
++    licenseFile = DownloadableFile("funhouselicense.txt"),
++    composableTextGame = true,
++    gameClass = GengameKotlin(),
++    localGame = null,
++)

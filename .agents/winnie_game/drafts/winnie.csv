@@ -1,0 +1,9 @@
+Title,Winnie's Hunny,This is the title of the adventure
+Places file,winnieplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,winnieobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,winniegoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,winnie,This is the prefix of the filename of files for saved games
+helpfile,winnie.md,This is the filename of the help file
+Description,"You are Pooh, a Bear of Very Little Brain, and it is time for a little something. But your honey cupboard is empty, all but one jar. At the end of the week Christopher Robin gives a party. Before then, help your friends in the Forest: Piglet, Eeyore, Owl, Rabbit, Kanga, Roo and a new, bouncy animal called Tigger. Friends who are helped like to say thank you, and a bear knows the best way to say it: with hunny.",A description for the game
+Start Places,"1,11,14,21","These are possible starting locations, randomly selected"

@@ -1,0 +1,50 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,Pooh's honey cupboard,cupboard,1,0,0,0,0,,,,0,0,Your honey cupboard. Every jar in it is empty but one. You looked at all of them twice to make sure. A cupboard with no honey in it is a very sad thing. Fill it again: honeycomb and good things to eat that you drop here give extra points.
+2,Pooh's last jar of HUNNY,hunny,1,1,0,0,10,,get,,0,0,A jar with HUNNY on the label. It is the very last full jar in your cupboard. It is very hard not to eat it at once.
+3,an empty honey jar,jar,1,1,0,0,5,,get,,0,0,"An empty honey jar. You licked it very clean, so it is a Useful Pot to Keep Things In. Somebody might like it as a present."
+4,a bottle with a message,bottle,1,1,0,0,10,,"get,read","HELP! PIGLET (ME). And on the back: IT'S ME PIGLET, HELP HELP.",0,0,"A bottle with a paper in it. It floated up to your door on the flood water. There is writing on the paper. You can read a little, and you know that a P means Piglet."
+5,Tigger,tigger,1,0,0,0,0,,start,,0,0,"A large and bouncy animal with stripes. His name is Tigger. He arrived in the night and he is very hungry. He says that Tiggers like everything, but he tried your honey and he does not like it at all. He tried Piglet's haycorns and Eeyore's thistles too. Perhaps there is something in Kanga's house."
+6,the name over the door,sanders,1,0,0,0,0,,,,0,0,"Over the door, in gold letters, is the name MR. SANDERS. You live under it."
+7,a lot of water,water,3,0,0,0,0,,,,0,0,"Water, and more water. Somewhere under it is the path to Piglet's house."
+8,Piglet,piglet,4,0,0,0,0,,start,,0,0,"Piglet, a Very Small Animal, entirely surrounded by water. He looks out of his window and waves to you. He looks very frightened."
+9,a broken board,sign,4,0,0,0,0,,,,0,0,"A broken board by Piglet's door. It says TRESPASSERS W. Piglet says that this was his grandfather's name: Trespassers William, or Trespassers Will for short."
+10,a heap of haycorns,haycorns,4,0,0,0,0,,,,0,0,A heap of haycorns. Piglet likes them very much. Tiggers do not.
+11,a very tall oak tree,oak,5,0,0,0,0,,,,0,0,"A very tall oak tree. The buzzing comes from a hole near the top, much too high for a bear to climb."
+12,a cloud of bees,bees,5,0,0,0,0,,start,,0,0,A cloud of bees around the top of the oak tree. They buzz in a suspicious way. Perhaps they are the wrong sort of bees.
+13,a prickly gorse-bush,gorse,5,0,0,0,0,,,,0,0,"A gorse-bush. You fell into it once, from the top of the oak tree, and it was very prickly."
+14,a piece of honeycomb,honeycomb,5,1,50,1,5,,get,,0,0,"A piece of honeycomb that fell out of the Bee Tree. Take it home and drop it in your honey cupboard, where it belongs."
+15,a lump of mud,mud,6,1,0,0,5,,get,,0,0,"Good black mud. If you roll in it, you look just like a small black rain cloud. Bees do not mind clouds."
+16,some tracks in the snow,tracks,7,0,0,0,0,,,,0,0,"Paw-marks in the snow that go round and round the spinney. First there are two sets, then three, then four. Woozles? Wizzles? Or something else? Put your own paw in one, and think."
+17,a crowd of old oaks,oaks,8,0,0,0,0,,,,0,0,"Old oak trees, tall and close together. Owl lives in one of them, near the top."
+18,Eeyore's tail,tail,9,1,0,0,15,,get,,0,0,"A grey tail with a tuft at the end. Owl found it in the Forest and hung it by his door as a bell-pull. You know who it belongs to, and so does everybody else."
+19,two notices on the door,notices,9,0,0,0,0,,,,0,0,Two notices that Christopher Robin wrote for Owl. The first says PLES RING IF AN RNSER IS REQIRD. The second says PLEZ CNOKE IF AN RNSR IS NOT REQID.
+20,Owl,owl,10,0,0,0,0,,,,0,0,"Owl, the wisest animal in the Forest. He can spell TUESDAY, nearly. He tells you a long story about his Uncle Robert, and he does not seem to know that his house fell over."
+21,the letter-box,letterbox,10,0,0,0,0,,start,,0,0,"The letter-box of Owl's front door. Now that the house is on its side, it is high above you, where the ceiling used to be. Piglet could just get through it, if somebody pulled him up on a string."
+22,an invitation to a party,invitation,10,1,0,0,10,,"get,read",PARTY. Christopher Robin is giving a party for a Bear who did a Very Useful Thing. Come to the long table by Christopher Robin's house.,0,0,A letter that Owl wrote out for Christopher Robin. Owl takes the invitations round to everybody in the Forest.
+23,Christopher Robin,christopher,11,0,0,0,0,,,,0,0,"Christopher Robin, the boy who knows everything in the Forest. He calls you a silly old bear, in a kind voice."
+24,a hammer and some nails,hammer,11,0,0,0,0,,start,,0,0,"Christopher Robin's hammer and a tin of nails. Very good for nailing things on, if you have something to nail."
+25,Christopher Robin's umbrella,umbrella,11,2,0,4,15,closed,"get,open",,0,0,"A big umbrella. If you open it and turn it upside down, it floats, and a bear and a boy can sail in it. Christopher Robin calls this boat The Brain of Pooh."
+26,a blue balloon,balloon,11,1,0,0,10,,get,,0,0,"A big blue balloon, the colour of the sky. If you hold the string, it pulls you up into the air. Against the blue sky you would look like a small black cloud, if you were black."
+27,a note on the door,note,11,1,0,0,5,,"get,read",GON OUT. BACKSON. BISY BACKSON. C.R.,0,0,A note that Christopher Robin pins on his door when he goes out. Rabbit worries about what a Backson is.
+28,a long party table,table,12,0,0,0,0,,start,,0,0,"A long table under the trees, laid for a party. Every chair has a name on it, and the big one at the end has yours."
+29,Rabbit's front door,door,13,0,0,0,0,,,,0,0,A hole in the sandy bank. It is quite a narrow hole. Remember this when Rabbit asks you in for a little something.
+30,some of Rabbit's friends-and-relations,relations,13,0,0,0,0,,,,0,0,"Rabbit's friends-and-relations, of all sizes. Some are so small that you nearly step on them."
+31,Rabbit,rabbit,14,0,0,0,0,,start,,0,0,"Rabbit is clever, and he likes to organise things. Today he organises a search, because Small, one of his friends-and-relations, is lost. 'Have you seen Small?' he asks you."
+32,a ball of string,string,14,1,0,0,5,,get,,0,0,A ball of strong string. It is long enough to go up to a letter-box and down again.
+33,a tin of condensed milk,milk,14,1,50,1,5,,get,,0,0,"A tin of condensed milk. Rabbit asked you, 'Honey or condensed milk with your bread?' You said both. Take the tin home and drop it in your honey cupboard, for later."
+34,"Small, a very small beetle",beetle,15,1,0,0,10,,get,,0,0,"Small, one of Rabbit's friends-and-relations. He is a very small beetle, and he is very good at being lost. You found him on your own back."
+35,a very deep pit,pit,16,0,0,0,0,,start,,0,0,A very deep pit between the pine trees. You and Piglet dug it to catch a Heffalump. A trap needs some bait.
+36,six pine trees,pines,16,0,0,0,0,,,,0,0,"Six pine trees in a ring. They are a good place to catch a Heffalump, if there are any Heffalumps."
+37,Kanga,kanga,17,0,0,0,0,,,,0,0,"Kanga, a kind mother, always busy with Roo's bath and Roo's medicine."
+38,a bottle of Extract of Malt,malt,17,1,0,0,10,,get,,0,0,A bottle of Extract of Malt. It is Roo's Strengthening Medicine. Roo does not like it at all. Perhaps somebody else does.
+39,a boggy patch,bog,18,0,0,0,0,,,,0,0,"A boggy patch of ground, rather sad, where Eeyore likes to be gloomy."
+40,a small piece of damp rag,rag,18,1,0,0,10,,get,,0,0,"This was a big red balloon, Piglet's present for Eeyore's birthday. Then Piglet fell on it, and BANG. Now it is a small piece of damp rag. Piglet cried a little."
+41,Eeyore,eeyore,19,0,0,0,0,,start,,0,0,"The old grey donkey. He looks at his reflection in the stream. 'Pathetic,' he says. Today is his birthday, and nobody remembered."
+42,a patch of thistles,thistles,19,0,0,0,0,,,,0,0,A patch of thistles. Eeyore likes them very much. Tiggers do not.
+43,a heap of sticks,sticks,20,0,0,0,0,,,,0,0,"A heap of sticks. You and Piglet once took sticks from a heap just like this to build Eeyore a house, and then it was Eeyore's house that you took. Eeyore never knew."
+44,the stream,stream,21,0,0,0,0,,,,0,0,"The stream. It runs quickly here, and it is wider than it looks."
+45,a long pole,pole,21,2,0,0,15,,get,,0,0,"A long pole. It is very useful for getting things out of water. If you find it in the right place, some people may call it the North Pole."
+46,the old wooden bridge,bridge,22,0,0,0,0,,,,0,0,An old wooden bridge with a rail that is just the right height for a bear to lean on.
+47,a fir-cone,fircone,22,1,0,0,5,,get,,0,0,"A fir-cone. You dropped one in the stream here once, by accident, and that is how the game of Poohsticks began."
+48,Roo,roo,23,0,0,0,0,,start,,0,0,"Roo, Kanga's baby. He fell into the stream, and the water carries him away. 'Look at me swimming!' he squeaks. Somebody must get him out."
+49,a circle of trees,circle,24,0,0,0,0,,,,0,0,"A circle of sixty-something trees. Nobody ever counted them right, so nobody knows if it is sixty-three or sixty-four. That is how you know that the place is enchanted."
