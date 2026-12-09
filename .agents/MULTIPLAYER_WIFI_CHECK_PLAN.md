@@ -1,0 +1,555 @@
+# FunHouse Mobile Multiplayer Wi-Fi Check Plan (Living Document)
+
+**Status (Rev 1, 2026-12-09):** Plan created and approved in concept by the owner; **no application code modified yet**. Ready for execution starting at **Phase 0 (`Step 0.1`)**.
+- **Baseline commit:** `2ddbdb7` (`versionName = "2.1.69"`, `versionCode = "169"` in `gradle/libs.versions.toml`).
+- **Completed:** Codebase audit and plan authoring (Rev 1); pre-existing edge cases `BUG-001`, `BUG-002`, and `BUG-003` identified during audit and designed into this plan.
+- **Remaining:** Phases 0–6 (`Step 0.1` through `Step 6.3`).
+- **Active blocker / handoff note:** None. Next agent should read "How to Use and Maintain This Living Document" below and begin at `Step 0.1`.
+
+**Owner:** Luiz Valdetaro.
+**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Path convention:** All paths in this document are relative to `~/valdetaro/FunHouse` unless prefixed with `~/`.
+
+---
+
+## How to Use and Maintain This Living Document
+
+Every agent working on this task **must** treat this file as a live state machine and handoff log so another agent can pick up at any moment:
+
+1. **Before writing code:**
+   - Read the **Status** header above, **§2 (Hard Rules & Architectural Decisions)**, the end of **§9 (Change & Progress Log)**, and every row in **§10 (Bug & Issue Tracker)**.
+   - Run the baseline check in **Step 0.1** to confirm `git status`, `HEAD`, and file line counts before editing anything. Do not revert or touch any pre-existing owner edits.
+2. **During execution:**
+   - Work sequentially from the first unchecked checkbox (`- [ ]`) in **§6 (Step-by-Step Execution Checklist)**.
+   - Complete the step, run its verification command, and immediately mark the checkbox `- [x]` in this file.
+   - **Log every plan modification or completed phase** by appending a row to **§9 (Change & Progress Log)** and incrementing the `Rev N` counter in the **Status** header.
+   - **Log every bug, compile failure, test failure, or unexpected platform quirk** in **§10 (Bug & Issue Tracker)** using the next sequential ID (`BUG-004`, `BUG-005`, ...). Log the bug **even if you fix it immediately in the same step**, recording symptom, root cause, fix, and affected files.
+3. **When pausing, blocked, or finishing a session:**
+   - Update the **Status** header at line 3 with the exact current step, modified files in the working tree, verification commands that passed, and what the next agent (or owner) must do next.
+   - Run the repository hygiene check in **Step 5.3** so no transient test artifacts or staged changes remain.
+
+---
+
+## 1. Context & Goal
+
+Line 1 of `.agents/TODO.txt` states:
+> `[ ] when users click on the multiplayer menu button, if WIFI is not available, let them know the can't play`
+
+### Current Behavior
+On the home screen (`composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/MainLoadedState.kt` + `ui/common/NavigationButtons.kt`), tapping the **Multip** (`GameType.MULTIPLAYER`) button in the category navigation bar/rail unconditionally switches into `CategoryContent` displaying all 8 multiplayer games, even when a mobile device (Android phone/tablet or iPhone/iPad) has Wi-Fi turned off or disconnected (for example, running on cellular mobile data or offline). Currently, missing Wi-Fi is only detected later if the user picks a game, enters `MultiplayerLobbyContent`, and taps **Host a new game** (`MpHostChosen`), while tapping **Join a game** still runs a 5-second discovery scan over no Wi-Fi network.
+
+### Desired Behavior (Confirmed with Owner)
+1. **Mobile-only check (Android & iOS):**
+   - **Desktop (macOS/Windows) and Web (`wasmJs`) perform NO Wi-Fi check at all.** Clicking **Multip** on Desktop or Web immediately opens the Multiplayer category as before (preserving Web's existing `isLocalWebSocketSupported` visibility guard).
+   - **Android and iOS** check live whether Wi-Fi (or wired Ethernet on Android TV / USB-C Ethernet adapter) is connected with a usable local IPv4 address each time the user taps the **Multip** menu button. Cellular/mobile data (`4G`/`5G`), cellular IMS tunnels (`ipsec*`), VPNs (`tun*`/`utun*`/`ppp*`), loopback (`127.*`), and link-local (`169.254.*`) do **not** count as Wi-Fi.
+2. **When Wi-Fi is NOT available on Android or iOS:**
+   - Do **not** switch into `GameType.MULTIPLAYER`. Keep the user on the Home screen or whichever category (`SKILL`, `ADVENTURE`, etc.) was previously open, and ensure the **Multip** navigation item does not remain visually selected/highlighted in `GcAdaptiveScaffold` (`BUG-003`).
+   - Display a themed Compose `AlertDialog` (`NoWifiDialog`, styled with `sysBackgroundColor()` and `sysForegroundColor()` matching `UpdateDialog.kt`, localized across all 6 languages `en`, `de`, `es`, `fr`, `it`, `pt`) with a clear title, short message telling the user to connect to Wi-Fi to play multiplayer games, and an **OK** button to dismiss.
+3. **When Wi-Fi IS available (or after the user connects to Wi-Fi and taps Multip again):**
+   - Proceed normally into the `GameType.MULTIPLAYER` category list without requiring an app restart.
+4. **Mid-session safety net preserved:**
+   - Keep the existing `NO_WIFI` check in `MpHostChosen` (`FunHouseIntentProcessor.kt`) and `GengameKotlin.kt` untouched in case Wi-Fi drops *after* the user has already entered the Multiplayer category.
+
+### Out of Scope
+- Any network/online check on Desktop or Web (`wasmJs`).
+- Modifying `GepettoLabs/gepetto-utils` or any other library/app outside `~/valdetaro/FunHouse`.
+- Bumping `versionCode` / `versionName` in `gradle/libs.versions.toml` or ticking `[x]` on line 1 of `.agents/TODO.txt` (owner responsibility after code review).
+
+---
+
+## 2. Hard Rules & Architectural Decisions
+
+### 2.1 Hard Rules (from Workspace & Project `.agents/AGENTS.md`)
+- **R-1 — Strict scope:** Touch only the files listed in **§3 (File Map)**. Do not refactor unrelated games, modules, or `GepettoLabs` libraries.
+- **R-2 — Never commit, stage, or push:** Never run `git add`, `git commit`, or `git push`. Leave all modified and new files unstaged in the working tree for owner inspection.
+- **R-3 — Logging via `GcLog` only:** Use `club.gepetto.GcLog` (`GcLog.d(...)`, `GcLog.e(throwable, "...")`) for all logging. Never use `println`, `android.util.Log`, or `Timber`.
+- **R-4 — Compose theming & previews:** Use `sysBackgroundColor()` and `sysForegroundColor()` from `club.gepetto.composeutils`. Ensure readability in both light and dark modes. Add `@PreviewLightDark` and `@Preview(name = "Landscape", widthDp = 800, heightDp = 480)` previews wrapped in `GcTheme {}` for `NoWifiDialog`.
+- **R-5 — Localization & strict placeholders:** Define all user-facing dialog text in all 6 Compose resource files (`values`, `values-de`, `values-es`, `values-fr`, `values-it`, `values-pt`) under `shared/common/src/commonMain/composeResources/`. Never use Android-escaped apostrophes (`\'` — use plain `'` or `&#x27;`) and never leave raw `%` characters. Validate all 6 locales with automated unit tests (`MultiplayerStringsTest` and `MultiplayerWifiCheckTest`).
+- **R-6 — Testing discipline:** Use `kotlin.test` (`@Test`, `assertEquals`, `assertTrue`, `assertFalse`). Wrap any global state mutation (`Locale.setDefault`) in `try-finally`. Revert any engine-test side effects on `shared/common/src/commonMain/composeResources/files/funhouse/funhouse_*.sav.json` after running `:feature:funhouse-engine-kotlin:desktopTest`. If a pre-existing test fails, assume new code caused the failure first.
+- **R-7 — Build rules:** Always use `./gradlew`. Never run plain `./gradlew assemble` (which builds release variants) and never use `globalsdkgradlew` except when explicitly generating release `.dmg` installers.
+- **R-8 — Technical writing (ASD-STE100):** English UI strings and `.docs/HOW_IT_WORKS.md` updates must follow ASD-STE100 Simplified Technical English and never contain LaTeX/KaTeX markup.
+
+### 2.2 Architectural Decisions
+
+| ID | Decision | Rationale |
+| :--- | :--- | :--- |
+| **D-1** | Declare `expect fun isMultiplayerWifiAvailable(): Boolean` in `feature/funhouse-engine-kotlin/src/commonMain/kotlin/util/ConcurrencyHelpers.kt` (package `com.funhouse.feature.funhouseenginekotlin.util`), with platform `actual`s in `androidMain`, `iosMain`, `desktopMain`, and `wasmJsMain`. | `ConcurrencyHelpers.kt` already hosts `getLanIpv4Addresses()` and `bindServerToLanAddressOnly()`, and `composeApp` already imports them in `FunHouseIntentProcessor.kt`. Keeping all LAN/Wi-Fi detection in one place avoids duplicating platform network code in `shared/common`. |
+| **D-2** | Desktop (`desktopMain`) and Web (`wasmJsMain`) implement `actual fun isMultiplayerWifiAvailable(): Boolean = true`. | Owner requirement: Desktop and Web need no Wi-Fi checks at all; only mobile devices (Android and iOS) that can have Mobile + Wi-Fi networking are checked. |
+| **D-3** | Add pure function `isMobileWifiInterfaceCandidate(candidates: List<InterfaceAddress>, hasAuthoritativeConnectivityManager: Boolean): Boolean` and expand `excludedInterfacePrefixes` (`"ipsec"`, `"ppp"`, `"epdg"`, `"seth_lte"`, `"qmi"`, `"rev_rmnet"`) in `LanAddresses.kt`. | Fixes `BUG-001` (Android `NetworkInterface` fallback accepting unrecognized OEM cellular interfaces when `ConnectivityManager` already knows Wi-Fi is off, while still allowing explicit Wi-Fi Hotspot AP interfaces `ap*`/`wlan*`/`swlan*`) and `BUG-002` (iOS `ipsec*` IMS/VoLTE or `ppp*` interfaces passing `selectLanAddresses` when `en0` Wi-Fi is off). Being pure in `commonMain`, every mobile scenario is deterministic and unit-tested. |
+| **D-4** | Model the dialog visibility in MVI on `FunHouseState.Loaded` (`val showNoWifiDialog: Boolean = false`) with `FunHouseAction.DismissNoWifiDialog`, and inject `private val wifiAvailabilityChecker: () -> Boolean = ::isMultiplayerWifiAvailable` (plus `loadInitialGames: Boolean = true`) with default arguments on `FunHouseIntentProcessor`. | Follows FunHouse's Circum MVI architecture (`AGENTS.md`), keeps all 4 Koin entry points (`single { FunHouseIntentProcessor() }`) unchanged, prevents `BackClicked` from calling `System.exit(0)` while the dialog is open, and enables fast unit testing of `FunHouseIntentProcessor` in `:composeApp:desktopTest`. |
+| **D-5** | In `MainLoadedState.kt`, gate `choice` and `categoryClicked` updates when `type == GameType.MULTIPLAYER && !isWifiAvailable()`, wrap `GcAdaptiveScaffold` in `key(scaffoldResetKey)` incrementing `scaffoldResetKey` on rejected taps, and render `NoWifiDialog` when `state.showNoWifiDialog` is true. | Prevents a 1-frame flash of `CategoryContent(GameType.MULTIPLAYER)`, preserves the previously selected category (`choice` and `categoryClicked`), and resets `GcAdaptiveScaffold`'s internal `rememberSaveable` destination index (`BUG-003`) without modifying `gepetto-utils`. |
+| **D-6** | Name the 3 new string resources `mp_no_wifi_title`, `mp_no_wifi_message`, and `mp_no_wifi_ok`, and register them in `MultiplayerStringsTest.expectedStringKeys`. | `MultiplayerStringsTest` automatically enforces that every `mp_*` key in `values/strings.xml` matches `expectedStringKeys` and exists across all 6 locales without `\'` or invalid `%` specifiers. |
+
+---
+
+## 3. File Map (Verify Before Editing)
+
+Line counts below were verified at commit `2ddbdb7` on 2026-12-09:
+
+| Path (relative to `~/valdetaro/FunHouse`) | Current State | Planned Change |
+| :--- | :--- | :--- |
+| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/LanAddresses.kt` | 75 lines | Expand `excludedInterfacePrefixes` with `"ipsec"`, `"ppp"`, `"epdg"`, `"seth_lte"`, `"qmi"`, `"rev_rmnet"` (`BUG-001`, `BUG-002`); add pure helper `isMobileWifiInterfaceCandidate(...)`. |
+| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/util/ConcurrencyHelpers.kt` | 54 lines | Declare `expect fun isMultiplayerWifiAvailable(): Boolean`. |
+| `feature/funhouse-engine-kotlin/src/androidMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt` | 201 lines | Extract shared candidate collector helper and implement `actual fun isMultiplayerWifiAvailable(): Boolean` using `ConnectivityManager` (`TRANSPORT_WIFI` / `TRANSPORT_ETHERNET`) + `isMobileWifiInterfaceCandidate(..., hasAuthoritativeConnectivityManager = cm != null)` (`BUG-001`). |
+| `feature/funhouse-engine-kotlin/src/iosMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt` | 256 lines | Extract `collectIosIpv4Candidates()` helper (shared with `getLanIpv4Addresses()`) and implement `actual fun isMultiplayerWifiAvailable(): Boolean` using `isMobileWifiInterfaceCandidate(candidates, hasAuthoritativeConnectivityManager = false)` (`BUG-002`). |
+| `feature/funhouse-engine-kotlin/src/desktopMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt` | 164 lines | Implement `actual fun isMultiplayerWifiAvailable(): Boolean = true`. |
+| `feature/funhouse-engine-kotlin/src/wasmJsMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt` | 101 lines | Implement `actual fun isMultiplayerWifiAvailable(): Boolean = true`. |
+| `shared/common/src/commonMain/composeResources/values/strings.xml` | 242 lines | Add `mp_no_wifi_title`, `mp_no_wifi_message`, and `mp_no_wifi_ok` before `</resources>`. |
+| `shared/common/src/commonMain/composeResources/values-de/strings.xml` | 88 lines | Add German translations of `mp_no_wifi_title`, `mp_no_wifi_message`, `mp_no_wifi_ok`. |
+| `shared/common/src/commonMain/composeResources/values-es/strings.xml` | 88 lines | Add Spanish translations of `mp_no_wifi_title`, `mp_no_wifi_message`, `mp_no_wifi_ok`. |
+| `shared/common/src/commonMain/composeResources/values-fr/strings.xml` | 88 lines | Add French translations of `mp_no_wifi_title`, `mp_no_wifi_message`, `mp_no_wifi_ok`. |
+| `shared/common/src/commonMain/composeResources/values-it/strings.xml` | 88 lines | Add Italian translations of `mp_no_wifi_title`, `mp_no_wifi_message`, `mp_no_wifi_ok`. |
+| `shared/common/src/commonMain/composeResources/values-pt/strings.xml` | 88 lines | Add Portuguese translations of `mp_no_wifi_title`, `mp_no_wifi_message`, `mp_no_wifi_ok`. |
+| `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/NoWifiDialog.kt` | **New file** | Compose Multiplatform `NoWifiDialog` (`AlertDialog` styled with `sysBackgroundColor()` / `sysForegroundColor()`) + `@PreviewLightDark` and `@Preview(name = "Landscape", widthDp = 800, heightDp = 480)` wrapped in `GcTheme {}`. |
+| `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` | 767 lines | Add default-arg constructor params `wifiAvailabilityChecker` & `loadInitialGames`; add `showNoWifiDialog: Boolean = false` to `FunHouseState.Loaded`; add `FunHouseAction.DismissNoWifiDialog`; guard `UpdateGameType(GameType.MULTIPLAYER)` and `BackClicked`. |
+| `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/MainLoadedState.kt` | 182 lines | Add `isWifiAvailable: () -> Boolean = ::isMultiplayerWifiAvailable`; block `choice`/`categoryClicked` update and increment `scaffoldResetKey` around `GcAdaptiveScaffold` when `GameType.MULTIPLAYER` is clicked without Wi-Fi (`BUG-003`); display `NoWifiDialog` when `state.showNoWifiDialog` is true. |
+| `feature/funhouse-engine-kotlin/src/commonTest/kotlin/com/funhouse/funhouse_engine/LanAddressSelectionTest.kt` | 131 lines | Add unit tests for `isMobileWifiInterfaceCandidate` and excluded cellular/IMS/VPN prefixes (`ipsec0`, `ppp0`, `epdg0`, `seth_lte0`, `qmi0`, `rev_rmnet0`, Android hotspot `ap0`, iOS `en0`). |
+| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/MultiplayerStringsTest.kt` | 173 lines | Add `"mp_no_wifi_title"`, `"mp_no_wifi_message"`, `"mp_no_wifi_ok"` to `expectedStringKeys`. |
+| `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/MultiplayerWifiCheckTest.kt` | **New file** | Unit tests covering MVI transitions (blocked from Home, blocked from another category, dismiss, Back button while dialog open, Wi-Fi turned on later, non-multiplayer categories unaffected, desktop `isMultiplayerWifiAvailable() == true`, and 6-locale `getString` check). |
+| `.docs/HOW_IT_WORKS.md` | 249 lines | Update §8 (Multiplayer) to document the mobile Wi-Fi check on the **Multip** category button in ASD-STE100 Simplified Technical English. |
+| `.agents/TODO.txt` | 13 lines | Reference `(plan: .agents/MULTIPLAYER_WIFI_CHECK_PLAN.md)` on line 1 (keep `[ ]` unchecked until owner sign-off). |
+| `.agents/MULTIPLAYER_WIFI_CHECK_PLAN.md` | **This file** | Living execution plan, progress log (§9), and bug tracker (§10). |
+
+---
+
+## 4. Detailed Technical Specification
+
+### 4.1 Mobile Wi-Fi Candidate Logic in `LanAddresses.kt`
+
+In `feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/LanAddresses.kt`:
+
+1. Update `excludedInterfacePrefixes` (lines 10–14) to include mobile IMS/VoWiFi, PPP, and non-Qualcomm cellular prefixes (`BUG-001`, `BUG-002`):
+   ```kotlin
+   private val excludedInterfacePrefixes = listOf(
+       "lo", "rmnet", "rev_rmnet", "ccmni", "pdp", "wwan", "radio", "clat", "v4-",
+       "seth_lte", "qmi", "epdg", "ipsec", "ppp", "dummy",
+       "docker", "vbox", "vmnet", "vmenet", "vnic", "bridge", "tun", "utun",
+       "tap", "p2p", "aware", "awdl", "llw", "bond", "sit", "ip6tnl", "gif", "stf"
+   )
+   ```
+2. Add `wifiApInterfacePrefixes` and `isMobileWifiInterfaceCandidate`:
+   ```kotlin
+   private val wifiApInterfacePrefixes = listOf(
+       "wlan", "wifi", "wl", "swlan", "ap"
+   )
+
+   /**
+    * Pure, unit-tested mobile Wi-Fi / local-LAN availability check used on Android and iOS.
+    *
+    * - If the OS explicitly tagged an interface as Wi-Fi or Ethernet (`osSaysWifiOrEthernet == true`,
+    *   e.g. Android `ConnectivityManager` with `TRANSPORT_WIFI` or `TRANSPORT_ETHERNET`) and its IPv4
+    *   is valid according to `selectLanAddresses`, returns `true`.
+    * - Otherwise, when `hasAuthoritativeConnectivityManager` is `true` (Android with a live
+    *   `ConnectivityManager` that reported NO active Wi-Fi/Ethernet network), accepts fallback
+    *   `NetworkInterface` entries ONLY if their interface name starts with an explicit Wi-Fi / hotspot AP
+    *   prefix (`wlan*`, `wifi*`, `wl*`, `swlan*`, `ap*`) so Android Wi-Fi Hotspot hosting still works
+    *   while unrecognized OEM cellular/USB interfaces cannot produce false positives (`BUG-001`).
+    * - When `hasAuthoritativeConnectivityManager` is `false` (iOS `getifaddrs`, where Wi-Fi/Ethernet
+    *   interfaces are `en*`, or Android without `ConnectivityManager`), requires the interface name to
+    *   start with one of `preferredInterfacePrefixes` (`wlan*`, `wifi*`, `wl*`, `swlan*`, `ap*`, `eth*`, `en*`)
+    *   and pass `selectLanAddresses` (`BUG-002`).
+    */
+   fun isMobileWifiInterfaceCandidate(
+       candidates: List<InterfaceAddress>,
+       hasAuthoritativeConnectivityManager: Boolean
+   ): Boolean {
+       val osVerified = candidates.filter { it.osSaysWifiOrEthernet }
+       if (selectLanAddresses(osVerified).isNotEmpty()) {
+           return true
+       }
+
+       val allowedPrefixes = if (hasAuthoritativeConnectivityManager) {
+           wifiApInterfacePrefixes
+       } else {
+           preferredInterfacePrefixes
+       }
+
+       val fallbackWifiCandidates = candidates.filter { candidate ->
+           val nameLower = candidate.interfaceName.trim().lowercase()
+           allowedPrefixes.any { prefix -> nameLower.startsWith(prefix) }
+       }
+       return selectLanAddresses(fallbackWifiCandidates).isNotEmpty()
+   }
+   ```
+
+### 4.2 Platform `expect` / `actual` `isMultiplayerWifiAvailable()`
+
+1. **Common (`feature/funhouse-engine-kotlin/src/commonMain/kotlin/util/ConcurrencyHelpers.kt`):**
+   ```kotlin
+   expect fun isMultiplayerWifiAvailable(): Boolean
+   ```
+2. **Android (`feature/funhouse-engine-kotlin/src/androidMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt`):**
+   Extract a private helper `collectAndroidInterfaceCandidates(): Pair<List<InterfaceAddress>, Boolean>` from `getLanIpv4Addresses()` that returns `(candidates, cmAvailable)` where `cmAvailable = (cm != null)` (set `true` once `ConnectivityManager` is queried without throwing).
+   - Keep `getLanIpv4Addresses()` returning `selectLanAddresses(collectAndroidInterfaceCandidates().first)` (now benefiting from the expanded `excludedInterfacePrefixes`).
+   - Implement:
+     ```kotlin
+     actual fun isMultiplayerWifiAvailable(): Boolean {
+         val (candidates, cmAvailable) = collectAndroidInterfaceCandidates()
+         return com.funhouse.feature.funhouseenginekotlin.net.isMobileWifiInterfaceCandidate(
+             candidates = candidates,
+             hasAuthoritativeConnectivityManager = cmAvailable
+         )
+     }
+     ```
+   *Note on permissions:* `composeApp/src/androidMain/AndroidManifest.xml` already declares `android.permission.ACCESS_NETWORK_STATE` (line 4) and `android.permission.ACCESS_WIFI_STATE` (line 11); both are normal (install-time) permissions requiring no runtime prompt.
+3. **iOS (`feature/funhouse-engine-kotlin/src/iosMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt`):**
+   Extract a private helper `collectIosInterfaceCandidates(): List<InterfaceAddress>` from `getLanIpv4Addresses()` (using `getifaddrs`, `AF_INET`, `IFF_UP`, non-`IFF_LOOPBACK` — note `getifaddrs` only reads local NIC state and does **not** trigger the iOS Local Network permission dialog).
+   - Keep `getLanIpv4Addresses()` returning `selectLanAddresses(collectIosInterfaceCandidates())`.
+   - Implement:
+     ```kotlin
+     actual fun isMultiplayerWifiAvailable(): Boolean {
+         val candidates = collectIosInterfaceCandidates()
+         return com.funhouse.feature.funhouseenginekotlin.net.isMobileWifiInterfaceCandidate(
+             candidates = candidates,
+             hasAuthoritativeConnectivityManager = false
+         )
+     }
+     ```
+4. **Desktop (`feature/funhouse-engine-kotlin/src/desktopMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt`):**
+   ```kotlin
+   actual fun isMultiplayerWifiAvailable(): Boolean = true
+   ```
+5. **Web (`feature/funhouse-engine-kotlin/src/wasmJsMain/kotlin/com/funhouse/feature/funhouseenginekotlin/util/ConcurrencyHelpers.kt`):**
+   ```kotlin
+   actual fun isMultiplayerWifiAvailable(): Boolean = true
+   ```
+
+### 4.3 Localized Strings Across All 6 Languages
+
+Add the following 3 entries before `</resources>` in each `strings.xml` under `shared/common/src/commonMain/composeResources/` (no `%` placeholders needed, no `\'` escapes; ASD-STE100 compliant English):
+
+- **`values/strings.xml` (English):**
+  ```xml
+      <string name="mp_no_wifi_title">Wi‑Fi Not Available</string>
+      <string name="mp_no_wifi_message">Multiplayer games need a Wi‑Fi connection. Connect to Wi‑Fi and try again.</string>
+      <string name="mp_no_wifi_ok">OK</string>
+  ```
+- **`values-de/strings.xml` (German):**
+  ```xml
+      <string name="mp_no_wifi_title">WLAN nicht verfügbar</string>
+      <string name="mp_no_wifi_message">Mehrspieler-Spiele benötigen eine WLAN-Verbindung. Verbinden Sie sich mit einem WLAN und versuchen Sie es erneut.</string>
+      <string name="mp_no_wifi_ok">OK</string>
+  ```
+- **`values-es/strings.xml` (Spanish):**
+  ```xml
+      <string name="mp_no_wifi_title">Wi‑Fi no disponible</string>
+      <string name="mp_no_wifi_message">Los juegos multijugador necesitan una conexión Wi‑Fi. Conéctate a una red Wi‑Fi e inténtalo de nuevo.</string>
+      <string name="mp_no_wifi_ok">Aceptar</string>
+  ```
+- **`values-fr/strings.xml` (French):**
+  ```xml
+      <string name="mp_no_wifi_title">Wi‑Fi non disponible</string>
+      <string name="mp_no_wifi_message">Les jeux multijoueurs nécessitent une connexion Wi‑Fi. Connectez-vous au Wi‑Fi et réessayez.</string>
+      <string name="mp_no_wifi_ok">OK</string>
+  ```
+- **`values-it/strings.xml` (Italian):**
+  ```xml
+      <string name="mp_no_wifi_title">Wi‑Fi non disponibile</string>
+      <string name="mp_no_wifi_message">I giochi multigiocatore richiedono una connessione Wi‑Fi. Connettiti al Wi‑Fi e riprova.</string>
+      <string name="mp_no_wifi_ok">OK</string>
+  ```
+- **`values-pt/strings.xml` (Portuguese):**
+  ```xml
+      <string name="mp_no_wifi_title">Wi‑Fi indisponível</string>
+      <string name="mp_no_wifi_message">Os jogos multiplayer precisam de uma conexão Wi‑Fi. Conecte-se ao Wi‑Fi e tente novamente.</string>
+      <string name="mp_no_wifi_ok">OK</string>
+  ```
+
+### 4.4 `NoWifiDialog.kt` Composable
+
+Create `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/NoWifiDialog.kt`:
+
+```kotlin
+package com.gepetto.funhouse.ui.main
+
+import androidx.compose.foundation.border
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import club.gepetto.composeutils.GcTheme
+import club.gepetto.composeutils.sysBackgroundColor
+import club.gepetto.composeutils.sysForegroundColor
+import com.funhouse.shared.common.generated.resources.Res
+import com.funhouse.shared.common.generated.resources.mp_no_wifi_message
+import com.funhouse.shared.common.generated.resources.mp_no_wifi_ok
+import com.funhouse.shared.common.generated.resources.mp_no_wifi_title
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun NoWifiDialog(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val textColor = sysForegroundColor()
+    AlertDialog(
+        modifier = modifier.border(width = 2.dp, color = textColor, shape = MaterialTheme.shapes.medium),
+        containerColor = sysBackgroundColor(),
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(Res.string.mp_no_wifi_title),
+                color = textColor
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(Res.string.mp_no_wifi_message),
+                color = textColor
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(Res.string.mp_no_wifi_ok),
+                    color = textColor
+                )
+            }
+        }
+    )
+}
+
+@PreviewLightDark
+@Preview(name = "Landscape", widthDp = 800, heightDp = 480)
+@Composable
+private fun NoWifiDialogPreview() {
+    GcTheme {
+        NoWifiDialog(onDismiss = {})
+    }
+}
+```
+
+### 4.5 MVI Changes in `FunHouseIntentProcessor.kt`
+
+In `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt`:
+
+1. Import `com.funhouse.feature.funhouseenginekotlin.util.isMultiplayerWifiAvailable`.
+2. Update class header and `init` block (lines 40, 58–60):
+   ```kotlin
+   class FunHouseIntentProcessor(
+       private val wifiAvailabilityChecker: () -> Boolean = ::isMultiplayerWifiAvailable,
+       loadInitialGames: Boolean = true
+   ) : CircumIntentProcessor<FunHouseState, FunHouseIntentCommand, CircumEffect>() {
+   ```
+   and:
+   ```kotlin
+   init {
+       if (loadInitialGames) {
+           getGamesList()
+       }
+   }
+   ```
+3. Update `FunHouseState.Loaded` (lines 685–690):
+   ```kotlin
+   data class Loaded(
+       val gameList: GameList,
+       val cached: Boolean = false,
+       val gameType: GameType? = null,
+       val forceType: Boolean? = null,
+       val showNoWifiDialog: Boolean = false
+   ) : FunHouseState
+   ```
+4. Add `DismissNoWifiDialog` to `FunHouseAction` (around line 760):
+   ```kotlin
+   data object DismissNoWifiDialog : FunHouseAction
+   ```
+5. Update `is FunHouseIntentCommand.UpdateGameType` in `onIntentCommand` (lines 68–70):
+   ```kotlin
+   is FunHouseIntentCommand.UpdateGameType -> {
+       if (intent.gameType == GameType.MULTIPLAYER && !wifiAvailabilityChecker()) {
+           GcLog.d("Multiplayer menu clicked while Wi-Fi is not available")
+           val currentLoaded = state as? FunHouseState.Loaded
+           setState(
+               FunHouseState.Loaded(
+                   gameList = currentLoaded?.gameList ?: gameList,
+                   cached = currentLoaded?.cached ?: cached,
+                   gameType = currentGameType,
+                   forceType = null,
+                   showNoWifiDialog = true
+               )
+           )
+       } else {
+           currentGameType = intent.gameType
+           if (state is FunHouseState.Loaded) {
+               setState(
+                   state.copy(
+                       gameType = currentGameType,
+                       forceType = null,
+                       showNoWifiDialog = false
+                   )
+               )
+           }
+       }
+   }
+   ```
+6. Handle `FunHouseAction.DismissNoWifiDialog` in `onActionClicked`:
+   ```kotlin
+   is FunHouseAction.DismissNoWifiDialog -> {
+       if (state is FunHouseState.Loaded) {
+           setState(state.copy(showNoWifiDialog = false, forceType = null))
+       }
+   }
+   ```
+7. Safeguard `FunHouseAction.BackClicked` (around line 277) so pressing Back while `showNoWifiDialog` is true closes the dialog instead of calling `System.exit(0)`:
+   ```kotlin
+   if (state is FunHouseState.Loaded) {
+       if (state.showNoWifiDialog) {
+           setState(state.copy(showNoWifiDialog = false, forceType = null))
+           return
+       }
+       System.exit(0)
+   }
+   ```
+
+### 4.6 Home Screen Navigation Integration in `MainLoadedState.kt`
+
+In `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/MainLoadedState.kt`:
+
+1. Import `androidx.compose.runtime.key`, `com.funhouse.feature.funhouseenginekotlin.util.isMultiplayerWifiAvailable`, and `com.funhouse.shared.common.models.GameType`.
+2. Add optional parameter `isWifiAvailable: () -> Boolean = ::isMultiplayerWifiAvailable` to `MainLoadedState(...)` and add `var scaffoldResetKey by remember { mutableStateOf(0) }`.
+3. Update `onCategoryChosen` (lines 119–124):
+   ```kotlin
+   onCategoryChosen = { ch, type ->
+       showProfile = false
+       if (type == GameType.MULTIPLAYER && !isWifiAvailable()) {
+           scaffoldResetKey++
+           onIntentCommand(FunHouseIntentCommand.UpdateGameType(type))
+       } else {
+           choice = ch
+           categoryClicked = type
+           onIntentCommand(FunHouseIntentCommand.UpdateGameType(type))
+       }
+   },
+   ```
+4. Wrap `GcAdaptiveScaffold(...)` (lines 138–150) in `key(scaffoldResetKey) { ... }` so `GcAdaptiveScaffold`'s internal `rememberSaveable` destination selection index resets when a `Multip` tap is blocked (`BUG-003`), while `NavigationButtons` continues highlighting the actual active button via `currentChoice = choice`.
+5. Render `NoWifiDialog` at the bottom of `BoxWithConstraints` (after `if (showProfile) ...`):
+   ```kotlin
+   if (state.showNoWifiDialog) {
+       NoWifiDialog(
+           onDismiss = { onClickAction(FunHouseAction.DismissNoWifiDialog) }
+       )
+   }
+   ```
+
+---
+
+## 5. Testing & Verification Specification
+
+### 5.1 Engine Unit Tests (`feature/funhouse-engine-kotlin`)
+1. **`LanAddressSelectionTest.kt`:**
+   - `testMobileWifiCheckAndroidWifiOffCellularOn`: `hasAuthoritativeConnectivityManager = true` with `rmnet0` (`10.12.0.5`) and unrecognized OEM cellular `seth_lte0` / `oem_cell0` (`10.99.1.2`, `osSaysWifiOrEthernet = false`) → `assertFalse(...)`.
+   - `testMobileWifiCheckAndroidWifiConnected`: `hasAuthoritativeConnectivityManager = true` with `wlan0` (`192.168.1.20`, `osSaysWifiOrEthernet = true`) → `assertTrue(...)`.
+   - `testMobileWifiCheckAndroidHotspotAllowed`: `hasAuthoritativeConnectivityManager = true` with `ap0` (`192.168.43.1`, `osSaysWifiOrEthernet = false`) → `assertTrue(...)`.
+   - `testMobileWifiCheckIosCellularImsAndVpnExcluded`: `hasAuthoritativeConnectivityManager = false` with `pdp_ip0` (`10.40.1.2`), `ipsec0` (`10.50.0.8`), `epdg0` (`10.60.0.4`), `ppp0` (`10.70.0.2`), `utun2` (`10.8.0.2`), and `awdl0` (`192.168.5.1`) → `assertFalse(...)`, and `selectLanAddresses(...)` also returns `emptyList()`.
+   - `testMobileWifiCheckIosWifiConnectedAndLinkLocalRejected`: `hasAuthoritativeConnectivityManager = false` with `en0` (`192.168.0.7`) → `assertTrue(...)`; with only link-local `en0` (`169.254.12.34`) → `assertFalse(...)`.
+2. **`MultiplayerStringsTest.kt`:**
+   - Add `"mp_no_wifi_title"`, `"mp_no_wifi_message"`, `"mp_no_wifi_ok"` to `expectedStringKeys`.
+
+### 5.2 App MVI & Localization Unit Tests (`composeApp/src/desktopTest`)
+Create `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/MultiplayerWifiCheckTest.kt` testing:
+1. `testMultiplayerClickWithoutWifiFromHomeShowsDialogAndStaysOnHome`
+2. `testMultiplayerClickWithoutWifiFromSkillCategoryPreservesSkillCategory`
+3. `testDismissNoWifiDialogClearsFlagAndPreservesCategory`
+4. `testBackClickedWhileNoWifiDialogOpenDismissesDialogWithoutExiting`
+5. `testMultiplayerClickSucceedsAfterWifiTurnsOn`
+6. `testOtherCategoriesWorkWhenWifiUnavailable`
+7. `testDesktopIsMultiplayerWifiAvailableAlwaysTrue`
+8. `testNoWifiDialogStringsLocalizedInAllSixLanguagesWithNoRawPercent` (iterating `en`, `de`, `es`, `fr`, `it`, `pt` inside `try-finally` restoring `Locale.getDefault()`, asserting non-blank text and `assertFalse(text.contains("%"))`).
+
+---
+
+## 6. Step-by-Step Execution Checklist
+
+Work sequentially. After each step passes its verification, change `- [ ]` to `- [x]`, update **§9**, and log any issue encountered in **§10**.
+
+### Phase 0 — Baseline Verification
+- [ ] **Step 0.1:** From `~/valdetaro/FunHouse`, run `git status --short`, `git rev-parse --short HEAD`, and verify the file line counts in **§3**. Record any pre-existing uncommitted files so they are never reverted.
+
+### Phase 1 — Mobile Wi-Fi Detection & Platform Actuals (`:feature:funhouse-engine-kotlin`)
+- [ ] **Step 1.1:** Update `feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/LanAddresses.kt` with the expanded `excludedInterfacePrefixes` and `isMobileWifiInterfaceCandidate(...)` (**§4.1**).
+- [ ] **Step 1.2:** Declare `expect fun isMultiplayerWifiAvailable(): Boolean` in `feature/funhouse-engine-kotlin/src/commonMain/kotlin/util/ConcurrencyHelpers.kt` and implement all 4 `actual`s in `androidMain`, `iosMain`, `desktopMain`, and `wasmJsMain` (**§4.2**).
+- [ ] **Step 1.3:** Add the new mobile Wi-Fi candidate unit tests in `feature/funhouse-engine-kotlin/src/commonTest/kotlin/com/funhouse/funhouse_engine/LanAddressSelectionTest.kt` (**§5.1**). Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest` (and revert `shared/common/src/commonMain/composeResources/files/funhouse/funhouse_*.sav.json` if modified by existing `FunHouseEngineTest`).
+
+### Phase 2 — Localized Strings & String Validation Tests (`:shared:common` & `:feature:funhouse-engine-kotlin`)
+- [ ] **Step 2.1:** Add `mp_no_wifi_title`, `mp_no_wifi_message`, and `mp_no_wifi_ok` to all 6 `strings.xml` files (`values`, `values-de`, `values-es`, `values-fr`, `values-it`, `values-pt`) under `shared/common/src/commonMain/composeResources/` (**§4.3**).
+- [ ] **Step 2.2:** Add `"mp_no_wifi_title"`, `"mp_no_wifi_message"`, and `"mp_no_wifi_ok"` to `expectedStringKeys` in `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/MultiplayerStringsTest.kt` (**§5.1**).
+- [ ] **Step 2.3:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.MultiplayerStringsTest" --tests "com.funhouse.funhouse_engine.LanAddressSelectionTest"` and confirm 100% pass.
+
+### Phase 3 — Dialog UI & MVI Integration (`:composeApp`)
+- [ ] **Step 3.1:** Create `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/NoWifiDialog.kt` with `NoWifiDialog` and `@PreviewLightDark` + landscape previews wrapped in `GcTheme {}` (**§4.4**).
+- [ ] **Step 3.2:** Update `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` with `wifiAvailabilityChecker`, `loadInitialGames`, `Loaded.showNoWifiDialog`, `FunHouseAction.DismissNoWifiDialog`, `UpdateGameType(GameType.MULTIPLAYER)` Wi-Fi gating, and `BackClicked` dialog dismissal guard (**§4.5**).
+- [ ] **Step 3.3:** Update `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/MainLoadedState.kt` to block `choice`/`categoryClicked` switching when `!isWifiAvailable()`, wrap `GcAdaptiveScaffold` in `key(scaffoldResetKey)`, and display `NoWifiDialog` when `state.showNoWifiDialog` is true (**§4.6**).
+
+### Phase 4 — `:composeApp:desktopTest` Suite
+- [ ] **Step 4.1:** Create `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/MultiplayerWifiCheckTest.kt` covering all 8 test cases in **§5.2**.
+- [ ] **Step 4.2:** Run `./gradlew :composeApp:desktopTest` and verify both `DesktopUpdaterTest` and `MultiplayerWifiCheckTest` pass completely.
+
+### Phase 5 — Multiplatform Compilation & Hygiene Verification
+- [ ] **Step 5.1:** Compile all non-release targets across Android, Desktop, Web (`wasmJs`), and iOS (simulator + device):
+  ```bash
+  ./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs compileKotlinIosSimulatorArm64 compileKotlinIosArm64
+  ```
+- [ ] **Step 5.2:** Run the full unit test suites:
+  ```bash
+  ./gradlew :composeApp:desktopTest :feature:funhouse-engine-kotlin:desktopTest
+  ```
+  Then check `git diff shared/common/src/commonMain/composeResources/files/funhouse/` and run `git checkout -- shared/common/src/commonMain/composeResources/files/funhouse/funhouse_*.sav.json` if `FunHouseEngineTest` dirtied the tracked save fixtures.
+- [ ] **Step 5.3:** Update `.docs/HOW_IT_WORKS.md` §8 (Multiplayer) in ASD-STE100 Simplified Technical English to document the mobile Wi-Fi check on the **Multip** menu button, and run `git status --short` to verify all changes are unstaged and only expected files are touched.
+
+### Phase 6 — Manual Device/Emulator Smoke Checks & Owner Review
+- [ ] **Step 6.1 (Android emulator/device smoke check, if connected/booted):** Install debug APK (`./gradlew :composeApp:installDebug`):
+  1. Turn Wi-Fi **OFF** (keep Mobile Data ON or Airplane mode ON) → tap **Multip** → confirm `NoWifiDialog` appears, category does **not** switch to Multiplayer, **Multip** is not highlighted, and tapping **OK** returns cleanly to the current screen.
+  2. Turn Wi-Fi **ON** → tap **Multip** → confirm Multiplayer game list opens immediately.
+- [ ] **Step 6.2 (iOS device/simulator note):** Note that iOS Simulator inherits the host Mac's `en0` network interfaces; physical iPhone testing (Wi-Fi OFF in Settings while Cellular is ON → tap **Multip** → `NoWifiDialog` shown; Wi-Fi ON → tap **Multip** → Multiplayer game list opens) can be run via `./run-on-device.sh` when an iPhone is connected.
+- [ ] **Step 6.3 (Handoff to Owner):** Update the **Status** header at line 3 and **§9**, leave all edits unstaged (`git status`), and report readiness for owner review (owner ticks `.agents/TODO.txt` and commits when satisfied).
+
+---
+
+## 7. Quick Reference Verification Commands
+
+Run all commands from `~/valdetaro/FunHouse`:
+
+| Check | Command |
+| :--- | :--- |
+| Fast targeted tests | `./gradlew :composeApp:desktopTest :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.LanAddressSelectionTest" --tests "com.funhouse.funhouse_engine.MultiplayerStringsTest"` |
+| All unit tests | `./gradlew :composeApp:desktopTest :feature:funhouse-engine-kotlin:desktopTest` |
+| Compile Android + Desktop + Web | `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` |
+| Compile iOS (Simulator + Device) | `./gradlew compileKotlinIosSimulatorArm64 compileKotlinIosArm64` |
+| Revert engine test `.sav.json` side effects | `git checkout -- shared/common/src/commonMain/composeResources/files/funhouse/funhouse_*.sav.json` |
+| Inspect unstaged diff | `git status --short && git diff --stat` |
+
+---
+
+## 8. Risks & Edge Cases Accounted For
+
+1. **Android Wi-Fi OFF + Mobile Data ON on non-Qualcomm chipsets (`BUG-001`):** Handled by making `ConnectivityManager` (`TRANSPORT_WIFI` / `TRANSPORT_ETHERNET`) authoritative on Android and restricting `NetworkInterface` fallback to explicit Wi-Fi/AP interface prefixes (`wlan*`, `wifi*`, `wl*`, `swlan*`, `ap*`).
+2. **Android Wi-Fi Hotspot mode (`ap0` / `swlan0`):** Preserved — when one phone creates a local Wi-Fi hotspot for nearby friends to connect and play FunHouse together, `ap*`/`wlan*`/`swlan*` is up with a private IPv4 (`192.168.43.1`), so `isMobileWifiInterfaceCandidate` returns `true`.
+3. **iOS Wi-Fi OFF + Cellular IMS/VoLTE `ipsec0` active (`BUG-002`):** Handled by excluding `ipsec*`, `ppp*`, `epdg*` in `LanAddresses.kt` and requiring BSD `en*` Wi-Fi/Ethernet interfaces on iOS.
+4. **iOS Local Network permission prompt timing:** `getifaddrs` only inspects the device's own network interfaces and does **not** trigger Apple's `NSLocalNetworkUsageDescription` prompt; the prompt continues to prewarm only when entering `MultiplayerLobby` (`prewarmLocalNetworkPermission()`).
+5. **Desktop & Web (`wasmJs`) unaffected:** `isMultiplayerWifiAvailable()` is hardcoded `true` on `desktopMain` and `wasmJsMain` per owner instruction.
+6. **Android system Back button while dialog is open:** Guarded in both `AlertDialog(onDismissRequest = ...)` and `FunHouseIntentProcessor` (`BackClicked`) so `System.exit(0)` is never triggered by dismissing the dialog.
+
+---
+
+## 9. Change & Progress Log
+
+| Date | Rev | Agent / Author | Summary of Changes |
+| :--- | :---: | :--- | :--- |
+| 2026-12-09 | 1 | Planning agent | Created initial living execution plan after auditing `FunHouse` at commit `2ddbdb7` (`2.1.69`, code `169`) and confirming mobile-only scope, `AlertDialog` UX, and `.agents/MULTIPLAYER_WIFI_CHECK_PLAN.md` path with the owner. Documented `BUG-001`, `BUG-002`, and `BUG-003` uncovered during audit. No application code modified yet. |
+
+---
+
+## 10. Bug & Issue Tracker
+
+Log every bug, compile error, test failure, or platform quirk discovered during planning or execution here (even if fixed immediately).
+
+| ID | Phase / Step | Symptom | Root Cause | Fix / Mitigation | Files Affected | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **BUG-001** | Plan Audit (Rev 1) | On Android with Wi-Fi OFF and Mobile Data ON, an OEM cellular interface not starting with `rmnet`/`ccmni`/`pdp` (e.g. `seth_lte0`, `qmi0`, `rev_rmnet0`) could pass `selectLanAddresses` and falsely report Wi-Fi as available. | `androidMain` `getLanIpv4Addresses()` ran `NetworkInterface.getNetworkInterfaces()` for all active interfaces unconditionally even after `ConnectivityManager` found zero `TRANSPORT_WIFI`/`TRANSPORT_ETHERNET` networks. | Add `seth_lte`, `qmi`, `rev_rmnet`, `epdg` to `excludedInterfacePrefixes` and add `isMobileWifiInterfaceCandidate(..., hasAuthoritativeConnectivityManager = cm != null)` restricting Android's non-`ConnectivityManager` fallback to explicit Wi-Fi/AP prefixes (`wlan*`, `wifi*`, `wl*`, `swlan*`, `ap*`). | `LanAddresses.kt`, `androidMain/.../ConcurrencyHelpers.kt` | Planned (Steps 1.1–1.2) |
+| **BUG-002** | Plan Audit (Rev 1) | On iOS (iPhone/iPad) with Wi-Fi OFF and Cellular ON, `ipsec0`/`ipsec1` (carrier VoLTE/IMS tunnel or IKEv2 VPN) or `ppp0` can remain `IFF_UP` with a private `10.x.x.x` IPv4 address and falsely pass `selectLanAddresses`. | `"ipsec"`, `"ppp"`, and `"epdg"` were not in `excludedInterfacePrefixes` in `LanAddresses.kt`, and iOS did not require `en*` Wi-Fi/Ethernet prefix for mobile Wi-Fi checks. | Add `"ipsec"`, `"ppp"`, `"epdg"` to `excludedInterfacePrefixes` and require `preferredInterfacePrefixes` (`en*` on iOS) in `isMobileWifiInterfaceCandidate(..., hasAuthoritativeConnectivityManager = false)`. | `LanAddresses.kt`, `iosMain/.../ConcurrencyHelpers.kt` | Planned (Steps 1.1–1.2) |
+| **BUG-003** | Plan Audit (Rev 1) | Tapping the outer Material3 navigation pill area of the **Multip** button when Wi-Fi is unavailable can leave **Multip** visually highlighted in the navigation bar/rail even when `MainLoadedState` refuses to switch `categoryClicked`. | `GcAdaptiveScaffold` (`gepetto-utils`) stores `val currentDestinationChoice = rememberSaveable { mutableStateOf(-1) }` internally and sets `currentDestinationChoice.value = index` inside `NavigationSuiteScaffold`'s `item(onClick = ...)` before calling `gcButton.onClick`. | Wrap `GcAdaptiveScaffold` in `key(scaffoldResetKey)` in `MainLoadedState.kt` and increment `scaffoldResetKey` whenever a `GameType.MULTIPLAYER` click is blocked by `!isWifiAvailable()`, resetting the internal state cleanly without editing `gepetto-utils`. | `MainLoadedState.kt` | Planned (Step 3.3) |

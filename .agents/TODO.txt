@@ -1,4 +1,4 @@
-[ ] when users click on the multiplayer menu button, if WIFI is not available, let them know the can't play
+[ ] when users click on the multiplayer menu button, if WIFI is not available, let them know the can't play (plan: .agents/MULTIPLAYER_WIFI_CHECK_PLAN.md)
 [x] migrate to JDK 21
 [x] support iOS
 [x] remove tetric from iOS distribution
