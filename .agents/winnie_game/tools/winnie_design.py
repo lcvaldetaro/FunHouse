@@ -107,11 +107,15 @@ GOALS = {
 }
 
 RESERVED = set("""n s e w look get drop dig open close unlock read load save start turn take leave restore help
-inventory where enter quit north south east west in out up down sw se nw ne score ask list grab initialize kill
-fight arrest repair fix battle move go inside outside goal goals players places the an a on of off from to heavy
-golden iron plastic wooden small old yellow ancient name names game yes no am i exit vocabulary please""".split())
+inventory where enter quit north south east west in out up down sw se nw ne southwest southeast northwest northeast
+score ask list grab initialize kill fight arrest repair fix battle move go inside outside goal goals players places
+the an a on of off from to heavy golden iron plastic wooden small old yellow ancient name names game yes no am i exit
+vocabulary please""".split())
 
-ALIASES = {"north": "n", "south": "s", "east": "e", "west": "w"}
+ALIASES = {
+    "north": "n", "south": "s", "east": "e", "west": "w",
+    "southwest": "sw", "southeast": "se", "northwest": "nw", "northeast": "ne",
+}
 
 # Route from each start place to the hub (Pooh's House). No gets on the way.
 ROUTE_TO_HUB = {

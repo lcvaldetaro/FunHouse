@@ -71,11 +71,12 @@ class WinnieGameTest {
         val reservedWords = setOf(
             "n", "s", "e", "w", "look", "get", "drop", "dig", "open", "close", "unlock", "read", "load", "save",
             "start", "turn", "take", "leave", "restore", "help", "inventory", "where", "enter", "quit", "north",
-            "south", "east", "west", "in", "out", "up", "down", "sw", "se", "nw", "ne", "score", "ask", "list",
-            "grab", "initialize", "kill", "fight", "arrest", "repair", "fix", "battle", "move", "go", "inside",
-            "outside", "goal", "goals", "players", "places", "the", "an", "a", "on", "of", "off", "from", "to",
-            "heavy", "golden", "iron", "plastic", "wooden", "small", "old", "yellow", "ancient", "name", "names",
-            "game", "yes", "no", "am", "i", "exit", "vocabulary", "please"
+            "south", "east", "west", "in", "out", "up", "down", "sw", "se", "nw", "ne", "southwest", "southeast",
+            "northwest", "northeast", "score", "ask", "list", "grab", "initialize", "kill", "fight", "arrest",
+            "repair", "fix", "battle", "move", "go", "inside", "outside", "goal", "goals", "players", "places",
+            "the", "an", "a", "on", "of", "off", "from", "to", "heavy", "golden", "iron", "plastic", "wooden",
+            "small", "old", "yellow", "ancient", "name", "names", "game", "yes", "no", "am", "i", "exit",
+            "vocabulary", "please"
         )
         val nicknames = objects.values.map { it.nickname.lowercase() }
         assertEquals(nicknames.size, nicknames.toSet().size, "object nicknames must be unique")
@@ -143,8 +144,8 @@ class WinnieGameTest {
         init {
             engine.isUnitTest = true
             engine.registerTerminalCallback(object : TerminalDataCallback {
-                override fun onNewTerminalDataReceived(data: String) {
-                    output.append(data)
+                override fun onNewTerminalDataReceived(newData: String) {
+                    output.append(newData)
                 }
             })
         }
@@ -318,9 +319,11 @@ class WinnieGameTest {
 
     @Test
     fun testLarchSpinneyGoesRound() {
-        val transcript = play(listOf("s", "sw", "n", "e", "s", "w", "ne"))
+        val transcript = play(listOf("s", "southwest", "n", "e", "s", "w", "northeast", "southeast", "go northwest"))
+        parserErrors.forEach { assertFalse(transcript.contains(it), "'$it' in transcript:\n$transcript") }
         assertEquals(5, Regex("You are in the Larch Spinney").findAll(transcript).count(), transcript)
-        assertTrue(transcript.trimEnd().contains("You are at Pooh's Thoughtful Spot"), transcript)
+        assertTrue(transcript.contains("You are at the Foot of the Bee Tree"), transcript)
+        assertTrue(transcript.trimEnd().endsWith("You are at Pooh's Thoughtful Spot\n>") || transcript.trimEnd().contains("You are at Pooh's Thoughtful Spot"), transcript)
         assertFalse(transcript.contains("in the in "), transcript)
         assertFalse(transcript.contains("You cannot go in that direction"), transcript)
     }
