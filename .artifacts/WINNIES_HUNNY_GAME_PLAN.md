@@ -31,7 +31,7 @@ with `~`. Run all shell commands from `~/valdetaro/FunHouse`.
    LaTeX.
 6. If you must change the design (texts, map, objects, missions), read §10 first.
 
-### Attachments (`../.agents/winnie_game`)
+### Attachments (`winnie_game`)
 
 All files below are verified. Copy them, do not type them again.
 
@@ -115,7 +115,7 @@ Out of scope:
 | Q1 | Filename of the menu icon. Put it in `../shared/common/src/commonMain/composeResources/drawable`. Recommended: a 1024 × 1024 PNG, quantized to 256 colours (§6.3). The icon must be the owner's own design: no copy of E. H. Shepard's drawings and no Disney look (§4). | Owner | Answered 2026-12-09: first "use the default icon for now", then the owner gave the file: **`willies_hunny.png`** (1024 × 1024, RGBA with no transparent pixel, 646 KB, committed in `3131d43`). Resource name `willies_hunny`. Phase 4 is unblocked. |
 | Q2 | When to release? The text is free in the UK and the EU only from 1 January 2027 (§4). Options: (a) no release of a build that contains this game before 1 January 2027; (b) release earlier. | Owner | Answered 2026-12-09: **(a)**, "It won't be released till 2027" (D7). It does not block Phases 0-6. |
 | Q3 | Trademarks. Disney holds trademarks for the name "Winnie the Pooh" in many classes and countries (not checked one by one). The title "Winnie's Hunny" uses "Winnie" and Milne's spelling "HUNNY". Options: (a) keep the title; (b) do a trademark search before release (UK IPO, EUIPO, USPTO) for "WINNIE", "POOH" and "HUNNY" in class 9 (software) and class 41 (games online); (c) change the title. | Owner | Answered 2026-12-09: "ok" to the recommendation: **(a) keep the title and (b) do the trademark search before release** (D9, step 7.4). This plan is not legal advice. |
-| Q4 | Keep `../.agents/winnie_game` after the work is done? | Owner | Default as for Peter: when the plan is done with success, **ask the owner to confirm, then delete `../.agents/winnie_game/drafts`** with `rm -rf .agents/winnie_game/drafts` (never `git rm`). Keep `tools/`. |
+| Q4 | Keep `winnie_game` after the work is done? | Owner | Default as for Peter: when the plan is done with success, **ask the owner to confirm, then delete `winnie_game`** with `rm -rf .agents/winnie_game/drafts` (never `git rm`). Keep `tools/`. |
 
 ---
 
@@ -569,7 +569,7 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 
 ### Phase 0: Baseline
 - [x] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-09 the base is commit `27190c8` on `main` (Rev 5
-  of this plan, `../.agents/winnie_game`, `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png`
+  of this plan, `winnie_game`, `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png`
       are committed; no app code changed after `3131d43`). Leave the `unused_drawables/` files alone. If `git status`
       shows any uncommitted owner edits, record and **preserve** them: never revert them. If HEAD is newer than
       `27190c8`, run `git diff --stat 27190c8 HEAD`. If a file of §6.2 or §6.5 changed, run `git apply --check` (§6.2)
@@ -577,7 +577,7 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 - [x] 0.2 `python3 -B .agents/winnie_game/tools/winnie_design.py` prints
       `OK: 24 places, 49 objects, 10 goals; all routes and walkthroughs pass`.
       `python3 -B .agents/winnie_game/tools/winnie_content.py` prints `OK: … (3992 words)` and must not change the
-      drafts (compare hashes before and after). Make sure `.agents/winnie_game/tools/__pycache__` does not exist.
+  drafts (compare hashes before and after). Make sure `winnie_game` does not exist.
 - [x] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 82 tests in 9 classes,
       all pass. Restore the `.sav.json` files (§3, fact 14).
 - [x] 0.4 Add the Active plan line to `../.agents/AGENTS.md` (§6.5).
@@ -648,13 +648,13 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
       - When you are done, close the window (or stop the Gradle task), then restore the `.sav.json` files.
 - [x] 6.5 Remove the `Active plan:` line from `../.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the files in §6 (including `M shared/common/src/commonMain/composeResources/drawable/willies_hunny.png`),
-  this plan, `.agents/winnie_game/` and any baseline edits recorded in 0.1. Nothing is staged
+  this plan, `winnie_game` and any baseline edits recorded in 0.1. Nothing is staged
   (`git diff --cached --name-only` is empty).
 - [x] 6.6 Update the status header and §11. Tell the owner what is ready to review.
 - [ ] 6.7 Only when every step above is done with success (Phase 4 included, and 6.4 also when the owner does it as
   step 7.6): ask the owner to confirm (Q4), then
-  delete `../.agents/winnie_game/drafts` with `rm -rf .agents/winnie_game/drafts` (**never `git rm`**, which stages
-  deletions in the git index). Keep `.agents/winnie_game/tools/`. Because `926c1d3`, `3131d43`, `62b9276` and
+  delete `winnie_game` with `rm -rf .agents/winnie_game/drafts` (**never `git rm`**, which stages
+  deletions in the git index). Keep `winnie_game`. Because `926c1d3`, `3131d43`, `62b9276` and
       `27190c8` committed `drafts/`, `git status --short` will show 9 unstaged `D .agents/winnie_game/drafts/...` lines; leave them
   unstaged for the owner. Note the deletion in §11. After this, the §6 "Attachments" paths under `drafts/` are
   history: the files in the app are the source, and `tools/winnie_content.py` writes a new `drafts/` folder only if
@@ -753,7 +753,7 @@ note it in §11.
 
 | Rev | Date | Change |
 | :- | :--- | :--- |
-| 1 | 2026-12-09 | Plan created after the owner asked for the plot and then said "write the plan" (D3). Design, texts and drafts made with the tools of `../.agents/winnie_game/tools` (copied from the Peter tools). Design verified on desktop in a throwaway git worktree (§8): 17/17 Winnie tests, 85/85 engine tests, desktop compile. The worktree was removed. No app file changed. Rights checked (§4). |
+| 1 | 2026-12-09 | Plan created after the owner asked for the plot and then said "write the plan" (D3). Design, texts and drafts made with the tools of `winnie_game` (copied from the Peter tools). Design verified on desktop in a throwaway git worktree (§8): 17/17 Winnie tests, 85/85 engine tests, desktop compile. The worktree was removed. No app file changed. Rights checked (§4). |
 | 2 | 2026-12-09 | Plan moved from `` to `.agents/` (owner instruction, D6); the Active plan line and the TODO line now name `WINNIES_HUNNY_GAME_PLAN.md`. Owner answers recorded: Q1 default icon for now (D8), Q2 no release before 2027 (D7), Q3 keep the title and do a trademark search before release (D9). Status header, Phase 4, steps 6.4, 6.7, 7.4, 7.5 and §9 updated. |
 | 3 | 2026-12-09 | Q1 answered: the icon is `willies_hunny.png` (D8). §6.3 and Phase 4 made concrete (256 colours: 646 KB → about 286 KB; no transparent pixel); 4.0 and 7.1 ticked; `drafts/WINNIE_GUIDE.md` names the icon. Rebased on `926c1d3`: commit `0b785f7` added the *Robin Hood* engine game, so the old `wiring.patch` no longer applied. New `wiring.patch` inserts every Winnie line after the Robin Hood lines; `git apply --check` passes. §6.2, §6.5 (line numbers and counts; HOW_IT_WORKS lines 16-17 and 114 are still stale from Robin Hood), Phase 0.1, 0.3, 3.3, 5.7, 6.1, 6.4 and 6.7 updated. Verification run 2 (§8): 99/99 engine tests, desktop compile with the icon. |
 | 4 | 2026-12-09 | Plan review and baseline sync to commit `3131d43` (`update icon`, where `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png` are already committed): updated Status header, Q1, Phase 0.1, 4.1, 6.5 and 6.7 (noting `rm -rf .agents/winnie_game/drafts` leaves 9 unstaged `D` lines); added the 4 full-word diagonal parser synonyms (`southwest`, `southeast`, `northwest`, `northeast` → `sw`, `se`, `nw`, `ne`; D10) to `GengameKotlin.kt` in §6.2 and `drafts/wiring.patch`, added them to `RESERVED` / `ALIASES` in `tools/winnie_design.py` and `drafts/WinnieGameTest.kt`, and tested them in `testLarchSpinneyGoesRound`; fixed `TerminalDataCallback` parameter name `newData` in `drafts/WinnieGameTest.kt`; normalized all `..` paths in the plan to repo-root paths with explicit `cp` commands in Phases 1.1, 3.1 and 5.1; clarified exact Desktop UI locations in Phase 6.4 (**Adventure** + **Multiplayer** categories, navigation rail/bar **Help (`?`)** and **About** buttons, Home **Info** screen). Verification run 3 (§8): 17/17 Winnie tests, 99/99 engine tests. |

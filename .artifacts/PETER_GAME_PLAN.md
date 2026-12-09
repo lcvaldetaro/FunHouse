@@ -4,7 +4,7 @@
 data files, code wiring, 16 Peter tests (68/68 engine tests), quantized `peter_pan_portrait.png` (280 KB) +
 `GameImageMapper`, docs/about pages, and Android/Desktop/WasmJs/iOS Simulator compilation all pass.
 Remaining before commit: **6.4** (interactive desktop `./gradlew :composeApp:run` check), **6.7** (owner confirms
-deletion of `../.agents/peter_game/drafts`), and **Phase 7** (owner web tests, Q2 decision, version bump, commit).
+deletion of `peter_game`), and **Phase 7** (owner web tests, Q2 decision, version bump, commit).
 
 **Icon:** changed by the owner to `peter_pan_pipes.png` (256-colour PNG). Phase 4 is complete.
 **Rights:** Q2 (UK royalty right of Great Ormond Street Hospital) stays at default option (a) for now (confirmed by
@@ -31,7 +31,7 @@ with `~`.
    LaTeX.
 6. If you must change the design (texts, map, objects, missions), read §10 first.
 
-### Attachments (`../.agents/peter_game`)
+### Attachments (`peter_game`)
 
 All files below are verified. Copy them, do not type them again.
 
@@ -106,7 +106,7 @@ Out of scope:
 | :- | :--- | :--- | :--- |
 | Q1 | Filename of the menu icon. | Owner | Answered 2026-12-08: `peter_pan_portrait.png`, then changed by the owner to `peter_pan_pipes.png` (D6). |
 | Q2 | What to do about the UK royalty right of Great Ormond Street Hospital (GOSH)? Facts in §4.1. The right is UK only and gives money, not a veto. The hospital says it covers the novels too, and it lists stage, publications, ebooks, radio, TV and films, but not games. It is not clear if a game app in the UK must pay. Options: (a) do nothing; (b) ask GOSH's agent before the app with Peter is released in the UK; (c) also thank GOSH in the about pages (goodwill only, it does not settle a royalty). | Owner | Open (kept at default **(a)** for now, confirmed by the owner on 2026-12-08; does not block Phases 0-6). No text about GOSH. This plan is not legal advice. 2026-12-08: the owner asked if it helps not to use the name "Peter Pan" (in the title, or even in the story). Answer: no. The royalty right follows the content (the play, a substantial part of it, or an adaptation of it), not the name. The name matters for trademarks only, and the title is already "Peter" (D3). See §4.1. |
-| Q3 | Keep `../.agents/peter_game` after the work is done? | Owner | Answered 2026-12-08: when the plan is done with success, **ask the owner to confirm, then delete `../.agents/peter_game/drafts`** with `rm -rf` (never `git rm`, so nothing is staged; step 6.7). Keep `tools/`. |
+| Q3 | Keep `peter_game` after the work is done? | Owner | Answered 2026-12-08: when the plan is done with success, **ask the owner to confirm, then delete `peter_game`** with `rm -rf` (never `git rm`, so nothing is staged; step 6.7). Keep `tools/`. |
 | Q4 | Make the icon smaller? It is 670 KB; the Pinocchio badge is 260 KB at the same 1024 × 1024. A 256-colour copy (§6.3, step 1) is 279 KB and looks the same (tested on a scratch copy on 2026-12-08). | Owner | Answered 2026-12-08: **yes**, use 256 colours (step 4.1). |
 | Q5 | Four more new images are in the drawable folder: `peter_pan_hovering.png` (348 KB), `peter_pan_pipes.png` (483 KB), `peter_pan_ship.png` (677 KB), `peter_pan_soaring.png` (490 KB). Nothing uses them. Compose puts every file of that folder into every app build (about 2 MB more). Keep them for later use, or move them out? | Owner | Answered 2026-12-08: do nothing in this plan. The owner added a separate task in `../.agents/TODO.txt` to audit unused drawables across the app. The agent touches only `peter_pan_portrait.png`. |
 | Q6 | The website of the hospital's charity says "Neverland" is its registered trademark (countries and classes not given). The game uses "the Neverland" (the book's name) about 25 times: place 16 "on the Coral Shore of the Neverland", other place, object and mission texts, `peter.md`, the master description in `peter.csv`, and the game-list description in `Utils.kt` and `peter.json`. Options: (a) keep all; (b) keep it in the story texts, but take it out of the game-list description, which is the text people see before they play; (c) replace it everywhere (large text change; tests and guide change too). | Owner | Answered 2026-12-08: **(b)**. The game-list description in `defaultPeterGame`, `defaultPeterGameSingle` (§6.2, `drafts/wiring.patch`) and `drafts/peter.json` is now: "From J. M. Barrie's 1911 book: fly from a London nursery, sew on a lost shadow, save Tiger Lily, find a mother for the Lost Boys and beat Captain Hook on the Jolly Roger." The story texts keep "the Neverland". |
@@ -602,13 +602,13 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 
 ### Phase 0: Baseline
 - [x] 0.1 `git status --short` in `~/valdetaro/FunHouse`. Commit `16e2975` on `main` tracks `PETER_GAME_PLAN.md`,
-      `.agents/peter_game/` and the five `peter_pan_*.png` images in `shared/common/src/commonMain/composeResources/drawable/`,
+      `peter_game` and the five `peter_pan_*.png` images in `shared/common/src/commonMain/composeResources/drawable/`,
   and `1a82512` tracks the *Steam Boat* rename and `.agents/TODO.txt` `Build:` block. Record any pre-existing
   uncommitted owner edits and **preserve** them: never revert them, and keep `.agents/TODO.txt`'s top `Build:` lines intact in step 5.6.
 - [x] 0.2 `python3 -B .agents/peter_game/tools/peter_design.py` prints
       `OK: 39 places, 64 objects, 9 goals; all routes and walkthroughs pass`.
       `python3 -B .agents/peter_game/tools/peter_content.py` prints `OK: … (4930 words)` and must not change the drafts
-      (compare hashes before and after). Make sure `.agents/peter_game/tools/__pycache__` does not exist.
+  (compare hashes before and after). Make sure `peter_game` does not exist.
 - [x] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 52 tests in 7 classes,
       all pass. Restore the `.sav.json` files (§3, fact 14).
 - [x] 0.4 Replace line 5 (`Active plan: …`) in `../.agents/AGENTS.md` with the `PETER_GAME_PLAN.md` Active plan line (§6.5).
@@ -661,8 +661,8 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
   staged (`git diff --cached --name-only` is empty).
 - [x] 6.6 Update the status header and §11. Tell the owner what is ready to review.
 - [ ] 6.7 Only when every step above is done with success (Phase 4 included): ask the owner to confirm, then
-  delete `../.agents/peter_game/drafts` with `rm -rf .agents/peter_game/drafts` (**never `git rm`**, which stages
-  deletions in the git index; Q3). Keep `.agents/peter_game/tools/`. Because `16e2975` committed `drafts/`,
+  delete `peter_game` with `rm -rf .agents/peter_game/drafts` (**never `git rm`**, which stages
+  deletions in the git index; Q3). Keep `peter_game`. Because `16e2975` committed `drafts/`,
       `git status --short` will show 9 unstaged `D .agents/peter_game/drafts/...` lines; leave them unstaged for the
   owner. Note the deletion in §11. After this, the §6 "Attachments" paths under `drafts/` are history: the files
   in the app are the source, and `tools/peter_content.py` writes a new `drafts/` folder only if you run it.

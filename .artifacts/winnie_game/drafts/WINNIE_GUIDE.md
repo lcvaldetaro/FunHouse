@@ -11,7 +11,7 @@ The player is Pooh. His honey cupboard is empty, all but one jar. Each mission h
 text the friend says thank you with a jar of hunny. The party mission ends with a full cupboard. In the multi-player
 version, every player is a Pooh in the same Forest.
 
-Data files (in `shared/common/src/commonMain/composeResources/files`):
+Data files (in `../../../shared/common/src/commonMain/composeResources/files`):
 
 | File | Content |
 | :--- | :--- |

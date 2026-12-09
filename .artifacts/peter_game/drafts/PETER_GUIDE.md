@@ -11,7 +11,7 @@ or pictures of her people.
 The player is a London child who stayed awake on the night Peter Pan came back for his shadow. In the
 multi-player version, every player is one of the children who fly to the Neverland.
 
-Data files (in `shared/common/src/commonMain/composeResources/files`):
+Data files (in `../../../shared/common/src/commonMain/composeResources/files`):
 
 | File | Content |
 | :--- | :--- |
