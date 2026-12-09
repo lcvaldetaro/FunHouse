@@ -19,7 +19,7 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 
 ## Urheberrechte für Spiel-Engines und Spiele
 
-* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter & Robin Hood Game Engine**
+* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood & Winnie's Hunny Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Alle Rechte vorbehalten.*
@@ -47,6 +47,10 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 * **Das Spiel "Robin Hood"**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Robin Hood, Little John und die anderen Figuren stammen aus den mittelalterlichen Robin-Hood-Balladen und dem Buch "Die lustigen Abenteuer des Robin Hood" (1883) von Howard Pyle, die gemeinfrei sind. Dieses Spiel wurde von keiner Film-, Fernseh- oder Spielefirma hergestellt, genehmigt oder gesponsert.*
+
+* **Das Spiel "Winnie's Hunny"**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Pooh, Piglet und die anderen Figuren stammen aus den Büchern "Winnie-the-Pooh" (1926) und "The House at Pooh Corner" (1928) von A. A. Milne, die gemeinfrei sind. Das Spiel verwendet nicht die Zeichnungen von E. H. Shepard. Dieses Spiel wurde nicht von The Walt Disney Company hergestellt, genehmigt oder gesponsert.*
 
 * **Das Spiel "Lost Island"**
   * *Gemeinfrei.*

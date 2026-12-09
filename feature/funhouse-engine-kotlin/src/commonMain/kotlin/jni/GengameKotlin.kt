@@ -65,7 +65,8 @@ class GengameKotlin : BaseKotlinGame() {
         "NW", "NE", "SCORE", "ASK", "LIST",
         "GRAB", "INITIALIZE", "KILL", "FIGHT", "ARREST",
         "REPAIR", "FIX", "BATTLE", "MOVE", "GO",
-        "INSIDE", "OUTSIDE", "GOAL", "GOALS", "PLAYERS", "PLACES"
+        "INSIDE", "OUTSIDE", "GOAL", "GOALS", "PLAYERS", "PLACES",
+        "SOUTHWEST", "SOUTHEAST", "NORTHWEST", "NORTHEAST"
     )
 
     private val conjuTable = arrayOf(
@@ -483,6 +484,7 @@ class GengameKotlin : BaseKotlinGame() {
                 "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
                 "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
                 "robinhood", "robinhoodsingle" -> "Robin Hood: Outlaws of Sherwood\nVersion 1.0\nFrom the old ballads and the 1883 book by Howard Pyle."
+                "winnie", "winniesingle" -> "Winnie's Hunny\nVersion 1.0\nFrom the books by A. A. Milne."
                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
             }
             myPrintf("%s\n", about)
@@ -1109,7 +1111,7 @@ class GengameKotlin : BaseKotlinGame() {
             "To repeat a description of a room, say 'look'.\n" +
             "To check the score, say 'score'. To quit say 'quit'.\n\n" +
             "Available commands:\n" +
-            "N, S, E, W, LOOK, GET, DROP, DIG, OPEN, CLOSE, UNLOCK, READ, LOAD, SAVE, START, TURN, TAKE, LEAVE, RESTORE, ?, HELP, INVENTORY, WHERE, ENTER, QUIT, NORTH, SOUTH, EAST, WEST, IN, OUT, UP, DOWN, SW, SE, NW, NE, SCORE, ASK, LIST, GRAB, INITIALIZE, KILL, FIGHT, ARREST, REPAIR, FIX, BATTLE, MOVE, GO, INSIDE, OUTSIDE, GOAL, GOALS, PLAYERS, PLACES\n"
+            "N, S, E, W, LOOK, GET, DROP, DIG, OPEN, CLOSE, UNLOCK, READ, LOAD, SAVE, START, TURN, TAKE, LEAVE, RESTORE, ?, HELP, INVENTORY, WHERE, ENTER, QUIT, NORTH, SOUTH, EAST, WEST, IN, OUT, UP, DOWN, SW, SE, NW, NE, SOUTHWEST, SOUTHEAST, NORTHWEST, NORTHEAST, SCORE, ASK, LIST, GRAB, INITIALIZE, KILL, FIGHT, ARREST, REPAIR, FIX, BATTLE, MOVE, GO, INSIDE, OUTSIDE, GOAL, GOALS, PLAYERS, PLACES\n"
         )
     }
 
@@ -1202,6 +1204,10 @@ class GengameKotlin : BaseKotlinGame() {
             51 -> 30     // inside -> in
             52 -> 31     // outside -> out
             54 -> 53     // goals -> goal
+            57 -> 34     // southwest -> sw
+            58 -> 35     // southeast -> se
+            59 -> 36     // northwest -> nw
+            60 -> 37     // northeast -> ne
             else -> v
         }
     }

@@ -1,0 +1,112 @@
+{
+  "gameName": "winnie",
+  "nickName": "winnie",
+  "library": "gepetto.gensrv",
+  "title": "Winnie's Hunny",
+  "menuTitle": "Winnie's Hunny",
+  "description": "From A. A. Milne's books of 1926 and 1928: help Pooh fill his empty honey cupboard. Rescue Piglet from the flood, find the North Pole, give Eeyore a happy birthday and find out what Tiggers like.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Time for a little something!",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    11,
+    14,
+    21
+  ],
+  "saveFilePrefix": "winnie",
+  "mainGameFile": {
+    "fileName": "winnie.csv"
+  },
+  "placesFile": {
+    "fileName": "winnieplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "winnieobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "winniegoals.csv"
+  },
+  "helpFile": {
+    "fileName": "winnie.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

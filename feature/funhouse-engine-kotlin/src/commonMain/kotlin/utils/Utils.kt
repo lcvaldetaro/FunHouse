@@ -72,6 +72,14 @@ fun installFiles() {
         installFile("robinhoodplaces.csv")
         installFile("robinhood.md")
 
+        // winnie
+        installFile("winnie.json")
+        installFile("winnie.csv")
+        installFile("winniegoals.csv")
+        installFile("winnieobjects.csv")
+        installFile("winnieplaces.csv")
+        installFile("winnie.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -86,6 +94,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "pinocchio", "pinocchiosingle" -> GameGenre.ADVENTURE
         "peter", "petersingle" -> GameGenre.ADVENTURE
         "robinhood", "robinhoodsingle" -> GameGenre.ADVENTURE
+        "winnie", "winniesingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -497,6 +506,61 @@ val defaultRobinHoodGameSingle = Game(
     objectsFile = DownloadableFile("robinhoodobjects.csv"),
     goalsFile = DownloadableFile("robinhoodgoals.csv"),
     helpFile = DownloadableFile("robinhood.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultWinnieGame = Game(
+    gameName = "winnie",
+    nickName = "winnie",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "winnie",
+    title = "Winnie's Hunny\nMulti Player",
+    menuTitle = "Winnie's Hunny",
+    greeting = "Time for a little something!",
+    description = "From A. A. Milne's books of 1926 and 1928: help Pooh fill his empty honey cupboard. Rescue Piglet from the flood, find the North Pole, give Eeyore a happy birthday and find out what Tiggers like.",
+    version = "1.0",
+    about = "Winnie's Hunny\nFrom the 1926 and 1928 books by A. A. Milne.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 11, 14, 21),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("winnie.csv"),
+    placesFile = DownloadableFile("winnieplaces.csv"),
+    objectsFile = DownloadableFile("winnieobjects.csv"),
+    goalsFile = DownloadableFile("winniegoals.csv"),
+    helpFile = DownloadableFile("winnie.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultWinnieGameSingle = Game(
+    gameName = "winniesingle",
+    nickName = "winniesingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "winniesingle",
+    title = "Winnie's Hunny\nSingle Player",
+    menuTitle = "Winnie's Hunny",
+    greeting = "Time for a little something!",
+    description = "From A. A. Milne's books of 1926 and 1928: help Pooh fill his empty honey cupboard. Rescue Piglet from the flood, find the North Pole, give Eeyore a happy birthday and find out what Tiggers like.",
+    version = "1.0",
+    about = "Winnie's Hunny\nFrom the 1926 and 1928 books by A. A. Milne.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 11, 14, 21),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("winnie.csv"),
+    placesFile = DownloadableFile("winnieplaces.csv"),
+    objectsFile = DownloadableFile("winnieobjects.csv"),
+    goalsFile = DownloadableFile("winniegoals.csv"),
+    helpFile = DownloadableFile("winnie.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

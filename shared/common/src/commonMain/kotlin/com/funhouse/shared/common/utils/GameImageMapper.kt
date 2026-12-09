@@ -33,6 +33,7 @@ import com.funhouse.shared.common.generated.resources.steamboat_willie
 import com.funhouse.shared.common.generated.resources.pinocchio_marionette_badge
 import com.funhouse.shared.common.generated.resources.robin_hood_classic_toon
 import com.funhouse.shared.common.generated.resources.peter_pan_pipes
+import com.funhouse.shared.common.generated.resources.willies_hunny
 import com.funhouse.shared.common.generated.resources.funhouseicon
 import com.funhouse.shared.common.generated.resources.wandera3
 import com.funhouse.shared.common.generated.resources.wandercastle
@@ -73,6 +74,7 @@ fun getGameIconResource(nickName: String): org.jetbrains.compose.resources.Drawa
         "pinocchio", "pinocchiosingle" -> Res.drawable.pinocchio_marionette_badge
         "peter", "petersingle" -> Res.drawable.peter_pan_pipes
         "robinhood", "robinhoodsingle" -> Res.drawable.robin_hood_classic_toon
+        "winnie", "winniesingle" -> Res.drawable.willies_hunny
         "gepetto" -> Res.drawable.funhouseicon
         "slotmachine" -> Res.drawable.slotmachine
         "wandera3" -> Res.drawable.wandera3

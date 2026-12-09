@@ -19,7 +19,7 @@ Qualsiasi linguaggio utilizzato nell'app, come *"vincite,"* *"premi"* o *"contan
 
 ## Diritti d'autore del gioco e dei motori di gioco
 
-* **Motore di gioco Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter & Robin Hood**
+* **Motore di gioco Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood & Winnie's Hunny**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Tutti i diritti riservati.*
@@ -47,6 +47,10 @@ Qualsiasi linguaggio utilizzato nell'app, come *"vincite,"* *"premi"* o *"contan
 * **Robin Hood**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Robin Hood, Little John e gli altri personaggi provengono dalle ballate medievali di Robin Hood e dal libro "Le allegre avventure di Robin Hood" (1883) di Howard Pyle, che sono di pubblico dominio. Questo gioco non è stato creato, approvato o sponsorizzato da alcuna società di cinema, televisione o videogiochi.*
+
+* **Winnie's Hunny**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Pooh, Piglet e gli altri personaggi provengono dai libri "Winnie-the-Pooh" (1926) e "The House at Pooh Corner" (1928) di A. A. Milne, che sono di pubblico dominio. Il gioco non usa i disegni di E. H. Shepard. Questo gioco non è stato creato, approvato o sponsorizzato da The Walt Disney Company.*
 
 * **Lost Island**
   * *Dominio pubblico.*

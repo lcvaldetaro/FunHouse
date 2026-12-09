@@ -1,11 +1,11 @@
 # Winnie's Hunny: a new FunHouse engine game (living plan)
 
-**Status (Rev 5, 2026-12-09):** Plan reviewed again and synced with commit `62b9276` (`Carbon High plan updates`,
-which committed Rev 4). No app code changed after `3131d43`. The design, all drafts, the 4 diagonal parser synonyms
-(`southwest`, `southeast`, `northwest`, `northeast`, D10) and the icon step are verified in a throwaway git worktree
-(§8, run 4): 17/17 Winnie tests, 99/99 engine tests in 10 classes, Android, desktop and web compile, and the iOS
-simulator link, with the icon mapped. Rev 5 edited this plan and `drafts/WinnieGameTest.kt` (not committed; see
-§11). No app file is changed yet. Next: Phase 0.
+**Status (Rev 7, 2026-12-09):** Phases 0–5 and 6.1–6.3, 6.5–6.6 are complete on top of `27190c8`. Data files,
+`wiring.patch`, `WinnieGameTest.kt` (99/99 engine tests in 10 classes; 17/17 Winnie tests), 256-colour
+`willies_hunny.png` (280K) + `GameImageMapper.kt`, and all docs (Phase 5) are in place and unstaged. Android,
+desktop, wasmJs compile and iOS simulator link pass. Phase 6.4 (interactive desktop play) is moved to owner step 7.6
+(no desktop GUI/screenshot tool available); Phase 6.7 waits until 7.6 and owner confirmation (Q4). Next: owner
+review & Phase 7 (7.2–7.6).
 
 **Icon:** `willies_hunny.png`, saved and committed by the owner in `3131d43` (Q1, D8). Phase 4 shrinks it to 256 colours and maps it.
 **Rights:** the text of the books is free in the UK and the EU only from **1 January 2027** (§4). The owner confirmed:
@@ -45,7 +45,7 @@ All files below are verified. Copy them, do not type them again.
 | `drafts/winnie.md` | Player help (English) | same folder, `winnie.md` |
 | `drafts/WinnieGameTest.kt` | 17 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/WinnieGameTest.kt` |
 | `drafts/WINNIE_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/WINNIE_GUIDE.md` |
-| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made from the verified worktree, base `3131d43`; applies cleanly at `62b9276`) | apply with `git apply` |
+| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made from the verified worktree, base `3131d43`; applies cleanly at `27190c8`) | apply with `git apply` |
 | `tools/winnie_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/winnie_content.py` | All CSV texts, CSV writer and validator | stays here |
 
@@ -568,60 +568,58 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-09 the base is commit `62b9276` on `main` (Rev 4
+- [x] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-09 the base is commit `27190c8` on `main` (Rev 5
       of this plan, `.agents/winnie_game/`, `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png`
-      are committed; no app code changed after `3131d43`). Leave the `unused_drawables/` files alone. The Rev 5 review
-      left two edits that are not committed: this plan and `.agents/winnie_game/drafts/WinnieGameTest.kt`. If they
-      still show as `M`, they are owner-review edits. Record them and any other uncommitted owner edits, and
-      **preserve** them: never revert them. If HEAD is newer than `62b9276`, run `git diff --stat 62b9276 HEAD`. If a
-      file of §6.2 or §6.5 changed, run `git apply --check` (§6.2) and check the line numbers of §6.5 again before
-      Phase 1.
-- [ ] 0.2 `python3 -B .agents/winnie_game/tools/winnie_design.py` prints
+      are committed; no app code changed after `3131d43`). Leave the `unused_drawables/` files alone. If `git status`
+      shows any uncommitted owner edits, record and **preserve** them: never revert them. If HEAD is newer than
+      `27190c8`, run `git diff --stat 27190c8 HEAD`. If a file of §6.2 or §6.5 changed, run `git apply --check` (§6.2)
+      and check the line numbers of §6.5 again before Phase 1.
+- [x] 0.2 `python3 -B .agents/winnie_game/tools/winnie_design.py` prints
       `OK: 24 places, 49 objects, 10 goals; all routes and walkthroughs pass`.
       `python3 -B .agents/winnie_game/tools/winnie_content.py` prints `OK: … (3992 words)` and must not change the
       drafts (compare hashes before and after). Make sure `.agents/winnie_game/tools/__pycache__` does not exist.
-- [ ] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 82 tests in 9 classes,
+- [x] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 82 tests in 9 classes,
       all pass. Restore the `.sav.json` files (§3, fact 14).
-- [ ] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
+- [x] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
 
 ### Phase 1: Data files
-- [ ] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
+- [x] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
       `cp .agents/winnie_game/drafts/winnie*.csv .agents/winnie_game/drafts/winnie.json .agents/winnie_game/drafts/winnie.md shared/common/src/commonMain/composeResources/files/`
-- [ ] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/winnie*` prints 0 for every file.
+- [x] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/winnie*` prints 0 for every file.
 
 ### Phase 2: Code wiring
-- [ ] 2.1 Apply `drafts/wiring.patch` (`git apply --check .agents/winnie_game/drafts/wiring.patch && git apply .agents/winnie_game/drafts/wiring.patch`), or make the 5 changes of §6.2 by hand.
-- [ ] 2.2 `git diff --stat` shows the 5 code files (plus the Phase 0.4 `.agents/AGENTS.md` line and any baseline
+- [x] 2.1 Apply `drafts/wiring.patch` (`git apply --check .agents/winnie_game/drafts/wiring.patch && git apply .agents/winnie_game/drafts/wiring.patch`), or make the 5 changes of §6.2 by hand.
+- [x] 2.2 `git diff --stat` shows the 5 code files (plus the Phase 0.4 `.agents/AGENTS.md` line and any baseline
       edits recorded in 0.1).
 
 ### Phase 3: Tests
-- [ ] 3.1 Copy `drafts/WinnieGameTest.kt` (§6.4):
+- [x] 3.1 Copy `drafts/WinnieGameTest.kt` (§6.4):
       `cp .agents/winnie_game/drafts/WinnieGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/WinnieGameTest.kt`
-- [ ] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.WinnieGameTest" --console=plain`:
+- [x] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.WinnieGameTest" --console=plain`:
       17 tests, all pass (with no `TerminalDataCallback` parameter-name warning on `WinnieGameTest.kt`).
-- [ ] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 99 tests in 10 classes, all pass.
-- [ ] 3.4 Restore the `.sav.json` files.
+- [x] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 99 tests in 10 classes, all pass.
+- [x] 3.4 Restore the `.sav.json` files.
 
 ### Phase 4: Icon
 - [x] 4.0 The owner saved and committed `willies_hunny.png` in the drawable folder (Q1, `3131d43`, 2026-12-09).
-- [ ] 4.1 Make the tracked `willies_hunny.png` smaller with 256 colours (§6.3, step 1; shows as `M` in `git status`).
-- [ ] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2).
-- [ ] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
+- [x] 4.1 Make the tracked `willies_hunny.png` smaller with 256 colours (§6.3, step 1; shows as `M` in `git status`).
+- [x] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2).
+- [x] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
 
 ### Phase 5: Docs
-- [ ] 5.1 Add `feature/funhouse-engine-kotlin/WINNIE_GUIDE.md` (`cp .agents/winnie_game/drafts/WINNIE_GUIDE.md feature/funhouse-engine-kotlin/WINNIE_GUIDE.md`).
-- [ ] 5.2 `.agents/AGENTS.md` line 27.
-- [ ] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
-- [ ] 5.4 `README.md`.
-- [ ] 5.5 The six `about_*.md` files (heading and Winnie block).
-- [ ] 5.6 `.agents/TODO.txt` (keep every owner line; add the Winnie line).
-- [ ] 5.7 `git grep -n "Robin Hood" -- '*.md' '*.txt'`: every doc line that lists the engine games also lists
+- [x] 5.1 Add `feature/funhouse-engine-kotlin/WINNIE_GUIDE.md` (`cp .agents/winnie_game/drafts/WINNIE_GUIDE.md feature/funhouse-engine-kotlin/WINNIE_GUIDE.md`).
+- [x] 5.2 `.agents/AGENTS.md` line 27.
+- [x] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
+- [x] 5.4 `README.md`.
+- [x] 5.5 The six `about_*.md` files (heading and Winnie block).
+- [x] 5.6 `.agents/TODO.txt` (keep every owner line; add the Winnie line).
+- [x] 5.7 `git grep -n "Robin Hood" -- '*.md' '*.txt'`: every doc line that lists the engine games also lists
       Winnie's Hunny (except the Robin Hood guide, `robinhood.md`, `dictionary.txt` and the Robin Hood about block).
 
 ### Phase 6: Desktop verification (agent)
-- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 99 tests pass.
-- [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
-- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
+- [x] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 99 tests pass.
+- [x] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
+- [x] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
 - [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots of the desktop and click and type in a
       window (for example a computer-use tool). Start the app in the background with `./gradlew :composeApp:run`. It
       opens a window with the title "FunHouse" (the first build can take some minutes). **If you have no such tool, do
@@ -648,16 +646,16 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
       - Multi player: choose **Host a new game**; it starts with `"Welcome to Winnie's Hunny!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle under the title.
       - When you are done, close the window (or stop the Gradle task), then restore the `.sav.json` files.
-- [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
+- [x] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the files in §6 (including `M shared/common/src/commonMain/composeResources/drawable/willies_hunny.png`),
       this plan, `.agents/winnie_game/` and any baseline edits recorded in 0.1. Nothing is staged
       (`git diff --cached --name-only` is empty).
-- [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
+- [x] 6.6 Update the status header and §11. Tell the owner what is ready to review.
 - [ ] 6.7 Only when every step above is done with success (Phase 4 included, and 6.4 also when the owner does it as
       step 7.6): ask the owner to confirm (Q4), then
       delete `.agents/winnie_game/drafts` with `rm -rf .agents/winnie_game/drafts` (**never `git rm`**, which stages
-      deletions in the git index). Keep `.agents/winnie_game/tools/`. Because `926c1d3`, `3131d43` and `62b9276`
-      committed `drafts/`, `git status --short` will show 9 unstaged `D .agents/winnie_game/drafts/...` lines; leave them
+      deletions in the git index). Keep `.agents/winnie_game/tools/`. Because `926c1d3`, `3131d43`, `62b9276` and
+      `27190c8` committed `drafts/`, `git status --short` will show 9 unstaged `D .agents/winnie_game/drafts/...` lines; leave them
       unstaged for the owner. Note the deletion in §11. After this, the §6 "Attachments" paths under `drafts/` are
       history: the files in the app are the source, and `tools/winnie_content.py` writes a new `drafts/` folder only if
       you run it.
@@ -760,6 +758,8 @@ note it in §11.
 | 3 | 2026-12-09 | Q1 answered: the icon is `willies_hunny.png` (D8). §6.3 and Phase 4 made concrete (256 colours: 646 KB → about 286 KB; no transparent pixel); 4.0 and 7.1 ticked; `drafts/WINNIE_GUIDE.md` names the icon. Rebased on `926c1d3`: commit `0b785f7` added the *Robin Hood* engine game, so the old `wiring.patch` no longer applied. New `wiring.patch` inserts every Winnie line after the Robin Hood lines; `git apply --check` passes. §6.2, §6.5 (line numbers and counts; HOW_IT_WORKS lines 16-17 and 114 are still stale from Robin Hood), Phase 0.1, 0.3, 3.3, 5.7, 6.1, 6.4 and 6.7 updated. Verification run 2 (§8): 99/99 engine tests, desktop compile with the icon. |
 | 4 | 2026-12-09 | Plan review and baseline sync to commit `3131d43` (`update icon`, where `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png` are already committed): updated Status header, Q1, Phase 0.1, 4.1, 6.5 and 6.7 (noting `rm -rf .agents/winnie_game/drafts` leaves 9 unstaged `D` lines); added the 4 full-word diagonal parser synonyms (`southwest`, `southeast`, `northwest`, `northeast` → `sw`, `se`, `nw`, `ne`; D10) to `GengameKotlin.kt` in §6.2 and `drafts/wiring.patch`, added them to `RESERVED` / `ALIASES` in `tools/winnie_design.py` and `drafts/WinnieGameTest.kt`, and tested them in `testLarchSpinneyGoesRound`; fixed `TerminalDataCallback` parameter name `newData` in `drafts/WinnieGameTest.kt`; normalized all `../` paths in the plan to repo-root paths with explicit `cp` commands in Phases 1.1, 3.1 and 5.1; clarified exact Desktop UI locations in Phase 6.4 (**Adventure** + **Multiplayer** categories, navigation rail/bar **Help (`?`)** and **About** buttons, Home **Info** screen). Verification run 3 (§8): 17/17 Winnie tests, 99/99 engine tests. |
 | 5 | 2026-12-09 | Plan review against commit `62b9276` (`Carbon High plan updates`, which committed Rev 4; no app code changed after `3131d43`). Every line number, count and code location of §6 is correct; the patch covers every code location that *Robin Hood* uses (iOS needs no file list); the new diagonal verbs clash with no object nickname in the other 7 engine games. Changes: base commit in the status header, Attachments, 0.1 (with a check for a newer HEAD), §6.5 and 6.7; 6.4 now names the real buttons (**Advent** / "Adventure Games", **Multip** / "Multiplayer Games", in-game **Help** and **About**, **Info** in the main navigation), checks the other 5 about languages as text (the app uses the system language), says which tool the step needs and gives a fallback (new owner step 7.6; 6.7 waits for it); 7.3 points to the app copies of the texts; §3 gives the Peter plan path and says fact 17 is not in the code before Phase 2; §12 has BUG-001 (the full-word diagonals are advertised but not parsed, fixed by D10). `drafts/WinnieGameTest.kt`: `testLarchSpinneyGoesRound` now checks the text of `northeast`, `southeast` and `go northwest` (the old last check always passed). Verification run 4 (§8): 99/99 engine tests, Android, desktop, web and iOS simulator builds. The owner approved all 7 proposed changes. |
+| 6 | 2026-12-09 | Plan review and sync with commit `27190c8` (`Opus 5.5 extra plan updates`, which committed Rev 5 and `drafts/WinnieGameTest.kt`; no app code changed). Updated the Status header, Attachments table, Phase 0.1 and Phase 6.7 to use `27190c8` as the base commit and removed the stale note about uncommitted Rev 5 edits. Re-verified `wiring.patch` (`git apply --check`), `winnie_design.py`, `winnie_content.py`, doc line numbers/counts (§6.5) and `:feature:funhouse-engine-kotlin:desktopTest`. |
+| 7 | 2026-12-09 | Executed Phases 0–5 and 6.1–6.3, 6.5–6.6 on top of `27190c8`. Data files copied (`grep -c '%'` = 0); `wiring.patch` applied; `WinnieGameTest.kt` copied and all 99/99 engine tests in 10 classes passed (17/17 Winnie tests); `willies_hunny.png` quantized to 256 colours (280K) and mapped in `GameImageMapper.kt`; `WINNIE_GUIDE.md` and all Phase 5 docs updated; Android, desktop, wasmJs compiles and iOS simulator link passed. `.sav.json` restored; `Active plan:` line removed from `.agents/AGENTS.md`. Phase 6.4 (interactive desktop play) moved to owner step 7.6 (no desktop GUI/screenshot tool available); Phase 6.7 waits for 7.6 and owner confirmation. |
 
 ---
 
