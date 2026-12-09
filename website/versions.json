@@ -1,7 +1,7 @@
 {
-  "versionName": "2.1.67",
-  "versionCodeMac": 1674,
-  "versionCodeWindows": 1675,
+  "versionName": "2.1.70",
+  "versionCodeMac": 1704,
+  "versionCodeWindows": 1705,
   "urlMacIntel": "https://github.com/lcvaldetaro/FunHouse/releases/download/funhouse-current/funhouse-intel.dmg",
   "urlMacM1": "https://github.com/lcvaldetaro/FunHouse/releases/download/funhouse-current/funhouse-m1.dmg",
   "urlWindows": "https://github.com/lcvaldetaro/FunHouse/releases/download/funhouse-current/funhouse.msi"
