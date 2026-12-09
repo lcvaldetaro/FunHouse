@@ -1,9 +1,11 @@
 # Winnie's Hunny: a new FunHouse engine game (living plan)
 
-**Status (Rev 4, 2026-12-09):** Plan reviewed and synced with commit `3131d43` (after `update icon`). The design,
-all drafts, the 4 diagonal parser synonyms (`southwest`, `southeast`, `northwest`, `northeast`, D10), and the icon step
-are verified on desktop in a throwaway git worktree (§8): 17/17 Winnie tests, 99/99 engine tests in 10 classes,
-desktop compile with the icon mapped. No app file is changed yet. Next: Phase 0.
+**Status (Rev 5, 2026-12-09):** Plan reviewed again and synced with commit `62b9276` (`Carbon High plan updates`,
+which committed Rev 4). No app code changed after `3131d43`. The design, all drafts, the 4 diagonal parser synonyms
+(`southwest`, `southeast`, `northwest`, `northeast`, D10) and the icon step are verified in a throwaway git worktree
+(§8, run 4): 17/17 Winnie tests, 99/99 engine tests in 10 classes, Android, desktop and web compile, and the iOS
+simulator link, with the icon mapped. Rev 5 edited this plan and `drafts/WinnieGameTest.kt` (not committed; see
+§11). No app file is changed yet. Next: Phase 0.
 
 **Icon:** `willies_hunny.png`, saved and committed by the owner in `3131d43` (Q1, D8). Phase 4 shrinks it to 256 colours and maps it.
 **Rights:** the text of the books is free in the UK and the EU only from **1 January 2027** (§4). The owner confirmed:
@@ -43,7 +45,7 @@ All files below are verified. Copy them, do not type them again.
 | `drafts/winnie.md` | Player help (English) | same folder, `winnie.md` |
 | `drafts/WinnieGameTest.kt` | 17 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/WinnieGameTest.kt` |
 | `drafts/WINNIE_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/WINNIE_GUIDE.md` |
-| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made from the verified worktree, base `3131d43`) | apply with `git apply` |
+| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made from the verified worktree, base `3131d43`; applies cleanly at `62b9276`) | apply with `git apply` |
 | `tools/winnie_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/winnie_content.py` | All CSV texts, CSV writer and validator | stays here |
 
@@ -119,8 +121,8 @@ Out of scope:
 
 ## 3. Engine facts and gotchas
 
-These facts are from `GengameKotlin.kt`, `util/DatabaseLoader.kt`, the Peter plan and the verification run. The
-Winnie data follows all of them.
+These facts are from `GengameKotlin.kt`, `util/DatabaseLoader.kt`, the Peter plan (`.artifacts/PETER_GAME_PLAN.md`;
+`.agents/TODO.txt` gives a wrong path for it) and the verification runs. The Winnie data follows all of them.
 
 1. Every mission uses the verb `start`, and each room has at most one mission. The engine gives each player one
    random mission. The other missions give the non-owner points.
@@ -152,9 +154,11 @@ Winnie data follows all of them.
 15. If there is no icon mapping, `GameImageMapper.kt` returns `Res.drawable.funhouse` (the `else` branch). So the
     game works before Phase 4.
 16. An exit to the same place is accepted (verified: `testLarchSpinneyGoesRound`). The engine prints the place again.
-17. Full-word diagonal commands (`southwest`, `southeast`, `northwest`, `northeast`, plus `go <direction>`) are added in
-    `GengameKotlin.kt` (`verbTable` indices `57..60` mapped in `checkVerbSynonym` to `34..37`, D10) and included in
-    `RESERVED`.
+17. Full-word diagonal commands (`southwest`, `southeast`, `northwest`, `northeast`, also after `go`) are **not** in
+    the code before Phase 2. Phase 2 (`wiring.patch`, D10) adds them to `GengameKotlin.kt`: `verbTable` indices
+    `57..60`, mapped in `checkVerbSynonym` to `34..37` (`sw`, `se`, `nw`, `ne`). They are already in `RESERVED` in
+    `tools/winnie_design.py` and in `drafts/WinnieGameTest.kt`. Before Phase 2 the engine answers
+    "I don't understand the word 'northeast'" (§12, BUG-001).
 
 ---
 
@@ -502,7 +506,7 @@ what it checks.
 
 ### 6.5 Docs
 
-Line numbers are from commit `3131d43`. Check them again before you edit.
+Line numbers are from commit `3131d43`, and they are verified again at `62b9276`. Check them again before you edit.
 
 | File | Change |
 | :--- | :--- |
@@ -564,10 +568,14 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-09 the base is commit `3131d43` on `main` (this
-      plan, `.agents/winnie_game/`, `willies_hunny.png`, and `unused_drawables/willies_hunny_icon_option{2,3,4}.png`
-      are committed). Leave the `unused_drawables/` files alone. Record any uncommitted owner edits (including Rev 4
-      updates to this plan and `.agents/winnie_game/`) and **preserve** them: never revert them.
+- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-09 the base is commit `62b9276` on `main` (Rev 4
+      of this plan, `.agents/winnie_game/`, `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png`
+      are committed; no app code changed after `3131d43`). Leave the `unused_drawables/` files alone. The Rev 5 review
+      left two edits that are not committed: this plan and `.agents/winnie_game/drafts/WinnieGameTest.kt`. If they
+      still show as `M`, they are owner-review edits. Record them and any other uncommitted owner edits, and
+      **preserve** them: never revert them. If HEAD is newer than `62b9276`, run `git diff --stat 62b9276 HEAD`. If a
+      file of §6.2 or §6.5 changed, run `git apply --check` (§6.2) and check the line numbers of §6.5 again before
+      Phase 1.
 - [ ] 0.2 `python3 -B .agents/winnie_game/tools/winnie_design.py` prints
       `OK: 24 places, 49 objects, 10 goals; all routes and walkthroughs pass`.
       `python3 -B .agents/winnie_game/tools/winnie_content.py` prints `OK: … (3992 words)` and must not change the
@@ -614,32 +622,42 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 - [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 99 tests pass.
 - [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
 - [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
-- [ ] 6.4 Play on desktop: `./gradlew :composeApp:run`. Check:
-      - "Winnie's Hunny" shows once under the **Adventure** category (single player) and once under the **Multiplayer**
-        category (multi player), each with the `willies_hunny` icon.
+- [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots of the desktop and click and type in a
+      window (for example a computer-use tool). Start the app in the background with `./gradlew :composeApp:run`. It
+      opens a window with the title "FunHouse" (the first build can take some minutes). **If you have no such tool, do
+      not guess the results:** move the checks below to the owner as step 7.6, write this in the status header and in
+      §11, and continue with 6.5 and 6.6. Step 6.7 then waits until 7.6 is done. (The *Peter* plan stopped at this
+      step: its 6.4 and 6.7 are still open.) Check:
+      - "Winnie's Hunny" shows once in the **Advent** category (single player; screen title "Adventure Games") and once
+        in the **Multip** category (multi player; screen title "Multiplayer Games"), each with the `willies_hunny`
+        icon. The category buttons are in the main navigation, next to **Profile** and **Info**.
       - Single player: `"Welcome to Winnie's Hunny!"`, the `winnie.csv` intro description, `"Your goal is to …"`,
         `"Would you like instructions?"`, and (after `no`) `"You are …"` show. (`Game.greeting` is descriptor
         metadata and is not printed by the engine.)
       - Typing `help` in the terminal shows `Available commands:` (including `SOUTHWEST, SOUTHEAST, NORTHWEST, NORTHEAST`).
-        Clicking the navigation rail/bar **Help (`?`)** button renders `winnie.md`. Typing `about` shows
-        `"Winnie's Hunny / Version 1.0 / From the books by A. A. Milne."`, and clicking the navigation rail/bar
-        **About** button (showing the `willies_hunny` icon) opens the game's About screen.
+        Clicking the in-game **Help** button (question-mark icon) renders `winnie.md`. Typing `about` shows
+        `"Winnie's Hunny / Version 1.0 / From the books by A. A. Milne."`, and clicking the in-game **About** button
+        (it shows the `willies_hunny` icon) opens the game's About screen.
       - Walk to Pooh's House (§5.8) and play walkthrough 9 and walkthrough 6. `score` goes up.
       - Try `e` at the Floody Place without the umbrella: the shut-way message shows.
       - Walk round the Larch Spinney: `n`, `e`, `s`, `w` stay in the spinney, `northeast` (or `ne`) goes out.
-      - On the Home screen, click **Info** to open the app About page and verify the Winnie credit shows (check English
-        and one other language).
+      - In the main navigation, click **Info** to open the app About page and verify the Winnie credit shows in English.
+        The app selects the about page from the system language (`About.kt`), so check the other five languages as
+        text: `grep -c "Winnie's Hunny" shared/common/src/commonMain/composeResources/files/about_*.md` prints 2 for
+        each of the 6 files (line 22 and the Winnie heading).
       - Multi player: choose **Host a new game**; it starts with `"Welcome to Winnie's Hunny!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle under the title.
+      - When you are done, close the window (or stop the Gradle task), then restore the `.sav.json` files.
 - [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the files in §6 (including `M shared/common/src/commonMain/composeResources/drawable/willies_hunny.png`),
       this plan, `.agents/winnie_game/` and any baseline edits recorded in 0.1. Nothing is staged
       (`git diff --cached --name-only` is empty).
 - [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
-- [ ] 6.7 Only when every step above is done with success (Phase 4 included): ask the owner to confirm (Q4), then
+- [ ] 6.7 Only when every step above is done with success (Phase 4 included, and 6.4 also when the owner does it as
+      step 7.6): ask the owner to confirm (Q4), then
       delete `.agents/winnie_game/drafts` with `rm -rf .agents/winnie_game/drafts` (**never `git rm`**, which stages
-      deletions in the git index). Keep `.agents/winnie_game/tools/`. Because `926c1d3` and `3131d43` committed
-      `drafts/`, `git status --short` will show 9 unstaged `D .agents/winnie_game/drafts/...` lines; leave them
+      deletions in the git index). Keep `.agents/winnie_game/tools/`. Because `926c1d3`, `3131d43` and `62b9276`
+      committed `drafts/`, `git status --short` will show 9 unstaged `D .agents/winnie_game/drafts/...` lines; leave them
       unstaged for the owner. Note the deletion in §11. After this, the §6 "Attachments" paths under `drafts/` are
       history: the files in the app are the source, and `tools/winnie_content.py` writes a new `drafts/` folder only if
       you run it.
@@ -647,9 +665,12 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ### Phase 7: Owner steps
 - [x] 7.1 Owner: give the icon file (Q1). Done 2026-12-09: `willies_hunny.png`.
 - [ ] 7.2 Owner: web tests (`./devserver`, then play Winnie's Hunny in the browser).
-- [ ] 7.3 Owner: read the texts (`drafts/*.csv`, `winnie.md`).
+- [ ] 7.3 Owner: read the texts (`winnie*.csv` and `winnie.md` in `shared/common/src/commonMain/composeResources/files`
+      after Phase 1; before Phase 1, the same files in `drafts/`).
 - [ ] 7.4 Owner: trademark search for "WINNIE", "POOH" and "HUNNY" before release (Q3, D9). Q2 is answered (D7).
 - [ ] 7.5 Owner: review the diff, bump the version, commit. Release not before 1 January 2027 (D7).
+- [ ] 7.6 Owner: only if the agent could not do 6.4 (no screen tool). Do the checks of 6.4, then tell the agent, so
+      that it can do 6.7.
 
 ---
 
@@ -664,7 +685,7 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 | `testNoWordsFromOtherAdaptations` | None of the §4 words is in the six data files (the disclaimer line of `winnie.md` is skipped). |
 | `testMission…` (10 tests) | Each walkthrough of §5.8. The test starts the game, reads the random start place, walks to Pooh's House, then sends the commands. It checks: no parser error, one "Ok. You got it." per `get`, and the mission text (owner or non-owner) shows. |
 | `testShutWayMissingItemsAndAbout` | `start tigger` without the malt and `start pit` without honey show the hints; `e` at the Floody Place without the umbrella shows the shut-way message; `open umbrella` with nothing carried shows "You are not ready for this action."; `about` shows "Winnie's Hunny\nVersion 1.0". |
-| `testLarchSpinneyGoesRound` | Five moves in the spinney print "You are in the Larch Spinney" five times; full-word diagonal commands (`southwest`, `northeast`, `southeast`, `go northwest`) move cleanly with no parser errors; no "in the in ". |
+| `testLarchSpinneyGoesRound` | Five moves in the spinney print "You are in the Larch Spinney" five times; full-word diagonal commands (`southwest`, `northeast`, `southeast`, `go northwest`) move with no parser errors, and the text of each of the last three commands shows the correct new place (Thoughtful Spot, Foot of the Bee Tree, Thoughtful Spot); no "in the in ". |
 | `testReadTheBottleAndTheNote` | `read bottle` prints "HELP! PIGLET (ME)"; `read note` prints "BISY BACKSON". |
 | `testHoneycombGivesSavedPoints` | Bonus drop 1 adds 50 saved points. |
 | `testCondensedMilkGivesSavedPoints` | Bonus drop 2 adds 50 saved points. |
@@ -680,6 +701,19 @@ Verification run 3 on 2026-12-09 (throwaway worktree at `3131d43`; updated `wiri
 synonyms in `GengameKotlin.kt` and updated `WinnieGameTest.kt` testing `southwest`/`northeast`/`southeast`/`go northwest`
 with no `TerminalDataCallback` parameter-name warning): 17/17 Winnie tests, 99/99 engine tests in 10 classes. Worktree
 removed.
+
+Verification run 4 on 2026-12-09 (Rev 5 review; throwaway worktree at `62b9276`; `wiring.patch`, the six data drafts,
+`WinnieGameTest.kt`, the 256-colour icon and its `GameImageMapper.kt` mapping; no docs):
+- `git apply --check` passes. `winnie_design.py` prints `OK: 24 places, 49 objects, 10 goals; all routes and
+  walkthroughs pass`. `winnie_content.py` prints `OK: … (3992 words)` and does not change the drafts.
+- Before the change: 82 engine tests in 9 classes. After: 99/99 in 10 classes (Winnie 17/17), with no
+  `TerminalDataCallback` warning on `WinnieGameTest.kt`. The tests changed the two `.sav.json` files (§3, fact 14).
+- Icon: RGBA with no transparent pixel, 646,278 → 286,379 bytes, still 1024 × 1024.
+- `:composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` and
+  `:composeApp:linkDebugFrameworkIosSimulatorArm64` pass. (The "may lead to compilation errors" lines in the log are
+  old dependency warnings about the `skiko` version, not errors.)
+- The tests ran again with the stricter `testLarchSpinneyGoesRound` (Rev 5): 99/99, Winnie 17/17.
+- Not verified: 6.4 (interactive desktop play) and the docs of Phase 5. Both worktrees were removed.
 
 ---
 
@@ -725,6 +759,7 @@ note it in §11.
 | 2 | 2026-12-09 | Plan moved from `.artifacts/` to `.agents/` (owner instruction, D6); the Active plan line and the TODO line now name `.agents/WINNIES_HUNNY_GAME_PLAN.md`. Owner answers recorded: Q1 default icon for now (D8), Q2 no release before 2027 (D7), Q3 keep the title and do a trademark search before release (D9). Status header, Phase 4, steps 6.4, 6.7, 7.4, 7.5 and §9 updated. |
 | 3 | 2026-12-09 | Q1 answered: the icon is `willies_hunny.png` (D8). §6.3 and Phase 4 made concrete (256 colours: 646 KB → about 286 KB; no transparent pixel); 4.0 and 7.1 ticked; `drafts/WINNIE_GUIDE.md` names the icon. Rebased on `926c1d3`: commit `0b785f7` added the *Robin Hood* engine game, so the old `wiring.patch` no longer applied. New `wiring.patch` inserts every Winnie line after the Robin Hood lines; `git apply --check` passes. §6.2, §6.5 (line numbers and counts; HOW_IT_WORKS lines 16-17 and 114 are still stale from Robin Hood), Phase 0.1, 0.3, 3.3, 5.7, 6.1, 6.4 and 6.7 updated. Verification run 2 (§8): 99/99 engine tests, desktop compile with the icon. |
 | 4 | 2026-12-09 | Plan review and baseline sync to commit `3131d43` (`update icon`, where `willies_hunny.png` and `unused_drawables/willies_hunny_icon_option{2,3,4}.png` are already committed): updated Status header, Q1, Phase 0.1, 4.1, 6.5 and 6.7 (noting `rm -rf .agents/winnie_game/drafts` leaves 9 unstaged `D` lines); added the 4 full-word diagonal parser synonyms (`southwest`, `southeast`, `northwest`, `northeast` → `sw`, `se`, `nw`, `ne`; D10) to `GengameKotlin.kt` in §6.2 and `drafts/wiring.patch`, added them to `RESERVED` / `ALIASES` in `tools/winnie_design.py` and `drafts/WinnieGameTest.kt`, and tested them in `testLarchSpinneyGoesRound`; fixed `TerminalDataCallback` parameter name `newData` in `drafts/WinnieGameTest.kt`; normalized all `../` paths in the plan to repo-root paths with explicit `cp` commands in Phases 1.1, 3.1 and 5.1; clarified exact Desktop UI locations in Phase 6.4 (**Adventure** + **Multiplayer** categories, navigation rail/bar **Help (`?`)** and **About** buttons, Home **Info** screen). Verification run 3 (§8): 17/17 Winnie tests, 99/99 engine tests. |
+| 5 | 2026-12-09 | Plan review against commit `62b9276` (`Carbon High plan updates`, which committed Rev 4; no app code changed after `3131d43`). Every line number, count and code location of §6 is correct; the patch covers every code location that *Robin Hood* uses (iOS needs no file list); the new diagonal verbs clash with no object nickname in the other 7 engine games. Changes: base commit in the status header, Attachments, 0.1 (with a check for a newer HEAD), §6.5 and 6.7; 6.4 now names the real buttons (**Advent** / "Adventure Games", **Multip** / "Multiplayer Games", in-game **Help** and **About**, **Info** in the main navigation), checks the other 5 about languages as text (the app uses the system language), says which tool the step needs and gives a fallback (new owner step 7.6; 6.7 waits for it); 7.3 points to the app copies of the texts; §3 gives the Peter plan path and says fact 17 is not in the code before Phase 2; §12 has BUG-001 (the full-word diagonals are advertised but not parsed, fixed by D10). `drafts/WinnieGameTest.kt`: `testLarchSpinneyGoesRound` now checks the text of `northeast`, `southeast` and `go northwest` (the old last check always passed). Verification run 4 (§8): 99/99 engine tests, Android, desktop, web and iOS simulator builds. The owner approved all 7 proposed changes. |
 
 ---
 
@@ -732,4 +767,4 @@ note it in §11.
 
 | ID | Date | Phase | Symptom | Cause | Fix | Status |
 | :- | :--- | :- | :--- | :--- | :--- | :--- |
-| — | — | — | No bugs found yet. The verification run found no engine bug. | — | — | — |
+| BUG-001 | 2026-12-09 | Review (Rev 5) | The full-word diagonal commands `northeast`, `northwest`, `southeast` and `southwest` (also after `go`) give "I don't understand the word 'northeast'" in all engine games. But `printInstructions()` says "You can also move using southwest, northeast and so on.", and `peter.md` line 44 and `robinhood.md` line 41 list them as commands. | Pre-existing: the four words are not in `verbTable` in `GengameKotlin.kt`, so the parser does not know them. | D10: Phase 2 (`wiring.patch`) adds them to `verbTable` (indices `57..60`) and maps them in `checkVerbSynonym` to `sw`, `se`, `nw`, `ne`. `testLarchSpinneyGoesRound` checks the fix. | Fix planned (Phase 2). Verified in throwaway worktrees (§8, runs 3 and 4). |

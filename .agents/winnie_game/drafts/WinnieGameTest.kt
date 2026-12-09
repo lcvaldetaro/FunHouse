@@ -322,8 +322,19 @@ class WinnieGameTest {
         val transcript = play(listOf("s", "southwest", "n", "e", "s", "w", "northeast", "southeast", "go northwest"))
         parserErrors.forEach { assertFalse(transcript.contains(it), "'$it' in transcript:\n$transcript") }
         assertEquals(5, Regex("You are in the Larch Spinney").findAll(transcript).count(), transcript)
-        assertTrue(transcript.contains("You are at the Foot of the Bee Tree"), transcript)
-        assertTrue(transcript.trimEnd().endsWith("You are at Pooh's Thoughtful Spot\n>") || transcript.trimEnd().contains("You are at Pooh's Thoughtful Spot"), transcript)
+        // Each diagonal word must arrive at the correct place: check only the text that each command printed.
+        assertTrue(
+            transcript.substringAfterLast(">northeast").substringBefore(">southeast").contains("You are at Pooh's Thoughtful Spot"),
+            "northeast:\n$transcript"
+        )
+        assertTrue(
+            transcript.substringAfterLast(">southeast").substringBefore(">go northwest").contains("You are at the Foot of the Bee Tree"),
+            "southeast:\n$transcript"
+        )
+        assertTrue(
+            transcript.substringAfterLast(">go northwest").contains("You are at Pooh's Thoughtful Spot"),
+            "go northwest:\n$transcript"
+        )
         assertFalse(transcript.contains("in the in "), transcript)
         assertFalse(transcript.contains("You cannot go in that direction"), transcript)
     }
