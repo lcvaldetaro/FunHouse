@@ -1,11 +1,11 @@
 ## Android Mobile Production
-172
+173
 ## Android Mobile Testing
-172
+173
 ## iOS Mobile Production
 Not released yet
 ## iOS Mobile Testing
-172
+173
 ## Desktop Mac Intel
 172
 ## Desktop Mac Apple Silicon
