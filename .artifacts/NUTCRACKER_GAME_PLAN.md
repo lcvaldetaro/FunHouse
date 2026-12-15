@@ -1,18 +1,22 @@
 # Nutcracker and the Mouse King: a new FunHouse engine game (living plan)
 
-**Status (Rev 2, 2026-12-15):** Plan created; Q1 answered (the icon is `nutcracker_soldier.png`, D9). The design, the texts and all drafts in `nutcracker_game` are made and
-verified in a throwaway worktree at `15db1d0` (§8): 18/18 Nutcracker tests, 122/122 engine tests in 11 classes,
-and the Android, desktop, web and iOS-simulator builds pass. No app file is changed. Next: owner review of this plan (§2.3), then Phase 0.
+**Status (Rev 3, 2026-12-15):** Plan reviewed against `8997671`; Q1 (`nutcracker_soldier.png`, D9) and Q3 (keep
+`nutcracker_game/drafts`, D10) answered. Commit `8997671` committed this plan, `.artifacts/nutcracker_game/`,
+`nutcracker_soldier.png` and `unused_drawables/nutcracker.png`. The design, texts and drafts were verified in a
+throwaway worktree at `15db1d0` (§8: 18/18 Nutcracker tests, 122/122 engine tests in 11 classes, and Android, desktop,
+web and iOS-simulator builds), and re-checked at `8997671` (all Python tools, `git apply --check` on
+`drafts/wiring.patch`, all §6 line numbers and counts, and 104/104 baseline engine tests pass). No app code file is
+changed yet. Next: Phase 0.
 
 **Icon:** `shared/common/src/commonMain/composeResources/drawable/nutcracker_soldier.png` (Q1, D9), made by another
-agent for the owner: 1024 × 1024, already 256 colours, 109 KB. It is untracked; the owner commits it with the rest
-(Phase 7). Phase 4 maps it. Until then the game shows the default FunHouse icon (§3, fact 15).
+agent for the owner and committed in `8997671`: 1024 × 1024, already 256 colours, 109 KB. Phase 4 maps it. Until then
+the game shows the default FunHouse icon (§3, fact 15).
 **Rights:** E. T. A. Hoffmann's book (1816) is in the public domain everywhere (§4). No release date limit.
 Trademark search before release (Q2).
-**Owner steps:** icon, web tests, read the texts, trademark search, version bump, commit (Phase 7). The executing agent
+**Owner steps:** web tests, read the texts, trademark search, version bump, commit (Phase 7). The executing agent
 tests on desktop only.
 
-**Owner:** Luiz Valdetaro. **Rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Owner:** Luiz Valdetaro. **Rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 
 All paths in this plan are relative to the FunHouse repository root (`~/valdetaro/FunHouse`), unless they start
 with `~`. Run all shell commands from `~/valdetaro/FunHouse`. The plan and its attachments are in `.artifacts/`.
@@ -45,7 +49,7 @@ All files below are verified (§8). Copy them, do not type them again.
 | `drafts/nutcracker.md` | Player help (English) | same folder, `nutcracker.md` |
 | `drafts/NutcrackerGameTest.kt` | 18 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/NutcrackerGameTest.kt` |
 | `drafts/NUTCRACKER_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/NUTCRACKER_GUIDE.md` |
-| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made in the verified worktree, base `15db1d0`) | apply with `git apply` |
+| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `15db1d0`; applies cleanly at `8997671`) | apply with `git apply` |
 | `tools/nutcracker_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/nutcracker_content.py` | All CSV texts, CSV writer and validator | stays here |
 | `tools/nutcracker_guide.py` | Writes `drafts/NUTCRACKER_GUIDE.md` from the design model | stays here |
@@ -86,6 +90,7 @@ Out of scope:
 | D7 | 2026-12-15 | Another agent makes the icon (Q1). |
 | D8 | 2026-12-15 | "Write the plan", in the same way as the Winnie's Hunny plan: a living document, detailed enough for another agent to execute it. |
 | D9 | 2026-12-15 | The icon is **`nutcracker_soldier.png`** (owner: "Yes, use it"). Resource name `nutcracker_soldier`. The alternative `unused_drawables/nutcracker.png` stays where it is. |
+| D10 | 2026-12-15 | Keep `.artifacts/nutcracker_game/drafts` after the work is done (owner: "drafts are good to keep"), as in `peter_game` and `winnie_game` (Q3). |
 
 ### 2.2 Design decisions (agent)
 
@@ -113,9 +118,9 @@ Out of scope:
 
 | # | Question | Who | Status |
 | :- | :--- | :--- | :--- |
-| Q1 | File name of the menu icon. Put it in `shared/common/src/commonMain/composeResources/drawable`. Recommended: a 1024 × 1024 PNG with no text on it (like the other game icons), quantized to 256 colours in Phase 4. The icon must be an original design: no copy of the ballet's costumes or posters, the Disney film, the Sendak illustrations or any other illustrated edition (§4). | Owner (another agent makes it) | Answered 2026-12-15: **`nutcracker_soldier.png`** (D9; resource name `nutcracker_soldier`; 1024 × 1024, palette PNG, 108,865 bytes, an original toy-soldier design with no text; untracked, not made by this plan). The alternative `unused_drawables/nutcracker.png` is not used. Phase 4 is unblocked. |
+| Q1 | File name of the menu icon. Put it in `shared/common/src/commonMain/composeResources/drawable`. Recommended: a 1024 × 1024 PNG with no text on it (like the other game icons), quantized to 256 colours in Phase 4. The icon must be an original design: no copy of the ballet's costumes or posters, the Disney film, the Sendak illustrations or any other illustrated edition (§4). | Owner (another agent makes it) | Answered 2026-12-15: **`nutcracker_soldier.png`** (D9; resource name `nutcracker_soldier`; 1024 × 1024, palette PNG, 108,865 bytes, an original toy-soldier design with no text; committed in `8997671`, not made by this plan). The alternative `unused_drawables/nutcracker.png` is not used. Phase 4 is unblocked. |
 | Q2 | Trademarks. "Nutcracker" is a common word, but other companies can hold marks that contain it in class 9 (software) and class 41 (games online). Options: (a) keep the title and do a trademark search before release (USPTO, EUIPO, UK IPO) for "NUTCRACKER" and "NUTCRACKER AND THE MOUSE KING"; (b) release with no search. | Owner | Open. Recommended: (a). It does not block Phases 0-6. This plan is not legal advice. |
-| Q3 | Keep `nutcracker_game/drafts` after the work is done? | Owner | Default as for Winnie: when the plan is done with success, **ask the owner to confirm, then delete the drafts** with `rm -rf .artifacts/nutcracker_game/drafts` (never `git rm`). Keep `tools/`. |
+| Q3 | Keep `nutcracker_game/drafts` after the work is done? | Owner | Answered 2026-12-15: **Yes, keep `drafts/` and `tools/`** (D10, "drafts are good to keep"; committed in `8997671`, like `peter_game` and `winnie_game`). |
 
 ---
 
@@ -152,7 +157,7 @@ and the verification run of §8. The Nutcracker data follows all of them.
 13. CSV rules: no `%` in any text (the engine uses printf). Quote fields that contain commas. One row per line.
 14. **The engine tests rewrite two tracked files:**
     `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_multi.sav.json` and
-    `…/funhouse_single.sav.json`. After each test run, restore them:
+    `…/funhouse_single.sav.json`. After every test run (even if a test fails; do not chain with `&&`), restore them:
     `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/`.
 15. If there is no icon mapping, `GameImageMapper.kt` returns `Res.drawable.funhouse` (the `else` branch). So the
     game works before Phase 4.
@@ -534,9 +539,9 @@ The file is `shared/common/src/commonMain/composeResources/drawable/nutcracker_s
 
    Look at the result and compare it with the original.
 3. In `shared/common/src/commonMain/kotlin/com/funhouse/shared/common/utils/GameImageMapper.kt`:
-   - After `import com.funhouse.shared.common.generated.resources.willies_hunny` (line 36 at `15db1d0`), add
+   - After `import com.funhouse.shared.common.generated.resources.willies_hunny` (line 36 at `8997671`), add
      `import com.funhouse.shared.common.generated.resources.nutcracker_soldier`.
-   - After `"winnie", "winniesingle" -> Res.drawable.willies_hunny`, add
+   - After `"winnie", "winniesingle" -> Res.drawable.willies_hunny` (line 77 at `8997671`), add
      `"nutcracker", "nutcrackersingle" -> Res.drawable.nutcracker_soldier`.
 4. `drafts/NUTCRACKER_GUIDE.md` and `tools/nutcracker_guide.py` already name the icon (Rev 2). Nothing to do.
 
@@ -548,7 +553,7 @@ what it checks.
 
 ### 6.5 Docs
 
-Line numbers are from commit `15db1d0`. Check them again before you edit.
+Line numbers are verified at commit `8997671`. Check them again before you edit.
 
 | File | Change |
 | :--- | :--- |
@@ -610,17 +615,21 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-15 the base is commit `15db1d0` on `main`. The tree is clean except
-      for this plan, `.artifacts/nutcracker_game/` and the two untracked icon files of Q1. If `git status` shows any uncommitted owner edits, record and **preserve** them: never revert them.
-      If HEAD is newer than `15db1d0`, run `git diff --stat 15db1d0 HEAD`. If a file of §6.2 or §6.5 changed, run
-      `git apply --check` (§6.2) and check the line numbers of §6.5 again before Phase 1.
+- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-15 the base on `main` is commit `8997671`
+      (which already commits this plan, `.artifacts/nutcracker_game/`, `nutcracker_soldier.png` and
+      `unused_drawables/nutcracker.png`). If `git status --short` shows any uncommitted or untracked owner files
+      (for example `.agents/GAME_IDEAS.md`), record and **preserve** them: never revert or delete them.
+      If HEAD is newer than `8997671`, run `git diff --stat 8997671 HEAD`. If any file of §6.2, §6.3 or §6.5 changed,
+      run `git apply --check` (§6.2) and check the line numbers and counts of §6.5 again before Phase 1.
 - [ ] 0.2 `python3 -B .artifacts/nutcracker_game/tools/nutcracker_design.py` prints
       `OK: 43 places, 68 objects, 10 goals; all routes and walkthroughs pass`.
       `python3 -B .artifacts/nutcracker_game/tools/nutcracker_content.py` prints `OK: … (5277 words)` and must not
       change the drafts (compare `md5 -q .artifacts/nutcracker_game/drafts/*` before and after). Make sure
       `tools/__pycache__` does not exist.
 - [ ] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 104 tests in 10 classes,
-      all pass. Restore the `.sav.json` files (§3, fact 14).
+      all pass. Restore the `.sav.json` files (§3, fact 14). (Note: do not run `:composeApp:desktopTest` here;
+      `DesktopUpdaterTest` has an unrelated pre-existing failure expecting `website/version.json` while the repository
+      file is `website/versions.json`. Keep that out of scope.)
 - [ ] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
 
 ### Phase 1: Data files
@@ -659,21 +668,23 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 - [ ] 5.5 The six `about_*.md` files (line 22 and the Nutcracker block).
 - [ ] 5.6 `.agents/TODO.txt` (keep every owner line; add the Nutcracker line).
 - [ ] 5.7 `git grep -n "Winnie's Hunny" -- '*.md' '*.txt'`: every doc line that lists the engine games also lists
-      the Nutcracker game (except the Winnie guide, `winnie.md`, `dictionary.txt`, the Winnie about blocks and the
-      plans in `.artifacts/`).
+      the Nutcracker game (short name `Nutcracker` on `.docs/HOW_IT_WORKS.md` line 60, matching `Robin Hood` there per
+      §6.5; full title `Nutcracker and the Mouse King` everywhere else — except the Winnie guide, `winnie.md`,
+      `dictionary.txt`, the Winnie about blocks and the plans in `.artifacts/`).
 
 ### Phase 6: Desktop verification (agent)
-- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 122 tests pass.
+- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 122 tests pass. Restore the
+      `.sav.json` files (§3, fact 14).
 - [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
 - [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
 - [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots of the desktop and click and type in a
       window (for example a computer-use tool). Start the app in the background with `./gradlew :composeApp:run`. It
       opens a window with the title "FunHouse" (the first build can take some minutes). **If you have no such tool, do
       not guess the results:** move the checks below to the owner as step 7.7, write this in the status header and in
-      §11, and continue with 6.5 and 6.6. Step 6.7 then waits until 7.7 is done. Check:
+      §11, and continue with 6.5 and 6.6. Check:
       - "Nutcracker" shows once in the **Advent** category (single player; screen title "Adventure Games") and once
-        in the **Multip** category (multi player; screen title "Multiplayer Games"), each with the icon (or the
-        the `nutcracker_soldier` icon. The label "Nutcracker" is short and fits under the icon.
+        in the **Multip** category (multi player; screen title "Multiplayer Games"), each with the
+        `nutcracker_soldier` icon. The label "Nutcracker" is short and fits under the icon.
       - Single player: `"Welcome to Nutcracker and the Mouse King!"`, the `nutcracker.csv` intro description,
         `"Your goal is to …"`, `"Would you like instructions?"`, and (after `no`) `"You are …"` show.
       - Typing `help` shows `Available commands:`. Clicking the in-game **Help** button renders `nutcracker.md`.
@@ -689,24 +700,22 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
         shows the `Hosting · <ip>:8082 · 1 player` subtitle under the title.
       - When you are done, close the window (or stop the Gradle task), then restore the `.sav.json` files.
 - [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
-      `git status --short` shows only the files in §6, this plan, `nutcracker_game` and any baseline edits recorded in
-      0.1 (the two untracked icon files included). Nothing is staged (`git diff --cached --name-only` is empty).
+      `git status --short` shows only the modified and added app/doc files of §6, this plan
+      (`M .artifacts/NUTCRACKER_GAME_PLAN.md`), and any baseline owner files recorded in 0.1 (for example
+      `.agents/GAME_IDEAS.md`). (`nutcracker_soldier.png`, `unused_drawables/nutcracker.png` and
+      `.artifacts/nutcracker_game/` are already committed in `8997671`, so they do not appear unless changed; keep
+      `drafts/` per D10.) Nothing is staged (`git diff --cached --name-only` is empty).
 - [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
-- [ ] 6.7 Only when every step above is done with success (Phase 4 included, and 6.4 also when the owner does it as
-      step 7.7): ask the owner to confirm (Q3), then delete the drafts with `rm -rf .artifacts/nutcracker_game/drafts`
-      (**never `git rm`**). If the drafts were committed, `git status --short` shows unstaged `D` lines; leave them
-      unstaged for the owner. Note the deletion in §11. After this, the files in the app are the source.
 
 ### Phase 7: Owner steps
-- [x] 7.1 Owner: give the icon file (Q1). Done 2026-12-15: `nutcracker_soldier.png` (D9).
+- [x] 7.1 Owner: give the icon file (Q1). Done 2026-12-15: `nutcracker_soldier.png` (D9, committed in `8997671`).
 - [ ] 7.2 Owner: web tests (`./devserver`, then play Nutcracker in the browser).
 - [ ] 7.3 Owner: read the texts (`nutcracker*.csv` and `nutcracker.md` in
       `shared/common/src/commonMain/composeResources/files` after Phase 1; before Phase 1, the same files in `drafts/`).
 - [ ] 7.4 Owner: answer Q2 (trademark search before release).
 - [ ] 7.5 Owner: review the diff, bump the version, commit.
 - [ ] 7.6 Owner: on the iPhone, open the game once and check that the label "Nutcracker" and the icon look right.
-- [ ] 7.7 Owner: only if the agent could not do 6.4 (no screen tool). Do the checks of 6.4, then tell the agent, so
-      that it can do 6.7.
+- [ ] 7.7 Owner: only if the agent could not do 6.4 (no screen tool). Do the checks of 6.4.
 
 ---
 
@@ -781,6 +790,7 @@ note it in §11.
 | :- | :--- | :--- |
 | 1 | 2026-12-15 | Plan created after the owner accepted the plot, asked for more places, chose Marie, asked for different endings, chose the title and the short label, and said "write the plan" (D1-D8). The book's names and places were checked against the 1853 translation on Wikisource (DD1, DD2). Design, texts and drafts made with the tools of `nutcracker_game` (copied from the Winnie tools; the simulator now refuses get/drop/start in an unlit dark place and allows five finish missions). Verified in a throwaway worktree (§8). No app file changed. While the plan was written, the icon agent added two untracked files, `shared/common/src/commonMain/composeResources/drawable/nutcracker_soldier.png` and `unused_drawables/nutcracker.png`; this plan does not touch them (Q1). |
 | 2 | 2026-12-15 | Q1 answered by the owner ("Yes, use it"): the icon is `nutcracker_soldier.png` (D9). Status header, §1, §2, Q1, §6.3 (exact import and mapping; no size reduction needed), Phase 4 (4.0 ticked), 6.4, 6.5, 7.1 (ticked) and §9 updated. `tools/nutcracker_guide.py` and `drafts/NUTCRACKER_GUIDE.md` now name the icon. |
+| 3 | 2026-12-15 | Plan reviewed against `8997671` (which committed the plan, `nutcracker_game/`, `nutcracker_soldier.png` and `unused_drawables/nutcracker.png`) and owner decision D10 / Q3 ("drafts are good to keep"). Updated baseline commit and git-tracking checks (`0.1`, `6.5`, header, Q1), removed draft-deletion step `6.7` (Q3, D10), fixed `.agents/AGENTS.md` path in header, fixed broken icon sentence in `6.4`, added `.sav.json` restore reminder to `6.1` and unconditional-restore note to §3 fact 14, clarified `5.7` short-name exception on `HOW_IT_WORKS.md` line 60, and noted the unrelated pre-existing `:composeApp:desktopTest` `website/version.json` failure in `0.3`. |
 
 ---
 
