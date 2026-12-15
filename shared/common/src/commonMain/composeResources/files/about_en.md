@@ -19,7 +19,7 @@ Any language used in the app, such as *"winnings,"* *"prizes,"* or *"cash,"* ref
 
 ## Game Engine & Game Copyrights
 
-* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood & Winnie's Hunny Game Engine**
+* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny & Nutcracker and the Mouse King Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *All Rights Reserved.*
@@ -51,6 +51,10 @@ Any language used in the app, such as *"winnings,"* *"prizes,"* or *"cash,"* ref
 * **Winnie's Hunny**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Pooh, Piglet and the other characters come from the books "Winnie-the-Pooh" (1926) and "The House at Pooh Corner" (1928) by A. A. Milne, which are in the public domain. The game does not use the drawings of E. H. Shepard. This game is not made, approved or sponsored by The Walt Disney Company.*
+
+* **Nutcracker and the Mouse King**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Marie, the Nutcracker and the other characters come from the book "Nussknacker und Mausekönig" (1816) by E. T. A. Hoffmann, which is in the public domain. The game does not use the ballet, its music, or any film or illustrated edition. This game is not made, approved or sponsored by any ballet, film or toy company.*
 
 * **Lost Island**
   * *Public domain.*

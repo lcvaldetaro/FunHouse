@@ -80,6 +80,14 @@ fun installFiles() {
         installFile("winnieplaces.csv")
         installFile("winnie.md")
 
+        // nutcracker
+        installFile("nutcracker.json")
+        installFile("nutcracker.csv")
+        installFile("nutcrackergoals.csv")
+        installFile("nutcrackerobjects.csv")
+        installFile("nutcrackerplaces.csv")
+        installFile("nutcracker.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -95,6 +103,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "peter", "petersingle" -> GameGenre.ADVENTURE
         "robinhood", "robinhoodsingle" -> GameGenre.ADVENTURE
         "winnie", "winniesingle" -> GameGenre.ADVENTURE
+        "nutcracker", "nutcrackersingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -561,6 +570,61 @@ val defaultWinnieGameSingle = Game(
     objectsFile = DownloadableFile("winnieobjects.csv"),
     goalsFile = DownloadableFile("winniegoals.csv"),
     helpFile = DownloadableFile("winnie.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultNutcrackerGame = Game(
+    gameName = "nutcracker",
+    nickName = "nutcracker",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "nutcracker",
+    title = "Nutcracker and the Mouse King\nMulti Player",
+    menuTitle = "Nutcracker",
+    greeting = "Merry Christmas! Mind the mice!",
+    description = "From E. T. A. Hoffmann's book of 1816: help Marie and the Nutcracker beat the Mouse King with seven heads. Crack the nut Krakatuk, cross the Doll Kingdom and find out who the Nutcracker really is.",
+    version = "1.0",
+    about = "Nutcracker and the Mouse King\nFrom the 1816 book by E. T. A. Hoffmann.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 7, 11, 12),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("nutcracker.csv"),
+    placesFile = DownloadableFile("nutcrackerplaces.csv"),
+    objectsFile = DownloadableFile("nutcrackerobjects.csv"),
+    goalsFile = DownloadableFile("nutcrackergoals.csv"),
+    helpFile = DownloadableFile("nutcracker.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultNutcrackerGameSingle = Game(
+    gameName = "nutcrackersingle",
+    nickName = "nutcrackersingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "nutcrackersingle",
+    title = "Nutcracker and the Mouse King\nSingle Player",
+    menuTitle = "Nutcracker",
+    greeting = "Merry Christmas! Mind the mice!",
+    description = "From E. T. A. Hoffmann's book of 1816: help Marie and the Nutcracker beat the Mouse King with seven heads. Crack the nut Krakatuk, cross the Doll Kingdom and find out who the Nutcracker really is.",
+    version = "1.0",
+    about = "Nutcracker and the Mouse King\nFrom the 1816 book by E. T. A. Hoffmann.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 7, 11, 12),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("nutcracker.csv"),
+    placesFile = DownloadableFile("nutcrackerplaces.csv"),
+    objectsFile = DownloadableFile("nutcrackerobjects.csv"),
+    goalsFile = DownloadableFile("nutcrackergoals.csv"),
+    helpFile = DownloadableFile("nutcracker.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

@@ -19,7 +19,7 @@ Qualquer linguagem usada no aplicativo, como *"ganhos,"* *"prêmios,"* ou *"dinh
 
 ## Direitos Autorais de Jogos e Motores de Jogo
 
-* **Motor de Jogo Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood & Winnie's Hunny**
+* **Motor de Jogo Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny & Nutcracker and the Mouse King**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Todos os direitos reservados.*
@@ -51,6 +51,10 @@ Qualquer linguagem usada no aplicativo, como *"ganhos,"* *"prêmios,"* ou *"dinh
 * **Winnie's Hunny**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Pooh, Piglet e os outros personagens vêm dos livros "Winnie-the-Pooh" (1926) e "The House at Pooh Corner" (1928) de A. A. Milne, que estão em domínio público. O jogo não usa os desenhos de E. H. Shepard. Este jogo não foi criado, aprovado nem patrocinado pela The Walt Disney Company.*
+
+* **Nutcracker and the Mouse King**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Marie, o Quebra-Nozes e os outros personagens vêm do livro "Nussknacker und Mausekönig" (1816) de E. T. A. Hoffmann, que está em domínio público. O jogo não usa o balé, a sua música nem nenhum filme ou edição ilustrada. Este jogo não foi criado, aprovado nem patrocinado por nenhuma companhia de balé, cinema ou brinquedos.*
 
 * **Lost Island**
   * *Domínio público.*

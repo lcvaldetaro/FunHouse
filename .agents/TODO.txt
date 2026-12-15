@@ -11,3 +11,4 @@
 [x]-audit for unused drawables, move the into a separate folder on the App's root the files that aren't used.
 [x] Robin Hood game
 [x] Winnie's Hunny game (plan: .agents/WINNIES_HUNNY_GAME_PLAN.md)
+[x] Nutcracker and the Mouse King game (plan: .artifacts/NUTCRACKER_GAME_PLAN.md)

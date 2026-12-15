@@ -1,0 +1,69 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,a wax candle,candle,4,1,0,0,5,off,"get,turn",,0,0,A wax candle from the Christmas table. Carry it into a dark place and turn it on to see.
+2,the Christmas tree,tree,1,0,0,0,0,,,,0,0,"The Christmas tree, with golden apples, sugar almonds and paper flowers on its branches. Its candles burned out long ago."
+3,Fritz,fritz,1,0,0,0,0,,start,,0,0,"Your brother Fritz. He cracked the hardest nut with the Nutcracker, and three of the little man's teeth fell out. Now Fritz holds the teeth in his hand and does not know what to do."
+4,Godfather Drosselmeier's castle,castle,1,0,0,0,0,,,,0,0,"Godfather Drosselmeier's castle, with golden towers and little moving people inside. They dance and walk, always the same way. Fritz says that it is boring. You think that it is wonderful."
+5,the Nutcracker,nutcracker,2,0,0,0,0,,start,,0,0,"A funny little man with a big head, a wide mouth and a hussar's coat. If you put a nut in his mouth and press his wooden cloak, crack! He looks at you with kind eyes. Is he alive?"
+6,the glass toy cabinet,cabinet,2,0,0,0,0,,,,0,0,The glass toy cabinet. Be careful: you can cut yourself on the glass.
+7,"Miss Clara, a new doll",clara,2,0,0,0,0,,,,0,0,"Miss Clara, your new doll, in a beautiful dress. She has her own little bed."
+8,the tall clock,clock,3,0,0,0,0,,,,0,0,The tall clock. Its hands point at nearly twelve.
+9,a gilt owl,owl,3,0,0,0,0,,,,0,0,"A gilt owl on top of the clock. When you look closely, it looks a lot like Godfather Drosselmeier."
+10,a dish of sugarplums,sugarplums,4,1,0,0,5,,get,,0,0,"A dish of sugarplums, your favourite Christmas sweets. Somebody with seven mouths likes them too."
+11,some gingerbread men,gingerbread,4,1,0,0,5,,get,,0,0,Some gingerbread men with gilt faces. Godfather Drosselmeier brought them. They smell of honey and spice.
+12,the Christmas table,table,4,0,0,0,0,,,,0,0,"The Christmas table, with a white cloth, silver candlesticks and many good things to eat."
+13,the old wardrobe,wardrobe,5,0,0,0,0,,,,0,0,"An old wardrobe of dark wood, taller than your father. The Nutcracker says that the way to his kingdom is inside it."
+14,a toy drum,drum,6,1,0,0,10,,get,,0,0,"Fritz's toy drum, with red and gold stripes. When it beats, every soldier wakes up."
+15,Marie's left shoe,shoe,7,1,0,0,10,,get,,0,0,"Your left shoe. It is a good, hard shoe. It is a good shoe to throw, too."
+16,Marie's bed,bed,7,0,0,0,0,,,,0,0,"Your bed, with a white cover. It is very tempting, but tonight there is no time to sleep."
+17,Fritz's hussars,hussars,8,0,0,0,0,,start,,0,0,"Fritz's squadron of hussars, in red and gold, with silver weapons. They are asleep on the table. A good drum would wake them up."
+18,a little silver sabre,sabre,8,1,0,0,15,,get,,0,0,A little silver sabre. Fritz got it from a retired colonel of cuirassiers. It is just the right size for a nutcracker.
+19,a white ribbon,ribbon,9,1,0,0,10,,get,,0,0,A white ribbon from your best dress. It is soft and strong.
+20,a sewing basket,basket,9,0,0,0,0,,,,0,0,"Louise's sewing basket, full of threads and needles."
+21,a basket of walnuts,walnuts,10,1,0,0,5,,get,,0,0,A basket of walnuts. The nutcracker has enough work for a whole week.
+22,the cook,cook,10,0,0,0,0,,,,0,0,"The cook. She snores, and she does not wake up."
+23,a storybook of fairy tales,storybook,11,1,0,0,5,,"get,read",Prince Fakardin and his great adventures. On the last page somebody wrote: Every true tale has a door in it.,0,0,Your storybook of fairy tales. Your mother reads it to you in the evenings. Something is written on the last page.
+24,a doctor's bag,bag,11,0,0,0,0,,,,0,0,Doctor Stahlbaum's doctor's bag. It smells of medicine.
+25,Godfather Drosselmeier,godfather,12,0,0,0,0,,start,,0,0,"Godfather Drosselmeier, a small, thin man with many wrinkles, a black patch over his right eye and a wig of shining glass. He makes clocks and wonderful toys. 'Did anything happen in the night, little Marie?' he asks."
+26,fresh snow,snow,12,0,0,0,0,,,,0,0,Fresh white snow. It falls softly and covers the whole street.
+27,a little brass key,key,13,1,0,30,15,,"get,open",,0,0,A little brass key with a crown on the handle. It opens old locks.
+28,a wall of clocks,clocks,13,0,0,0,0,,,,0,0,A wall full of clocks. Each one shows a different time. One of them goes backwards.
+29,a spare glass wig,wig,13,0,0,0,0,,,,0,0,A spare glass wig on a stand. It shines in the light. Godfather Drosselmeier has more than one.
+30,a little mousedoor in the wainscot,mousedoor,14,0,0,0,0,,start,,0,0,"A little mousedoor, gnawed in the wainscot. Behind it you hear seven voices squeak at the same time: 'Sugarplums! Gingerbread! Or I bite your Nutcracker!'"
+31,hundreds of little footprints,footprints,15,0,0,0,0,,,,0,0,"Little footprints in the dust, hundreds and hundreds of them. The Mouse King has a very big army."
+32,"Miss Trutchen, the old doll",trutchen,16,1,50,7,10,,get,,0,0,"Miss Trutchen, your old doll. Her dress is torn, but she smiles bravely. Take her home to your bedroom, where she belongs."
+33,a heap of stolen crumbs,crumbs,16,0,0,0,0,,,,0,0,A heap of crumbs that the mice stole from your kitchen.
+34,two mouse sentries,sentries,17,0,0,0,0,,,,0,0,Two mouse sentries with spears. They are fast asleep.
+35,seven little golden crowns,crowns,18,1,0,0,20,,get,,0,0,"Seven little golden crowns, each one no bigger than a pea. They belong to the seven heads of the Mouse King. With these, people must believe your story."
+36,a throne of nutshells,nutshells,18,0,0,0,0,,,,0,0,A throne made of nutshells. It is a very uncomfortable throne.
+37,brass wheels and gears,gears,19,0,0,0,0,,,,0,0,"Brass wheels and gears. They turn backwards, and they take you back in time."
+38,the palace guards,guards,20,0,0,0,0,,,,0,0,"The palace guards, in old-fashioned uniforms. They are very sleepy."
+39,the King,king,21,0,0,0,0,,,,0,0,"The King. He is a good king, but he likes sausages much too much. He is very worried about his daughter."
+40,"the nephew, a young man who never wore boots",nephew,21,0,0,0,0,,start,,0,0,"The nephew of the clockmaker, a young man in a red coat. He never shaved and he never wore boots, so only he can crack the nut Krakatuk. He looks at you, and you feel that you know him."
+41,the Queen,queen,22,0,0,0,0,,start,,0,0,"The Queen, with her sleeves rolled up. She makes the King's sausages herself, and she is very proud of them."
+42,a long row of sausages,sausages,22,0,0,0,0,,,,0,0,"A long row of sausages, ready for the pan. Some of them are bitten."
+43,a big purring tomcat,tomcat,23,1,0,0,15,,get,,0,0,A big tomcat with green eyes. He purrs very loudly. Mice do not like him at all.
+44,Dame Mouserinks,mouserinks,23,0,0,0,0,,,,0,0,"Dame Mouserinks, Queen of the Mice. She is small and grey, and she is very, very angry."
+45,Princess Pirlipat,pirlipat,24,0,0,0,0,,start,,0,0,"Princess Pirlipat. Dame Mouserinks put a spell on her, and now she has an enormous head, a tiny body and a beard of white cotton. Only the nut Krakatuk can help her."
+46,six nurses with cats on their laps,nurses,24,0,0,0,0,,,,0,0,"Six nurses, each with a purring cat on her lap. They must stay awake all night, and they are very tired."
+47,a mousetrap,mousetrap,25,1,0,0,10,,get,,0,0,A clever mousetrap with bacon inside. The court clockmaker made it himself.
+48,the court clockmaker,clockmaker,25,0,0,0,0,,,,0,0,"The court clockmaker, Christian Elias Drosselmeier. He looks just like your godfather, only younger."
+49,the court astronomer,astronomer,26,0,0,0,0,,,,0,0,"The court astronomer, with a long robe covered with stars. He reads the future in the sky."
+50,a big brass telescope,telescope,26,0,0,0,0,,,,0,0,A big brass telescope that points at the stars.
+51,a crooked signpost,signpost,27,0,0,0,0,,read,"NUREMBERG: THIS WAY. And under it, in small letters: Fifteen years, more or less.",0,0,A crooked signpost. It points west. There is writing on it.
+52,the astronomer's lantern,lantern,26,2,0,0,5,off,"get,turn",,0,0,The astronomer's lantern. Carry it into a dark place and turn it on to see.
+53,a broken wagon,wagon,28,0,0,0,0,,,,0,0,"A broken wagon. Its sack of nuts burst, and nuts lie everywhere in the snow."
+54,"Christoph Zacharias Drosselmeier, the puppetmaker",puppetmaker,29,0,0,0,0,,,,0,0,"Christoph Zacharias Drosselmeier, the puppetmaker, the brother of the court clockmaker. He found the nut Krakatuk when a wagon broke a whole sack of nuts in front of his door, and only one nut stayed whole."
+55,the nut Krakatuk,krakatuk,29,1,0,0,25,,get,,0,0,"The nut Krakatuk, the hardest nut in the world. Strange letters on its shell spell its name. The young man who cracks it must never have shaved and never have worn boots, and he must walk seven steps backwards without stumbling."
+56,Doctor Stahlbaum's fox-fur coat,coat,30,0,0,0,0,,,,0,0,"Your father's fox-fur travelling coat. A tassel hangs from its sleeve, and a little staircase of cedar wood goes up through it."
+57,sparkling sugar grass,grass,31,0,0,0,0,,,,0,0,Sparkling grass of sugar. It crunches under your feet.
+58,six apes in red jackets,apes,32,0,0,0,0,,,,0,0,Six apes in red jackets. They play a march for you on little trumpets and drums.
+59,a golden fruit,fruit,33,1,0,0,10,,get,,0,0,A golden fruit from the Christmas Wood. It shines and smells of oranges. It is a present fit for a princess.
+60,sugar shepherds and shepherdesses,shepherds,33,0,0,0,0,,,,0,0,"Sugar shepherds and shepherdesses. They dance, and the hunters blow their horns."
+61,a flask of orgeat,orgeat,36,1,0,0,10,,get,,0,0,"A flask of orgeat, cool, sweet almond milk from the lake."
+62,the townsfolk of Gingerbread Town,townsfolk,37,0,0,0,0,,start,,0,0,"The townsfolk of Gingerbread Town. They hold their cheeks and groan. Their teeth hurt, and they are very bad-tempered."
+63,a box of bonbons,bonbons,38,1,0,0,10,,get,,0,0,"A box of bonbons from Bonbon Town, tied with a silver ribbon."
+64,a shellboat with two dolphins,shellboat,39,0,0,0,0,,,,0,0,"A boat made of a big shell, pulled by two dolphins with golden scales. Twelve little rowers sit in it."
+65,a tall sugar obelisk,obelisk,40,0,0,0,0,,,,0,0,A tall obelisk made of sugar. Somebody stands on top of it and makes speeches.
+66,a golden mortar,mortar,41,2,50,7,10,,get,,0,0,"A golden mortar, with a golden pestle. The Nutcracker's sisters grind sugar and spice in it. Take it home to your bedroom as a souvenir."
+67,the Nutcracker's four sisters,sisters,42,0,0,0,0,,start,,0,0,"The Nutcracker's four sisters. They are princesses, and they are very beautiful. They wear dresses of silver and gold."
+68,the bitten roof of the tower,roof,43,0,0,0,0,,,,0,0,"The roof of the tower, with the marks of a giant's teeth in it. The town gave the giant a whole cake to go away."
