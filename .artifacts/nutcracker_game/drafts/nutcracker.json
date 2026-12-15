@@ -1,0 +1,112 @@
+{
+  "gameName": "nutcracker",
+  "nickName": "nutcracker",
+  "library": "gepetto.gensrv",
+  "title": "Nutcracker and the Mouse King",
+  "menuTitle": "Nutcracker",
+  "description": "From E. T. A. Hoffmann's book of 1816: help Marie and the Nutcracker beat the Mouse King with seven heads. Crack the nut Krakatuk, cross the Doll Kingdom and find out who the Nutcracker really is.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Merry Christmas! Mind the mice!",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    7,
+    11,
+    12
+  ],
+  "saveFilePrefix": "nutcracker",
+  "mainGameFile": {
+    "fileName": "nutcracker.csv"
+  },
+  "placesFile": {
+    "fileName": "nutcrackerplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "nutcrackerobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "nutcrackergoals.csv"
+  },
+  "helpFile": {
+    "fileName": "nutcracker.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

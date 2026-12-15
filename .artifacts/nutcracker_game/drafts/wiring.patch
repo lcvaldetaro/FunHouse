@@ -1,0 +1,137 @@
+diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
+index 379151e..c9dbcd4 100644
+--- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
++++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
+@@ -683,7 +683,7 @@ class FunHouseIntentProcessor(
+         if (game.nickName == "secretforest") return false
+         if (game.nickName == "hangman") return false
+         if (game.nickName == "castle" || game.nickName == "mansion" || game.nickName == "dinkum" || game.nickName == "wizardscastle" || game.nickName == "chimaera" || game.nickName == "spacewars" || game.nickName == "blackjack") return false
+-        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle" || game.nickName == "winnie" || game.nickName == "winniesingle") return false
++        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle" || game.nickName == "winnie" || game.nickName == "winniesingle" || game.nickName == "nutcracker" || game.nickName == "nutcrackersingle") return false
+         return game.composableTextGame || (!game.composableGame && !game.activityGame)
+     }
+ }
+diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
+index 470f58b..3730173 100644
+--- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
++++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
+@@ -28,6 +28,8 @@ val defaultGameList = GameList(
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultRobinHoodGameSingle,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultWinnieGame,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultWinnieGameSingle,
++        com.funhouse.feature.funhouseenginekotlin.utils.defaultNutcrackerGame,
++        com.funhouse.feature.funhouseenginekotlin.utils.defaultNutcrackerGameSingle,
+         //colossalcaveadventure.utils.defaultGame,
+         colossalcaveadventurekotlin.utils.adventureGame,
+         //chimaera.utils.defaultChimaeraGame,
+diff --git a/composeApp/src/wasmJsMain/kotlin/main.kt b/composeApp/src/wasmJsMain/kotlin/main.kt
+index 10ecab3..cc340a0 100644
+--- a/composeApp/src/wasmJsMain/kotlin/main.kt
++++ b/composeApp/src/wasmJsMain/kotlin/main.kt
+@@ -60,6 +60,8 @@ fun main() {
+                 "robinhood.json", "robinhood.md",
+                 "winnie.csv", "winnieplaces.csv", "winnieobjects.csv", "winniegoals.csv",
+                 "winnie.json", "winnie.md",
++                "nutcracker.csv", "nutcrackerplaces.csv", "nutcrackerobjects.csv", "nutcrackergoals.csv",
++                "nutcracker.json", "nutcracker.md",
+                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
+                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
+                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 
+diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
+index 5fbd50f..eafa09b 100644
+--- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
++++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
+@@ -485,6 +485,7 @@ class GengameKotlin : BaseKotlinGame() {
+                 "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
+                 "robinhood", "robinhoodsingle" -> "Robin Hood: Outlaws of Sherwood\nVersion 1.0\nFrom the old ballads and the 1883 book by Howard Pyle."
+                 "winnie", "winniesingle" -> "Winnie's Hunny\nVersion 1.0\nFrom the books by A. A. Milne."
++                "nutcracker", "nutcrackersingle" -> "Nutcracker and the Mouse King\nVersion 1.0\nFrom the 1816 book by E. T. A. Hoffmann."
+                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
+             }
+             myPrintf("%s\n", about)
+diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
+index 9c9544f..3c0b32f 100644
+--- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
++++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
+@@ -80,6 +80,14 @@ fun installFiles() {
+         installFile("winnieplaces.csv")
+         installFile("winnie.md")
+ 
++        // nutcracker
++        installFile("nutcracker.json")
++        installFile("nutcracker.csv")
++        installFile("nutcrackergoals.csv")
++        installFile("nutcrackerobjects.csv")
++        installFile("nutcrackerplaces.csv")
++        installFile("nutcracker.md")
++
+     } catch (e: Exception) {
+         e.printStackTrace()
+     }
+@@ -95,6 +103,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
+         "peter", "petersingle" -> GameGenre.ADVENTURE
+         "robinhood", "robinhoodsingle" -> GameGenre.ADVENTURE
+         "winnie", "winniesingle" -> GameGenre.ADVENTURE
++        "nutcracker", "nutcrackersingle" -> GameGenre.ADVENTURE
+         else -> GameGenre.OTHER
+     }
+ }
+@@ -566,3 +575,58 @@ val defaultWinnieGameSingle = Game(
+     gameClass = GengameKotlin(),
+     localGame = null,
+ )
++
++val defaultNutcrackerGame = Game(
++    gameName = "nutcracker",
++    nickName = "nutcracker",
++    multiPlayer = true,
++    gameType = GameType.MULTIPLAYER,
++    gameGenre = GameGenre.ADVENTURE,
++    saveFilePrefix = "nutcracker",
++    title = "Nutcracker and the Mouse King\nMulti Player",
++    menuTitle = "Nutcracker",
++    greeting = "Merry Christmas! Mind the mice!",
++    description = "From E. T. A. Hoffmann's book of 1816: help Marie and the Nutcracker beat the Mouse King with seven heads. Crack the nut Krakatuk, cross the Doll Kingdom and find out who the Nutcracker really is.",
++    version = "1.0",
++    about = "Nutcracker and the Mouse King\nFrom the 1816 book by E. T. A. Hoffmann.\nCreated in 2026.\n",
++    startPlaces = listOf(1, 7, 11, 12),
++    maxObjects = 5,
++    directions = defaultFunhouseDirections,
++    directionColumns = 6,
++    mainGameFile = DownloadableFile("nutcracker.csv"),
++    placesFile = DownloadableFile("nutcrackerplaces.csv"),
++    objectsFile = DownloadableFile("nutcrackerobjects.csv"),
++    goalsFile = DownloadableFile("nutcrackergoals.csv"),
++    helpFile = DownloadableFile("nutcracker.md"),
++    licenseFile = DownloadableFile("funhouselicense.txt"),
++    composableTextGame = true,
++    gameClass = GengameKotlin(),
++    localGame = null,
++)
++
++val defaultNutcrackerGameSingle = Game(
++    gameName = "nutcrackersingle",
++    nickName = "nutcrackersingle",
++    multiPlayer = false,
++    gameGenre = GameGenre.ADVENTURE,
++    saveFilePrefix = "nutcrackersingle",
++    title = "Nutcracker and the Mouse King\nSingle Player",
++    menuTitle = "Nutcracker",
++    greeting = "Merry Christmas! Mind the mice!",
++    description = "From E. T. A. Hoffmann's book of 1816: help Marie and the Nutcracker beat the Mouse King with seven heads. Crack the nut Krakatuk, cross the Doll Kingdom and find out who the Nutcracker really is.",
++    version = "1.0",
++    about = "Nutcracker and the Mouse King\nFrom the 1816 book by E. T. A. Hoffmann.\nCreated in 2026.\n",
++    startPlaces = listOf(1, 7, 11, 12),
++    maxObjects = 5,
++    directions = defaultFunhouseDirections,
++    directionColumns = 6,
++    mainGameFile = DownloadableFile("nutcracker.csv"),
++    placesFile = DownloadableFile("nutcrackerplaces.csv"),
++    objectsFile = DownloadableFile("nutcrackerobjects.csv"),
++    goalsFile = DownloadableFile("nutcrackergoals.csv"),
++    helpFile = DownloadableFile("nutcracker.md"),
++    licenseFile = DownloadableFile("funhouselicense.txt"),
++    composableTextGame = true,
++    gameClass = GengameKotlin(),
++    localGame = null,
++)

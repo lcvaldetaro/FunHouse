@@ -1,0 +1,9 @@
+Title,Nutcracker and the Mouse King,This is the title of the adventure
+Places file,nutcrackerplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,nutcrackerobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,nutcrackergoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,nutcracker,This is the prefix of the filename of files for saved games
+helpfile,nutcracker.md,This is the filename of the help file
+Description,"You are Marie Stahlbaum, seven years old, and it is Christmas Eve. Godfather Drosselmeier, the clockmaker with the glass wig, gave you a funny little nutcracker, and your brother Fritz broke his teeth. Now it is nearly midnight. The tall clock begins to whirr, the floor cracks open, and out comes the Mouse King with seven heads and seven crowns. Help the Nutcracker win his battle, find out who he really is, and follow him to the Doll Kingdom.",A description for the game
+Start Places,"1,7,11,12","These are possible starting locations, randomly selected"
