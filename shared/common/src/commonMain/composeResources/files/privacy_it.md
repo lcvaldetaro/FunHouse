@@ -2,9 +2,9 @@
 
 # Informativa sulla Privacy
 
-Proteggere la tua privacy è importante per noi. Speriamo che la seguente dichiarazione ti aiuti a capire come la nostra app gestisce le informazioni di identificazione personale ("PII") che potresti occasionalmente fornirci via Internet (la piattaforma Google Play).
+Proteggere la tua privacy è importante per noi. Speriamo che la seguente dichiarazione ti aiuti a capire come la nostra app gestisce le informazioni di identificazione personale ("PII") che potresti occasionalmente fornirci via Internet o tramite qualsiasi app store.
 
-Non raccogliamo alcuna PII da te quando scarichi le nostre applicazioni Android. Per essere precisi, non richiediamo ai consumatori di registrarsi prima di scaricare l'applicazione, né teniamo traccia delle visite dei consumatori alla nostra applicazione; non abbiamo nemmeno un server per memorizzare tali PII.
+Non raccogliamo alcuna PII da te quando scarichi o utilizzi le nostre applicazioni. Per essere precisi, non richiediamo ai consumatori di registrarsi prima di scaricare l'applicazione, né teniamo traccia delle visite dei consumatori alla nostra applicazione; non abbiamo nemmeno un server per memorizzare tali PII.
 
 ## Informazioni che raccogliamo
 
@@ -13,3 +13,7 @@ L'unica situazione in cui potremmo avere accesso alle tue PII è quando decidi p
 ## Come utilizziamo le tue informazioni
 
 Nella situazione sopra descritta, garantiamo che le tue PII saranno utilizzate solo per contattarti e migliorare i nostri servizi. Non utilizziamo tali informazioni (ad esempio il tuo nome e indirizzo e-mail) per altri scopi.
+
+## Pubblicità
+
+Sulle piattaforme mobili, questa app mostra annunci forniti da Google AdMob. In base alle tue preferenze di consenso, Google e i suoi partner pubblicitari possono raccogliere identificatori del dispositivo e dati di utilizzo per mostrare e misurare gli annunci. Puoi gestire le tue scelte di consenso nelle impostazioni dell'app o nelle impostazioni sulla privacy del dispositivo.
