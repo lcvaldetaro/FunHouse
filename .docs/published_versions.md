@@ -5,11 +5,11 @@
 ## iOS Mobile Production
 Not released yet
 ## iOS Mobile Testing
-170
+172
 ## Desktop Mac Intel
 172
 ## Desktop Mac Apple Silicon
-167
+172
 ## Desktop Windows
 172
 ## Web
