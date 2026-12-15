@@ -1,13 +1,15 @@
 # Nutcracker and the Mouse King: a new FunHouse engine game (living plan)
 
-**Status (Rev 4, 2026-12-15):** Plan re-checked at `35d8626` (HEAD on `main`). No app code changed since `15db1d0`,
-the code base of the verification run: after `15db1d0` there are only `8997671` (this plan,
-`.artifacts/nutcracker_game/`, `nutcracker_soldier.png`, `unused_drawables/nutcracker.png`) and `35d8626` (plan Rev 3,
-`.agents/GAME_IDEAS.md`). Q1 (`nutcracker_soldier.png`, D9) and Q3 (keep `nutcracker_game/drafts`, D10) are answered.
-The design, texts and drafts were verified in a throwaway worktree at `15db1d0` (§8: 18/18 Nutcracker tests, 122/122
-engine tests in 11 classes, and Android, desktop, web and iOS-simulator builds). Re-check 2 at `35d8626` (§8): all
-Python tools, `git apply --check` on `drafts/wiring.patch`, all wiring targets, all §6 line numbers and counts, and the
-6.4 UI strings. No app code file is changed yet. Next: Phase 0.
+**Status (Rev 5, 2026-12-15):** Plan re-checked at `e5560f9` (`HEAD` on `main` when Rev 5 was written; if a later
+plan-only commit landed, `HEAD` is ahead only in `.artifacts/NUTCRACKER_GAME_PLAN.md`). No app code changed since
+`15db1d0`, the code base of the verification run: after `15db1d0` there are only `8997671` (this plan,
+`.artifacts/nutcracker_game/`, `nutcracker_soldier.png`, `unused_drawables/nutcracker.png`), `35d8626` (plan Rev 3,
+`.agents/GAME_IDEAS.md`) and `e5560f9` (plan Rev 4, `.agents/TODO.txt` line 1 ticked `[x]`). Q1
+(`nutcracker_soldier.png`, D9) and Q3 (keep `nutcracker_game/drafts`, D10) are answered. The design, texts and drafts
+were verified in a throwaway worktree at `15db1d0` (§8: 18/18 Nutcracker tests, 122/122 engine tests in 11 classes, and
+Android, desktop, web and iOS-simulator builds). Re-checks 2 (`35d8626`) and 3 (`e5560f9`, §8): all Python tools,
+`git apply --check` on `drafts/wiring.patch`, 104/104 baseline engine tests (`--rerun`), all wiring targets, all §6
+line numbers and counts, and the 6.4 UI strings. No app code file is changed yet. Next: Phase 0.
 
 **Icon:** `shared/common/src/commonMain/composeResources/drawable/nutcracker_soldier.png` (Q1, D9), made by another
 agent for the owner and committed in `8997671`: 1024 × 1024, already 256 colours, 109 KB. Phase 4 maps it. Until then
@@ -50,7 +52,7 @@ All files below are verified (§8). Copy them, do not type them again.
 | `drafts/nutcracker.md` | Player help (English) | same folder, `nutcracker.md` |
 | `drafts/NutcrackerGameTest.kt` | 18 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/NutcrackerGameTest.kt` |
 | `drafts/NUTCRACKER_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/NUTCRACKER_GUIDE.md` |
-| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `15db1d0`; applies cleanly at `35d8626`) | apply with `git apply` |
+| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `15db1d0`; applies cleanly at `e5560f9`) | apply with `git apply` |
 | `tools/nutcracker_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/nutcracker_content.py` | All CSV texts, CSV writer and validator | stays here |
 | `tools/nutcracker_guide.py` | Writes `drafts/NUTCRACKER_GUIDE.md` from the design model | stays here |
@@ -540,9 +542,9 @@ The file is `shared/common/src/commonMain/composeResources/drawable/nutcracker_s
 
    Look at the result and compare it with the original.
 3. In `shared/common/src/commonMain/kotlin/com/funhouse/shared/common/utils/GameImageMapper.kt`:
-   - After `import com.funhouse.shared.common.generated.resources.willies_hunny` (line 36 at `35d8626`), add
+   - After `import com.funhouse.shared.common.generated.resources.willies_hunny` (line 36 at `e5560f9`), add
      `import com.funhouse.shared.common.generated.resources.nutcracker_soldier`.
-   - After `"winnie", "winniesingle" -> Res.drawable.willies_hunny` (line 77 at `35d8626`), add
+   - After `"winnie", "winniesingle" -> Res.drawable.willies_hunny` (line 77 at `e5560f9`), add
      `"nutcracker", "nutcrackersingle" -> Res.drawable.nutcracker_soldier`.
 4. `drafts/NUTCRACKER_GUIDE.md` and `tools/nutcracker_guide.py` already name the icon (Rev 2). Nothing to do.
 
@@ -554,14 +556,15 @@ what it checks.
 
 ### 6.5 Docs
 
-Line numbers are verified at commit `35d8626` (the same files as at `15db1d0`). Check them again before you edit.
+Line numbers are verified at commit `e5560f9` (the same app/doc files as at `15db1d0`, except `.agents/TODO.txt` line 1
+was ticked `[x]` in `e5560f9`). Check them again before you edit.
 
 | File | Change |
 | :--- | :--- |
 | `feature/funhouse-engine-kotlin/NUTCRACKER_GUIDE.md` | New. Copy `drafts/NUTCRACKER_GUIDE.md`. |
 | `.agents/AGENTS.md` line 27 | "…*Robin Hood*, and *Winnie's Hunny*." → "…*Robin Hood*, *Winnie's Hunny*, and *Nutcracker and the Mouse King*." |
 | `.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .artifacts/NUTCRACKER_GAME_PLAN.md (new game Nutcracker and the Mouse King). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
-| `.agents/TODO.txt` | Keep every line of the owner. At the end of the `[x]` list, add `[x] Nutcracker and the Mouse King game (plan: .artifacts/NUTCRACKER_GAME_PLAN.md)`. |
+| `.agents/TODO.txt` | Keep every line of the owner (all 13 existing lines are `[x]` since `e5560f9`). At the end of the `[x]` list (line 14), add `[x] Nutcracker and the Mouse King game (plan: .artifacts/NUTCRACKER_GAME_PLAN.md)`. |
 | `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (Nutcracker and the Mouse King game)" to the date note (after "(Winnie's Hunny game)"). |
 | `.docs/HOW_IT_WORKS.md` lines 16-17 | "41 game entries (`DefaultGameList.kt`, 40 on iOS)" → "**43** game entries (`DefaultGameList.kt`, **42** on iOS)". "eight text adventures that several players can play together" → "**nine** …". Count again before you write it. |
 | `.docs/HOW_IT_WORKS.md` line 60 | "…Robin Hood, Winnie's Hunny" → "…Robin Hood, Winnie's Hunny, Nutcracker" |
@@ -616,21 +619,27 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. On 2026-12-15 HEAD on `main` is commit `35d8626`. This plan,
-      `.artifacts/nutcracker_game/`, `nutcracker_soldier.png`, `unused_drawables/nutcracker.png` and
-      `.agents/GAME_IDEAS.md` are committed. If `git status --short` shows any uncommitted or untracked owner files,
-      record and **preserve** them: never revert or delete them.
+- [ ] 0.1 `git status --short` in `~/valdetaro/FunHouse`. When Rev 5 was written on 2026-12-15, `HEAD` on `main` was
+      commit `e5560f9` (if Rev 5 itself was committed afterwards, `HEAD` is one commit ahead touching only
+      `.artifacts/NUTCRACKER_GAME_PLAN.md`). This plan, `.artifacts/nutcracker_game/`, `nutcracker_soldier.png`,
+      `unused_drawables/nutcracker.png`, `.agents/GAME_IDEAS.md` and `.agents/TODO.txt` (all 13 lines `[x]`) are
+      committed. If `git status --short` shows any uncommitted or untracked owner files, record and **preserve** them:
+      never revert or delete them.
       Then check for code changes since `15db1d0` (the code base of the §8 verification run):
-      `git diff --stat 15db1d0 HEAD -- . ':(exclude).artifacts' ':(exclude).agents/GAME_IDEAS.md' ':(exclude)shared/common/src/commonMain/composeResources/drawable/nutcracker_soldier.png' ':(exclude)unused_drawables/nutcracker.png'`.
-      At `35d8626` it prints nothing. If it lists any file of §6.2, §6.3 or §6.5, run `git apply --check` (§6.2) and
-      check the line numbers and counts of §6.3 and §6.5 again before Phase 1.
+      `git diff --stat 15db1d0 HEAD -- . ':(exclude).artifacts' ':(exclude).agents/GAME_IDEAS.md' ':(exclude).agents/TODO.txt' ':(exclude)shared/common/src/commonMain/composeResources/drawable/nutcracker_soldier.png' ':(exclude)unused_drawables/nutcracker.png'`.
+      At `e5560f9` (and after any plan-only commit) it prints nothing. If it lists any file of §6.2, §6.3 or §6.5, run
+      `git apply --check` (§6.2) and check the line numbers and counts of §6.3 and §6.5 again before Phase 1.
 - [ ] 0.2 `python3 -B .artifacts/nutcracker_game/tools/nutcracker_design.py` prints
       `OK: 43 places, 68 objects, 10 goals; all routes and walkthroughs pass`.
-      `python3 -B .artifacts/nutcracker_game/tools/nutcracker_content.py` prints `OK: … (5277 words)` and must not
-      change the drafts (compare `md5 -q .artifacts/nutcracker_game/drafts/*` before and after). Make sure
-      `tools/__pycache__` does not exist.
-- [ ] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`. Expect 104 tests in 10 classes,
-      all pass. Restore the `.sav.json` files (§3, fact 14). (Note: do not run `:composeApp:desktopTest` here;
+      `python3 -B .artifacts/nutcracker_game/tools/nutcracker_content.py` prints `OK: … (5277 words)`, and
+      `python3 -B .artifacts/nutcracker_game/tools/nutcracker_guide.py` prints `OK: wrote …/NUTCRACKER_GUIDE.md`.
+      Neither tool may change the drafts (compare `md5 -q .artifacts/nutcracker_game/drafts/*` before and after running
+      both). Make sure `tools/__pycache__` does not exist.
+- [ ] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain` (`--rerun` forces the test
+      task to run instead of skipping as `UP-TO-DATE`, without recompiling upstream modules). `--console=plain` does
+      not print test counts to stdout, so verify `10 classes, 104 tests, 0 failures` from the JUnit XML files:
+      `python3 -B -c "import glob,xml.etree.ElementTree as ET; xs=sorted(glob.glob('feature/funhouse-engine-kotlin/build/test-results/desktopTest/TEST-*.xml')); rs=[ET.parse(x).getroot().attrib for x in xs]; print(len(xs),'classes,',sum(int(r['tests']) for r in rs),'tests,',sum(int(r['failures'])+int(r['errors']) for r in rs),'failures')"`.
+      Restore the `.sav.json` files (§3, fact 14). (Note: do not run `:composeApp:desktopTest` here;
       `DesktopUpdaterTest` has an unrelated pre-existing failure expecting `website/version.json` while the repository
       file is `website/versions.json`. Keep that out of scope.)
 - [ ] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
@@ -651,8 +660,10 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 - [ ] 3.1 Copy `drafts/NutcrackerGameTest.kt` (§6.4):
       `cp .artifacts/nutcracker_game/drafts/NutcrackerGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/NutcrackerGameTest.kt`
 - [ ] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.NutcrackerGameTest" --console=plain`:
-      18 tests, all pass.
-- [ ] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 122 tests in 11 classes, all pass.
+      passes (`1 classes, 18 tests, 0 failures` in `build/test-results/desktopTest/TEST-*.xml`, using the XML check
+      command from 0.3).
+- [ ] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: passes (`11 classes, 122 tests, 0 failures`
+      in `build/test-results/desktopTest/TEST-*.xml`).
 - [ ] 3.4 Restore the `.sav.json` files.
 
 ### Phase 4: Icon
@@ -676,8 +687,9 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
       `dictionary.txt`, the Winnie about blocks and the plans in `.artifacts/`).
 
 ### Phase 6: Desktop verification (agent)
-- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --console=plain`: 122 tests pass. Restore the
-      `.sav.json` files (§3, fact 14).
+- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: passes (`11 classes, 122 tests, 0 failures`
+      in `build/test-results/desktopTest/TEST-*.xml`, using the XML check command from 0.3). Restore the `.sav.json`
+      files (§3, fact 14).
 - [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
 - [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
 - [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots of the desktop and click and type in a
@@ -688,13 +700,18 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
       - "Nutcracker" shows once in the **Advent** category (single player; screen title "Adventure Games") and once
         in the **Multip** category (multi player; screen title "Multiplayer Games"), each with the
         `nutcracker_soldier` icon. The label "Nutcracker" is short and fits under the icon.
-      - Single player: `"Welcome to Nutcracker and the Mouse King!"`, the `nutcracker.csv` intro description,
+      - Single player: (if the profile has no saved handle yet, the terminal first asks `"Please enter your player handle:"`
+        — enter one first) `"Welcome to Nutcracker and the Mouse King!"`, the `nutcracker.csv` intro description,
         `"Your goal is to …"`, `"Would you like instructions?"`, and (after `no`) `"You are …"` show.
-      - Typing `help` shows `Available commands:`. Clicking the in-game **Help** button renders `nutcracker.md`.
-        Typing `about` shows `"Nutcracker and the Mouse King / Version 1.0 / From the 1816 book by E. T. A. Hoffmann."`.
+      - Typing `help` shows `Available commands:`. Clicking the in-game **Help** button renders `nutcracker.md` (and its
+        back arrow resumes the game). Typing `about` shows
+        `"Nutcracker and the Mouse King / Version 1.0 / From the 1816 book by E. T. A. Hoffmann."`.
       - Walk to the Parlour (§5.8) and play walkthrough 6 and walkthrough 8 (with the dark Mouse Hole). `score` goes up.
       - In the Hall, try `in` without the key: the shut-way message shows.
       - Walk round the Long Road: `n`, `s`, `northwest` stay on the road, `w` goes to Nuremberg.
+      - At the end of single-player checks, click the in-game **About** button (showing the `nutcracker_soldier` icon):
+        it opens the game's About screen with `nutcracker_soldier`, `"Nutcracker and the Mouse King / From the 1816 book by E. T. A. Hoffmann. / Created in 2026."`,
+        and `funhouselicense.txt`. (Clicking the back arrow from this screen returns to the game menu.)
       - In the main navigation, click **Info** to open the app About page and verify the Nutcracker credit shows in
         English. Check the other five languages as text:
         `grep -c "Nutcracker and the Mouse King" shared/common/src/commonMain/composeResources/files/about_*.md`
@@ -763,6 +780,18 @@ Re-check 2 on 2026-12-15 (live tree at `35d8626`, no Gradle run):
   `FunHouse`. The Wi-Fi check (`87fc6ff`) always passes on desktop (`isMultiplayerWifiAvailable() = true`), so it does
   not block 6.4.
 
+Re-check 3 on 2026-12-15 (live tree at `e5560f9`):
+- After `35d8626`, commit `e5560f9` updated only this plan (Rev 4) and ticked line 1 (`[x]`) in `.agents/TODO.txt`.
+  With `':(exclude).agents/TODO.txt'` added, the `git diff --stat` of Phase 0.1 prints nothing.
+- `git apply --check .artifacts/nutcracker_game/drafts/wiring.patch` passes.
+- `nutcracker_design.py`, `nutcracker_content.py` and `nutcracker_guide.py` print `OK`, match all `drafts/*` MD5
+  hashes, and create no `tools/__pycache__`.
+- `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain` passes (`10 classes, 104 tests, 0 failures`
+  in `build/test-results/desktopTest/TEST-*.xml`); the two `.sav.json` files were restored.
+- All §6.3 and §6.5 line numbers and counts remain exact at `e5560f9`; `strings.xml` and UI screens confirm the 6.4
+  labels (`Advent`, `Multip`, `Info`, `Help`, `About`, `Host a new game`) and the first-run `playerHandle` prompt /
+  in-game `AboutGameState` back-navigation behavior.
+
 ---
 
 ## 9. Risks
@@ -809,6 +838,7 @@ note it in §11.
 | 2 | 2026-12-15 | Q1 answered by the owner ("Yes, use it"): the icon is `nutcracker_soldier.png` (D9). Status header, §1, §2, Q1, §6.3 (exact import and mapping; no size reduction needed), Phase 4 (4.0 ticked), 6.4, 6.5, 7.1 (ticked) and §9 updated. `tools/nutcracker_guide.py` and `drafts/NUTCRACKER_GUIDE.md` now name the icon. |
 | 3 | 2026-12-15 | Plan reviewed against `8997671` (which committed the plan, `nutcracker_game/`, `nutcracker_soldier.png` and `unused_drawables/nutcracker.png`) and owner decision D10 / Q3 ("drafts are good to keep"). Updated baseline commit and git-tracking checks (`0.1`, `6.5`, header, Q1), removed draft-deletion step `6.7` (Q3, D10), fixed `.agents/AGENTS.md` path in header, fixed broken icon sentence in `6.4`, added `.sav.json` restore reminder to `6.1` and unconditional-restore note to §3 fact 14, clarified `5.7` short-name exception on `HOW_IT_WORKS.md` line 60, and noted the unrelated pre-existing `:composeApp:desktopTest` `website/version.json` failure in `0.3`. |
 | 4 | 2026-12-15 | Plan re-checked at `35d8626` (plan Rev 3 and `.agents/GAME_IDEAS.md` committed). No app code changed since `15db1d0`. Status header, 0.1 (new base `35d8626`, `GAME_IDEAS.md` is committed, code-drift check against `15db1d0` that excludes the plan's own files), 2.2 (this plan is in the diff), the `wiring.patch` row of the Attachments table, §6.3 and §6.5 (line numbers at `35d8626`) and 6.5 updated. Re-check 2 added to §8. No design, text or draft changed. |
+| 5 | 2026-12-15 | Plan reviewed and synced at `e5560f9` (which committed Rev 4 and ticked line 1 in `.agents/TODO.txt`). Updated baseline to `e5560f9` (with a note for any subsequent plan-only commit) in the status header, Attachments, §6.3, §6.5 and `0.1`; excluded `.agents/TODO.txt` from `0.1`'s `git diff --stat` code-drift check; added `nutcracker_guide.py` to `0.2`'s draft MD5 check; added `--rerun` and JUnit XML test-count verification to `0.3`, `3.2`, `3.3` and `6.1` (avoiding `UP-TO-DATE` skips and missing stdout counts under `--console=plain`); noted the first-run player-handle prompt and added the in-game **About** button check at the end of single-player checks in `6.4`; added Re-check 3 to §8. |
 
 ---
 
