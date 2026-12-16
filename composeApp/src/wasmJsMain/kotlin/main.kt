@@ -62,6 +62,8 @@ fun main() {
                 "winnie.json", "winnie.md",
                 "nutcracker.csv", "nutcrackerplaces.csv", "nutcrackerobjects.csv", "nutcrackergoals.csv",
                 "nutcracker.json", "nutcracker.md",
+                "oz.csv", "ozplaces.csv", "ozobjects.csv", "ozgoals.csv",
+                "oz.json", "oz.md",
                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 

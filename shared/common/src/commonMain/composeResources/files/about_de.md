@@ -19,7 +19,7 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 
 ## Urheberrechte für Spiel-Engines und Spiele
 
-* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny & Nutcracker and the Mouse King Game Engine**
+* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King & The Wonderful Wizard of Oz Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Alle Rechte vorbehalten.*
@@ -55,6 +55,10 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 * **Das Spiel "Nutcracker and the Mouse King"**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Marie, der Nussknacker und die anderen Figuren stammen aus dem Buch "Nussknacker und Mausekönig" (1816) von E. T. A. Hoffmann, das gemeinfrei ist. Das Spiel verwendet weder das Ballett noch dessen Musik noch eine Verfilmung oder illustrierte Ausgabe. Dieses Spiel wurde von keiner Ballett-, Film- oder Spielzeugfirma hergestellt, genehmigt oder gesponsert.*
+
+* **Das Spiel "The Wonderful Wizard of Oz"**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Dorothy, Toto und die anderen Figuren stammen aus dem Buch "The Wonderful Wizard of Oz" (1900) von L. Frank Baum, das gemeinfrei ist. Das Spiel verwendet weder den Film von 1939 noch dessen Lieder oder Bilder noch einen späteren Film, ein Musical oder eine Show. Dieses Spiel wurde von keiner Film-, Theater- oder Spielzeugfirma hergestellt, genehmigt oder gesponsert.*
 
 * **Das Spiel "Lost Island"**
   * *Gemeinfrei.*

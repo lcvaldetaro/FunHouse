@@ -88,6 +88,14 @@ fun installFiles() {
         installFile("nutcrackerplaces.csv")
         installFile("nutcracker.md")
 
+        // oz
+        installFile("oz.json")
+        installFile("oz.csv")
+        installFile("ozgoals.csv")
+        installFile("ozobjects.csv")
+        installFile("ozplaces.csv")
+        installFile("oz.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -104,6 +112,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "robinhood", "robinhoodsingle" -> GameGenre.ADVENTURE
         "winnie", "winniesingle" -> GameGenre.ADVENTURE
         "nutcracker", "nutcrackersingle" -> GameGenre.ADVENTURE
+        "oz", "ozsingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -625,6 +634,61 @@ val defaultNutcrackerGameSingle = Game(
     objectsFile = DownloadableFile("nutcrackerobjects.csv"),
     goalsFile = DownloadableFile("nutcrackergoals.csv"),
     helpFile = DownloadableFile("nutcracker.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultOzGame = Game(
+    gameName = "oz",
+    nickName = "oz",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "oz",
+    title = "The Wonderful Wizard of Oz\nMulti Player",
+    menuTitle = "OZ",
+    greeting = "Hold on to Toto! The cyclone is coming!",
+    description = "From L. Frank Baum's book of 1900: a cyclone carries Dorothy and Toto to the Land of Oz. Follow the road of yellow brick with the Scarecrow, the Tin Woodman and the Cowardly Lion, meet the great Wizard, and find a way home to Kansas.",
+    version = "1.0",
+    about = "The Wonderful Wizard of Oz\nFrom the 1900 book by L. Frank Baum.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 6, 7, 8),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("oz.csv"),
+    placesFile = DownloadableFile("ozplaces.csv"),
+    objectsFile = DownloadableFile("ozobjects.csv"),
+    goalsFile = DownloadableFile("ozgoals.csv"),
+    helpFile = DownloadableFile("oz.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultOzGameSingle = Game(
+    gameName = "ozsingle",
+    nickName = "ozsingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "ozsingle",
+    title = "The Wonderful Wizard of Oz\nSingle Player",
+    menuTitle = "OZ",
+    greeting = "Hold on to Toto! The cyclone is coming!",
+    description = "From L. Frank Baum's book of 1900: a cyclone carries Dorothy and Toto to the Land of Oz. Follow the road of yellow brick with the Scarecrow, the Tin Woodman and the Cowardly Lion, meet the great Wizard, and find a way home to Kansas.",
+    version = "1.0",
+    about = "The Wonderful Wizard of Oz\nFrom the 1900 book by L. Frank Baum.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 6, 7, 8),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("oz.csv"),
+    placesFile = DownloadableFile("ozplaces.csv"),
+    objectsFile = DownloadableFile("ozobjects.csv"),
+    goalsFile = DownloadableFile("ozgoals.csv"),
+    helpFile = DownloadableFile("oz.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

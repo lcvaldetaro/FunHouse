@@ -1,4 +1,4 @@
-[x] when users click on the multiplayer menu button, if WIFI is not available, let them know the can't play (plan: .agents/MULTIPLAYER_WIFI_CHECK_PLAN.md)
+[x] when users click on the multiplayer menu button, if WIFI is not available, let them know the can't play
 [x] migrate to JDK 21
 [x] support iOS
 [x] remove tetric from iOS distribution
@@ -10,5 +10,7 @@
 [x] bad display on profile
 [x]-audit for unused drawables, move the into a separate folder on the App's root the files that aren't used.
 [x] Robin Hood game
-[x] Winnie's Hunny game (plan: .agents/WINNIES_HUNNY_GAME_PLAN.md)
-[x] Nutcracker and the Mouse King game (plan: .artifacts/NUTCRACKER_GAME_PLAN.md)
+[x] Winnie's Hunny game
+[x] Nutcracker and the Mouse King game
+[x]-new multiplayer icon that is more "happy"
+[x] The Wonderful Wizard of Oz game

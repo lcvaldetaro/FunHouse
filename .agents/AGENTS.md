@@ -24,6 +24,6 @@ See `.docs/HOW_IT_WORKS.md` for how the app is built (modules, game flow, platfo
 
 ## Game Modules & Engines
 - **Classic Migrations**: When porting or updating legacy game code, preserve original gameplay and logic. Never alter classic text adventure behavior without baselines.
-- **FunHouse Engine**: Located in `feature/funhouse-engine-kotlin`. Used by *Island*, *FunHouse*, *Space Station Aegis*, *Steam Boat*, *Pinocchio*, *Peter*, *Robin Hood*, *Winnie's Hunny*, and *Nutcracker and the Mouse King*. Handles CSV parsing and optional multiplayer networking over WebSockets and local discovery.
+- **FunHouse Engine**: Located in `feature/funhouse-engine-kotlin`. Used by *Island*, *FunHouse*, *Space Station Aegis*, *Steam Boat*, *Pinocchio*, *Peter*, *Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King*, and *The Wonderful Wizard of Oz*. Handles CSV parsing and optional multiplayer networking over WebSockets and local discovery.
 - **Wander Engine**: Located in `feature/wander-engine-kotlin`. Used by *Wander Castle*, *Wander Aldebaran*, *Wander Library*, and *Wander Logic Ops*.
 - **Secret Games**: "Tetric" is hidden by default to avoid trademark concerns and is only unlocked via special Easter egg in Eliza or in non-release builds.

@@ -1,0 +1,112 @@
+{
+  "gameName": "oz",
+  "nickName": "oz",
+  "library": "gepetto.gensrv",
+  "title": "The Wonderful Wizard of Oz",
+  "menuTitle": "OZ",
+  "description": "From L. Frank Baum's book of 1900: a cyclone carries Dorothy and Toto to the Land of Oz. Follow the road of yellow brick with the Scarecrow, the Tin Woodman and the Cowardly Lion, meet the great Wizard, and find a way home to Kansas.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Hold on to Toto! The cyclone is coming!",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    6,
+    7,
+    8
+  ],
+  "saveFilePrefix": "oz",
+  "mainGameFile": {
+    "fileName": "oz.csv"
+  },
+  "placesFile": {
+    "fileName": "ozplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "ozobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "ozgoals.csv"
+  },
+  "helpFile": {
+    "fileName": "oz.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

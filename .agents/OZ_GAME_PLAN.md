@@ -1,18 +1,15 @@
 # The Wonderful Wizard of Oz: a new FunHouse engine game (living plan)
 
-**Status (Rev 6, 2026-12-16):** Plan reviewed and updated at `a49fc5d` (`HEAD` on `main` when Rev 6 was written; if a
-later commit touches only this plan and `.artifacts/oz_game/`, `HEAD` is ahead only in those files). After `9a9bb31`
-(the code base of verification run 1) these commits landed: `c726ef2` (this plan, `.artifacts/oz_game/`,
-`wizard_of_oz_tin_man.png`, `unused_drawables/wizard_of_oz_*.png`, `store/description.txt`), `f0d1d49` (moved this plan
-to `.agents/`), `643e334` (Rev 4 of this plan, the platform-neutral line in `drafts/oz.md`, the new
-`drawable/multiplayer.png` and three `unused_drawables/multiplayer_icon_option_*.png`), `b34adf3` (the owner's
-**Multip** button in `NavigationButtons.kt` now shows `Res.drawable.multiplayer`, not the Material `Groups` icon) and
-`a49fc5d` (Rev 5 of this plan). Only `b34adf3` changes app code, and it touches no file of §6. Re-checks 3 (`b34adf3`)
-and 4 (`a49fc5d`, §8, with the Rev 6 direction hints in `oz_content.py`, `ozplaces.csv` and `oz.md`), in throwaway
-worktrees with the five code changes of §6.2, the six data drafts, `OzGameTest.kt` and the §6.3 icon mapping: 140/140
-engine tests in 12 classes (18/18 Oz tests), and the Android, desktop, WasmJs and iOS Simulator builds pass. All Python
-tools, `git apply --check` of `drafts/wiring.patch`, and all §6 line numbers and counts pass on the live tree. Q1
-(`wizard_of_oz_tin_man.png`, D9) and Q3 (keep `oz_game/drafts`, D10) are answered. Next: an agent executes Phases 0-6.
+**Status (Rev 7, 2026-12-16):** Phases 0-5 and 6.1-6.3, 6.5-6.6 executed on top of `67978ae` (`HEAD` on `main`).
+All six Oz data files are copied (`grep -c '%'` = 0), `wiring.patch` is applied, `OzGameTest.kt` is added and all
+engine tests pass (140/140 in 12 classes, 18/18 Oz tests; `.sav.json` files restored), `wizard_of_oz_tin_man.png`
+(`P`, 1024 × 1024, 114 KB) is mapped in `GameImageMapper.kt`, and all Phase 5 docs (`OZ_GUIDE.md`, `.agents/AGENTS.md`,
+`.docs/HOW_IT_WORKS.md`, `README.md`, `.agents/TODO.txt`, `.agents/GAME_IDEAS.md` and all six `about_*.md` files) are
+updated. Android (`compileDebugKotlinAndroid`), Desktop (`compileKotlinDesktop`), WasmJs (`compileKotlinWasmJs`) and
+iOS Simulator (`linkDebugFrameworkIosSimulatorArm64`) builds all pass. Step 6.4 (interactive desktop play) was moved to
+Owner step 7.7 because this agent has no desktop GUI screenshot/click tool. Nothing is staged or committed. Next:
+Phase 7 (Owner steps: web tests, read texts, trademark search, version bump, commit, iPhone check, and 7.7 desktop
+play checks).
 
 **Icon:** `shared/common/src/commonMain/composeResources/drawable/wizard_of_oz_tin_man.png` (Q1, D9; resource name
 `wizard_of_oz_tin_man`; 1024 × 1024, palette PNG, 114 KB, an original Tin Woodman toy figure). The other three images
@@ -620,7 +617,7 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short`. At `a49fc5d` (or a later commit that touches only this plan and
+- [x] 0.1 `git status --short`. At `a49fc5d` (or a later commit that touches only this plan and
       `.artifacts/oz_game/`), `.agents/OZ_GAME_PLAN.md`, `.artifacts/oz_game/`, `wizard_of_oz_tin_man.png` and
       `multiplayer.png` (drawable), the three `unused_drawables/wizard_of_oz_*.png`, the three
       `unused_drawables/multiplayer_icon_option_*.png` and `store/description.txt` are already committed. Do not change
@@ -632,65 +629,65 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
       **Multip** icon, `b34adf3`). That file is not in §6, and Re-checks 3 and 4 (§8) passed with it. If the command
       lists any other file, and that file is in §6.2, §6.3 or §6.5, run `git apply --check` (§6.2) and check the line
       numbers and counts of §6.3 and §6.5 again before Phase 1.
-- [ ] 0.2 `python3 -B .artifacts/oz_game/tools/oz_design.py` prints
+- [x] 0.2 `python3 -B .artifacts/oz_game/tools/oz_design.py` prints
       `OK: 43 places, 67 objects, 10 goals; all routes and walkthroughs pass`.
       `python3 -B .artifacts/oz_game/tools/oz_content.py` prints `OK: … (6272 words)`, and
       `python3 -B .artifacts/oz_game/tools/oz_guide.py` prints `OK: wrote …/OZ_GUIDE.md`. The tools may not change
       the drafts (compare `md5 -q .artifacts/oz_game/drafts/*` before and after). Make sure `tools/__pycache__` does
       not exist.
-- [ ] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`. Verify
+- [x] 0.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`. Verify
       `11 classes, 122 tests, 0 failures` from the JUnit XML files:
       `python3 -B -c "import glob,xml.etree.ElementTree as ET; xs=sorted(glob.glob('feature/funhouse-engine-kotlin/build/test-results/desktopTest/TEST-*.xml')); rs=[ET.parse(x).getroot().attrib for x in xs]; print(len(xs),'classes,',sum(int(r['tests']) for r in rs),'tests,',sum(int(r['failures'])+int(r['errors']) for r in rs),'failures')"`.
       Restore the `.sav.json` files (§3, fact 14). Do not run `:composeApp:desktopTest` (an unrelated old failure in
       `DesktopUpdaterTest`, see the Nutcracker plan, 0.3).
-- [ ] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
+- [x] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
 
 ### Phase 1: Data files
-- [ ] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
+- [x] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
       `cp .artifacts/oz_game/drafts/oz*.csv .artifacts/oz_game/drafts/oz.json .artifacts/oz_game/drafts/oz.md shared/common/src/commonMain/composeResources/files/`
-- [ ] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/oz*` prints 0 for every file.
+- [x] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/oz*` prints 0 for every file.
 
 ### Phase 2: Code wiring
-- [ ] 2.1 Apply `drafts/wiring.patch`
+- [x] 2.1 Apply `drafts/wiring.patch`
       (`git apply --check .artifacts/oz_game/drafts/wiring.patch && git apply .artifacts/oz_game/drafts/wiring.patch`),
       or make the 5 changes of §6.2 by hand.
-- [ ] 2.2 `git diff --stat` shows the 5 code files, plus the Phase 0.4 `.agents/AGENTS.md` line, this plan
+- [x] 2.2 `git diff --stat` shows the 5 code files, plus the Phase 0.4 `.agents/AGENTS.md` line, this plan
       (`.agents/OZ_GAME_PLAN.md`, because of the ticked boxes) and any baseline edits recorded in 0.1.
 
 ### Phase 3: Tests
-- [ ] 3.1 `cp .artifacts/oz_game/drafts/OzGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/OzGameTest.kt`
-- [ ] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --tests "com.funhouse.funhouse_engine.OzGameTest" --console=plain`:
+- [x] 3.1 `cp .artifacts/oz_game/drafts/OzGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/OzGameTest.kt`
+- [x] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --tests "com.funhouse.funhouse_engine.OzGameTest" --console=plain`:
       `1 classes, 18 tests, 0 failures` (XML check of 0.3).
-- [ ] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`:
+- [x] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`:
       `12 classes, 140 tests, 0 failures` (XML check of 0.3).
-- [ ] 3.4 Restore the `.sav.json` files.
+- [x] 3.4 Restore the `.sav.json` files.
 
 ### Phase 4: Icon
 - [x] 4.0 Owner: the icon is `wizard_of_oz_tin_man.png` in the drawable folder (Q1, D9, 2026-12-16). Leave
       `unused_drawables/` alone.
-- [ ] 4.1 Check the file (§6.3, step 1). No size reduction is needed.
-- [ ] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 3).
-- [ ] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
+- [x] 4.1 Check the file (§6.3, step 1). No size reduction is needed.
+- [x] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 3).
+- [x] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
 
 ### Phase 5: Docs
-- [ ] 5.1 `cp .artifacts/oz_game/drafts/OZ_GUIDE.md feature/funhouse-engine-kotlin/OZ_GUIDE.md`
-- [ ] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet — line 29 while the 0.4 `Active plan:` block is present; line 27 after 6.5).
-- [ ] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
-- [ ] 5.4 `README.md`.
-- [ ] 5.5 The six `about_*.md` files (line 22 and the Oz block).
-- [ ] 5.6 `.agents/TODO.txt` (keep every owner line; add the Oz line).
-- [ ] 5.7 `.agents/GAME_IDEAS.md` (§6.5: built-games line, §4 plans line, `.agents/` plan location, and Oz marked built).
-- [ ] 5.8 `git grep -n "Nutcracker" -- '*.md' '*.txt'`: every doc line that lists the engine games also lists the Oz
+- [x] 5.1 `cp .artifacts/oz_game/drafts/OZ_GUIDE.md feature/funhouse-engine-kotlin/OZ_GUIDE.md`
+- [x] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet — line 29 while the 0.4 `Active plan:` block is present; line 27 after 6.5).
+- [x] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
+- [x] 5.4 `README.md`.
+- [x] 5.5 The six `about_*.md` files (line 22 and the Oz block).
+- [x] 5.6 `.agents/TODO.txt` (keep every owner line; add the Oz line).
+- [x] 5.7 `.agents/GAME_IDEAS.md` (§6.5: built-games line, §4 plans line, `.agents/` plan location, and Oz marked built).
+- [x] 5.8 `git grep -n "Nutcracker" -- '*.md' '*.txt'`: every doc line that lists the engine games also lists the Oz
       game (short name `Oz` on `.docs/HOW_IT_WORKS.md` line 60, and `- OZ (Can be multiplayer)` already on line 23 of
       `store/description.txt`; full title elsewhere — except the Nutcracker guide, `nutcracker.md`, `dictionary.txt`,
       the Nutcracker about blocks, the seasonal-partner notes in `.agents/GAME_IDEAS.md`, `.agents/TODO.txt` line 14,
       this plan and the plans in `.artifacts/`).
 
 ### Phase 6: Desktop verification (agent)
-- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `12 classes, 140 tests, 0 failures`.
+- [x] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `12 classes, 140 tests, 0 failures`.
       Restore the `.sav.json` files.
-- [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
-- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
+- [x] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
+- [x] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
 - [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots and click and type in a window. Start the
       app in the background with `./gradlew :composeApp:run` (window title "FunHouse"). **If you have no such tool,
       do not guess the results:** move these checks to the owner as step 7.7, write this in the status header and in
@@ -715,14 +712,14 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date) or `dictionary.txt`.
       - Multi player: **Host a new game** starts with `"Welcome to The Wonderful Wizard of Oz!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle.
       - Close the window, then restore the `.sav.json` files.
-- [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
+- [x] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the modified and added app/doc files of §6, this plan
       (`M .agents/OZ_GAME_PLAN.md`), and any baseline owner files recorded in 0.1. (`wizard_of_oz_tin_man.png`,
       `unused_drawables/wizard_of_oz_*.png`, `store/description.txt` and `.artifacts/oz_game/` are already committed in
       `c726ef2`, and `multiplayer.png` and `unused_drawables/multiplayer_icon_option_*.png` in `643e334`, so they do not
       appear unless changed; keep `drafts/` per D10.) Nothing is staged
       (`git diff --cached --name-only` is empty).
-- [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
+- [x] 6.6 Update the status header and §11. Tell the owner what is ready to review.
 
 ### Phase 7: Owner steps
 - [x] 7.1 Owner: answer Q1 (icon). Done 2026-12-16: `wizard_of_oz_tin_man.png` (D9, committed in `c726ef2`).
@@ -856,6 +853,7 @@ note it in §11.
 | 4 | 2026-12-16 | Plan reviewed and synced at `f0d1d49` (after `c726ef2` committed the plan, `oz_game/`, the icon, `unused_drawables/wizard_of_oz_*.png` and `store/description.txt`, and `f0d1d49` moved the plan to `.agents/`). Updated baseline and git-tracking notes (`0.1` excluding `store/description.txt`, `2.2`, `6.5`, `7.1`, status header, Attachments, Q1); recorded D10 / Q3 (keep `oz_game/drafts`, update `.agents/GAME_IDEAS.md` in Phase 5, and replace the Android-only line in `drafts/oz.md` line 88 with platform-neutral wording for Apple App Store Guideline 2.3.10); clarified the `.agents/AGENTS.md` line-number shift between `0.4` and `5.2`; accounted for `.agents/GAME_IDEAS.md` and `store/description.txt` in `5.7`/`5.8`; added `--rerun` to `3.2` and `3.3`; clarified §3 fact 17, `6.4` back-arrow resume behavior and `7.5` version files; added Re-check 2 to §8. |
 | 5 | 2026-12-16 | Plan reviewed and synced at `b34adf3` (after `643e334`: Rev 4, `drafts/oz.md`, `multiplayer.png` and the multiplayer icon options; and `b34adf3`: the owner's new **Multip** icon in `NavigationButtons.kt`). Status header rewritten (app code did change after `9a9bb31`, but no §6 file). 0.1: the drift command now expects `NavigationButtons.kt`, and the committed multiplayer images are listed. §6.2 item 1: the `// nutcracker` block is lines 83-88 (was "line 89"). 6.4: note on the new **Multip** picture icon. 6.5: the multiplayer images are committed. D10: the `oz.md` wording is done. Commit references in Attachments and §6.5 updated to `b34adf3`. Added Re-check 3 to §8 (140/140 tests and all four builds, with the icon mapping). No design, text or draft changed. |
 | 6 | 2026-12-16 | Plan reviewed and synced at `a49fc5d` (with plan/artifact-only commit note in status header and `0.1`). Fixed off-by-one line numbers in §6.2 item 1 (`Utils.kt` `// nutcracker` block is lines 83-89, empty line 90, `} catch` line 91) and noted post-insert line shifts in `Utils.kt` and `GameImageMapper.kt` (§6.3). Removed Markdown `**` bold markers inside quoted `HOW_IT_WORKS.md` replacements and replaced `ls … \| wc -l` with a pipe-free `python3` count in §6.5. Clarified `GAME_IDEAS.md` line wraps and added lines 8-9 update (`Winnie, Nutcracker and Oz plans`, §6.5 / `5.7`). Noted `title`-based card sort order in `6.4` and `.docs/published_versions.md` in `7.5`. Added shut-way direction hints (`north` at Place 20, `up` at Place 43) to `tools/oz_content.py`, `drafts/ozplaces.csv`, `drafts/oz.md` and §5.5 (`6272 words` in `0.2` and §9). Added Re-check 4 to §8. |
+| 7 | 2026-12-16 | Executed Phases 0-5 and 6.1-6.3, 6.5-6.6 on top of `67978ae`: baseline verified (`11 classes, 122 tests, 0 failures`, tools `OK` with identical `drafts/*` MD5s); 6 data files copied (`grep -c '%'` = 0); `wiring.patch` applied cleanly to all 5 code files; `OzGameTest.kt` added (`18/18` Oz tests, `140/140` total engine tests in 12 classes); `wizard_of_oz_tin_man.png` (`P`, 1024 × 1024, 114 KB) mapped in `GameImageMapper.kt`; `OZ_GUIDE.md`, `.agents/AGENTS.md`, `.docs/HOW_IT_WORKS.md` (45 entries / 44 iOS / ten multiplayer / 138 files), `README.md`, `.agents/TODO.txt`, `.agents/GAME_IDEAS.md` and all six `about_*.md` files updated; Android, Desktop, WasmJs and iOS Simulator (`linkDebugFrameworkIosSimulatorArm64`) builds all passed. `.sav.json` files restored and `Active plan:` line removed from `.agents/AGENTS.md`. Step 6.4 (interactive desktop play) moved to Owner step 7.7 (no desktop GUI screenshot/click tool available). Nothing staged or committed. |
 
 ---
 

@@ -19,7 +19,7 @@ Cualquier lenguaje utilizado en la aplicación, como *"ganancias,"* *"premios"* 
 
 ## Derechos de autor del juego y de los motores de juego
 
-* **Motor de juego Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny & Nutcracker and the Mouse King**
+* **Motor de juego Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King & The Wonderful Wizard of Oz**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Todos los derechos reservados.*
@@ -55,6 +55,10 @@ Cualquier lenguaje utilizado en la aplicación, como *"ganancias,"* *"premios"* 
 * **Nutcracker and the Mouse King**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Marie, el Cascanueces y los demás personajes provienen del libro "Nussknacker und Mausekönig" (1816) de E. T. A. Hoffmann, que es de dominio público. El juego no usa el ballet, su música ni ninguna película o edición ilustrada. Este juego no ha sido creado, aprobado ni patrocinado por ninguna compañía de ballet, cine o juguetes.*
+
+* **The Wonderful Wizard of Oz**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Dorothy, Toto y los demás personajes provienen del libro "The Wonderful Wizard of Oz" (1900) de L. Frank Baum, que es de dominio público. El juego no usa la película de 1939, sus canciones ni sus imágenes, ni ninguna película, musical o espectáculo posterior. Este juego no ha sido creado, aprobado ni patrocinado por ninguna compañía de cine, teatro o juguetes.*
 
 * **Lost Island**
   * *Dominio público.*
