@@ -1,0 +1,45 @@
+Gepetto loves to play games. These are the games in the game room of his Fun House:
+
+Adventure games:
+- Adventure Castle
+- Colossal Cave Adventure
+- Chimaera
+- Lost Island (Can be multiplayer)
+- Fun House (Can be multiplayer)
+- Space Station Aegis (Can be multiplayer)
+- Mystery Mansion
+- Dinkum
+- The Secret In The Forest
+- Wander Aldebaran III
+- Wander Library
+- Wander Castle
+- Orb Of Zut - The Wizards Castle
+- Steam Boat (Can be multiplayer)
+- Nutcracker (Can be multiplayer)
+- Peter (Can be multiplayer)
+- Pinocchio (Can be multiplayer)
+- Winnie's Hunny (Can be multiplayer)
+- Robin Hood (Can be multiplayer)
+- OZ (Can be multiplayer)
+
+Games of Skill:
+- Chess
+- Blackjack
+- Poker
+- Hangman
+- Space Wars
+
+Games of Chance:
+- Roulette
+- Slot Machine
+- Craps
+
+Chatbots:
+- Logical Bit Operations
+- Eliza, the first Chatbot
+
+Arcade Games:
+- Paddle Ball
+- Alien Invaders
+- Pinball
+- Retro Circuit

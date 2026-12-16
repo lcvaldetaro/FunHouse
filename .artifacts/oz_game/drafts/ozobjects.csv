@@ -1,0 +1,68 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,Uncle Henry's lantern,lantern,1,1,0,0,5,off,"get,turn",,0,0,Uncle Henry's tin lantern. Carry it into a dark place and turn it on to see.
+2,the trap door to the cellar,trapdoor,1,0,0,0,0,,,,0,0,A trap door in the floor. Under it a ladder goes down into the cyclone cellar.
+3,Aunt Em,auntem,2,0,0,0,0,,start,,0,0,"Aunt Em. When she came to the prairie she was a young, pretty wife. Now the sun and the wind have made her grey and thin, and she never smiles. But she loves you very much, and she misses you."
+4,a creaking windmill,windmill,2,0,0,0,0,,,,0,0,An old windmill. It creaks in the wind and pumps water for the farm.
+5,a note on the cellar wall,note,3,0,0,0,0,,read,"IN CASE OF CYCLONE, COME DOWN HERE AND SHUT THE TRAP DOOR. HENRY.",0,0,A note in Uncle Henry's big handwriting. There is something written on it.
+6,Uncle Henry,henry,4,0,0,0,0,,,,0,0,"Uncle Henry, a farmer with a long beard and rough boots. He works hard from morning till night, and he does not know what joy is."
+7,a window full of clouds,window,5,0,0,0,0,,,,0,0,A window. Outside are only clouds and wind. The house is very high in the sky.
+8,the silver shoes,shoes,6,1,0,2,25,,"get,open",,0,0,"The silver shoes of the Wicked Witch of the East. They shine in the sun. The Good Witch of the North says that there is a charm in them, but nobody knows what it is."
+9,"Toto, a little black dog",toto,6,1,0,0,10,,get,,0,0,"Toto, your little black dog, with long, silky hair and small black eyes that twinkle merrily. He likes to run after birds, and he is not always easy to catch."
+10,the Good Witch of the North,goodwitch,6,0,0,0,0,,,,0,0,"The Good Witch of the North, a little old woman in a white gown covered with little stars. She is not as powerful as the Wicked Witch was, but she is kind. She kisses you on the forehead, and her kiss leaves a round, shining mark. Nobody dares to hurt a child with that mark."
+11,three Munchkins in blue,munchkins,6,0,0,0,0,,,,0,0,"Three Munchkins, little men as tall as you, in blue clothes and round hats with little bells. They bow to you and thank you for setting them free."
+12,"the farmhouse, standing in the field",house,6,0,0,0,0,,,,0,0,"Your farmhouse from Kansas. It came down safe and sound, only a little crooked."
+13,"Boq, a rich Munchkin",boq,7,0,0,0,0,,,,0,0,"Boq, a rich Munchkin in blue. He is a very kind host."
+14,"a bag of bran, pins and needles",bran,7,1,0,0,10,,get,,0,0,"A bag of new bran, mixed with a lot of pins and needles. Brains of this kind are very sharp."
+15,a blue signpost,signpost,8,0,0,0,0,,read,"EMERALD CITY: WEST, ON THE ROAD OF YELLOW BRICK. THE GREAT FOREST IS ON THE WAY. KEEP YOUR CHIN UP.",0,0,A signpost painted blue. Something is written on it.
+16,an empty pole,pole,9,0,0,0,0,,,,0,0,An empty pole in the middle of the corn. A Scarecrow hung here until you lifted him down. Now he walks with you on the road and wants to ask the Wizard for brains.
+17,a crowd of crows,crows,9,0,0,0,0,,,,0,0,A crowd of crows. They are not afraid of anything that has no brains.
+18,"the Tin Woodman, rusted stiff",woodman,10,0,0,0,0,,start,,0,0,"The Tin Woodman, all made of tin. He cannot move his arms, his legs or his jaws. With his eyes he begs you for help. Once he was a real man and loved a Munchkin girl, and now he wants the Wizard to give him a heart."
+19,a half-chopped tree,stump,10,0,0,0,0,,,,0,0,A tree that the Tin Woodman was chopping when the rain came.
+20,an oil-can,oilcan,11,1,0,0,10,,get,,0,0,An oil-can full of oil. It is just the thing for rusted joints.
+21,dusty cobwebs,cobwebs,11,0,0,0,0,,,,0,0,Dusty cobwebs. Nobody has cleaned this cottage for a very long time.
+22,big paw prints,pawprints,12,0,0,0,0,,,,0,0,Big paw prints. They belong to a very big animal.
+23,two Kalidahs,kalidahs,13,0,0,0,0,,,,0,0,"Two Kalidahs, monsters with bodies like bears and heads like tigers. They growl, but they cannot jump across the ditch."
+24,a tree trunk across the gulf,trunk,14,0,0,0,0,,,,0,0,A tree trunk that lies across the gulf. It is the only way across.
+25,a raft of logs,raft,15,0,0,0,0,,,,0,0,A raft made of logs. The Tin Woodman made it with his axe.
+26,a long pole stuck in the river,riverpole,16,0,0,0,0,,,,0,0,"A long pole, stuck deep in the mud of the river. It shakes in the current."
+27,the Stork,stork,17,0,0,0,0,,,,0,0,"A big Stork with long legs. She is kind and helpful, but she is in a hurry to go home to her nest."
+28,scarlet poppies,poppies,18,0,0,0,0,,,,0,0,"Scarlet poppies with a strong, sweet smell. People who breathe it fall asleep. The Scarecrow and the Tin Woodman are not made of flesh, so the smell does not hurt them."
+29,"the Cowardly Lion, fast asleep",lion,18,0,0,0,0,,start,,0,0,"The Cowardly Lion, a big, tawny lion. He is afraid of everything, but he is always ready to fight to protect his friends. Now he is fast asleep among the poppies, and he is much too heavy to carry in your arms."
+30,the Queen of the Field Mice,queen,19,0,0,0,0,,,,0,0,"The Queen of the Field Mice, a little grey mouse with a tiny crown. 'If you need us, come to the field and call,' she says."
+31,a little truck on wooden wheels,truck,19,2,0,0,10,,get,,0,0,A little truck on wooden wheels. The Tin Woodman made it from the trunks of trees. Thousands of mice can pull it with long strings.
+32,the Guardian of the Gates,guardian,20,0,0,0,0,,,,0,0,"The Guardian of the Gates, a little man dressed all in green, with a green box at his side. 'Everybody who goes into the city must wear green spectacles,' he says."
+33,a pair of green spectacles,spectacles,20,1,0,21,10,,"get,open",,0,0,"A pair of green spectacles, with golden bands to lock them on. Without them, the glory of the Emerald City would blind you."
+34,the great gate of the city,gate,20,0,0,0,0,,,,0,0,"The great gate of the city, studded with emeralds."
+35,a little green emerald,emerald,21,1,50,1,10,,get,,0,0,A little green emerald. Aunt Em has never seen such a beautiful stone. Take it home to the farmhouse as a souvenir.
+36,the Soldier with the Green Whiskers,soldier,22,0,0,0,0,,,,0,0,The Soldier with the Green Whiskers. His beard is so long that it reaches his feet. He is the only soldier in the whole army of Oz.
+37,"Jellia Jamb, a pretty green maid",jellia,23,0,0,0,0,,,,0,0,"Jellia Jamb, a pretty maid dressed in green silk. She is very kind and shows you the way to your room."
+38,a silk heart,heart,23,1,0,0,10,,get,,0,0,A pretty heart made of silk and stuffed with sawdust. It is just the right size for a man made of tin.
+39,a pot of glue,glue,23,1,0,0,5,,get,,0,0,A pot of strong glue. It can mend almost anything.
+40,an enormous Head on the throne,head,24,0,0,0,0,,start,,0,0,"An enormous Head, much bigger than the head of the biggest giant. It has no body, no arms and no legs. Its mouth moves, but its eyes look a little strange."
+41,a little old man with a bald head,wizard,25,0,0,0,0,,start,,0,0,"A little old man with a bald head and a wrinkled face. 'I am Oz, the Great and Terrible,' he says in a trembling voice, 'but do not hurt me, please.' Once he flew a balloon at the circus in Omaha, and the wind carried him here. He is not really a wizard at all, but he is a very good man."
+42,a tall folding screen,screen,25,0,0,0,0,,,,0,0,A tall screen of green cloth. It hides the secrets of the Wizard.
+43,a roll of green silk,silk,26,1,0,0,10,,get,,0,0,A roll of fine green silk. There is enough to patch a balloon.
+44,a bottle of green lemonade,lemonade,26,1,0,0,10,,get,,0,0,"A square green bottle of green lemonade. It fizzes and sparkles, and it looks a little like magic."
+45,the Wizard's balloon,balloon,27,0,0,0,0,,start,,0,0,"A great balloon of green silk, with a big basket under it. The Wizard wants to fly over the desert and go home. One side still needs a patch of silk."
+46,a bundle of clean straw,straw,28,1,0,0,10,,get,,0,0,"A bundle of clean, yellow straw from a haystack of the Winkies. It is just right for stuffing a Scarecrow."
+47,the Winkies,winkies,28,0,0,0,0,,,,0,0,"The Winkies, a gentle people dressed in yellow. They are tired and sad, because the Wicked Witch makes them work day and night."
+48,a bucket of water,bucket,29,2,0,0,10,,get,,0,0,A bucket of cold water from the well. The Witch never comes near it.
+49,the Wicked Witch of the West,witch,30,0,0,0,0,,start,,0,0,"The Wicked Witch of the West. She has only one eye, but it sees as far as a telescope. She leans on her umbrella and looks at your silver shoes all the time. Water frightens her more than anything else."
+50,a heavy chain,chain,31,0,0,0,0,,,,0,0,"A heavy iron chain. The Lion pulls at it, but it holds."
+51,the Golden Cap,cap,32,1,0,42,20,,"get,read,open","Inside the Cap are some strange words: Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik! Stand on one foot, then on the other, and say them, and the Winged Monkeys come.",0,0,"The Golden Cap, set with a circle of diamonds. Whoever wears it can call the Winged Monkeys three times. There is writing inside the band."
+52,the Witch's umbrella,umbrella,32,0,0,0,0,,,,0,0,"The Witch's old umbrella. She leans on it when she walks, and she never lets it get wet."
+53,the tinsmiths,tinsmiths,33,0,0,0,0,,,,0,0,"The tinsmiths of the Winkies. They work for three days and four nights to mend the Tin Woodman, and they do it very well."
+54,a Winkie candle,candle,33,1,0,0,5,off,"get,turn",,0,0,A yellow candle made by the Winkies. Carry it into a dark place and turn it on to see.
+55,a golden bracelet,bracelet,33,1,50,1,10,,get,,0,0,"A golden bracelet set with diamonds, a present from the grateful Winkies. Take it home to the farmhouse as a souvenir."
+56,"the Scarecrow, as flat as a sack",scarecrow,34,0,0,0,0,,start,,0,0,"The Scarecrow, or what is left of him: his clothes, his boots, his hat and his painted face, but no straw at all. He still talks, and he still makes plans."
+57,a tall tree,tree,34,0,0,0,0,,,,0,0,A tall tree. The Scarecrow's clothes hang in its branches.
+58,the King of the Winged Monkeys,king,35,0,0,0,0,,,,0,0,"The King of the Winged Monkeys, an old monkey with long grey hair. He bows politely. He hopes that one day somebody will set his people free."
+59,"trees with long, whipping branches",branches,36,0,0,0,0,,,,0,0,"Trees with long, whipping branches. They do not want anybody to pass."
+60,a high white wall of china,wall,37,0,0,0,0,,,,0,0,"A high wall of white china, as smooth as a dinner plate."
+61,a china princess,princess,38,0,0,0,0,,,,0,0,"A china princess in a dress of pink and gold. She is very pretty, and very easy to break."
+62,a little china leg,leg,38,1,0,0,10,,get,,0,0,"A little china leg. It belongs to a china cow. Somebody stepped on her, and the leg broke off."
+63,a china milkmaid and her cow,milkmaid,39,0,0,0,0,,start,,0,0,A china milkmaid in a pretty dress and her little china cow. The poor cow stands on three legs. 'Look what happened to my cow!' says the milkmaid. 'Now I must take her to the mender.'
+64,the beasts of the forest,beasts,40,0,0,0,0,,,,0,0,"The beasts of the forest: tigers, elephants, bears, wolves and foxes. They are happy to have a brave king at last."
+65,the Hammer-Heads,hammerheads,41,0,0,0,0,,,,0,0,"The Hammer-Heads, short, fat men with flat heads and no arms. They laugh when their heads knock you over."
+66,"a steep, stony path",path,41,0,0,0,0,,,,0,0,"A steep, stony path that goes over the top of the hill. The Hammer-Heads guard it."
+67,Glinda the Good,glinda,43,0,0,0,0,,start,,0,0,"Glinda the Good, the Good Witch of the South. She is the most powerful witch of all, and she is as kind as she is beautiful."

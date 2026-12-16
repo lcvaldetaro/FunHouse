@@ -1,0 +1,9 @@
+Title,The Wonderful Wizard of Oz,This is the title of the adventure
+Places file,ozplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,ozobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,ozgoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,oz,This is the prefix of the filename of files for saved games
+helpfile,oz.md,This is the filename of the help file
+Description,"You are Dorothy, and you live with Aunt Em, Uncle Henry and your little dog Toto in a small house on the great grey prairie of Kansas. One day a cyclone lifts the whole house into the air and carries it far away, to the beautiful Land of Oz. To go home, you must follow the road of yellow brick to the Emerald City and ask the great Wizard for help. On the way you meet a Scarecrow who wants brains, a Tin Woodman who wants a heart and a Lion who wants courage.",A description for the game
+Start Places,"1,6,7,8","These are possible starting locations, randomly selected"
