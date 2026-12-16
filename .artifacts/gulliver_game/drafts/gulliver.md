@@ -1,4 +1,4 @@
-# Gulliver's Travels
+# The Adventures of Gulliver
 
 ### Version 1.0 - From the book by Jonathan Swift
 

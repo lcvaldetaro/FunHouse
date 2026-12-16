@@ -1,4 +1,4 @@
-Title,Gulliver's Travels,This is the title of the adventure
+Title,The Adventures of Gulliver,This is the title of the adventure
 Places file,gulliverplaces,This defines the comma-delimited file that contains the places of the game
 Objects file,gulliverobjects,This defines the comma-delimited file that contains the objects of the game
 Goals file,gullivergoals,This defines the comma-delimited file that contains the goals of the game

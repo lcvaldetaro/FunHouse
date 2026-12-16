@@ -13,9 +13,9 @@ from gulliver_design import (PLACES, OBJECTS, GOALS, START_PLACES, ROUTE_TO_HUB,
 
 OUT = os.path.normpath(os.path.join(HERE, "..", "drafts", "GULLIVER_GUIDE.md"))
 
-INTRO = """# Gulliver's Travels Game Guide & Map
+INTRO = """# The Adventures of Gulliver Game Guide & Map
 
-Gulliver's Travels is an adventure for the FunHouse engine. It is based only on the book *Gulliver's Travels* (1726)
+The Adventures of Gulliver is an adventure for the FunHouse engine. It is based only on the book *Gulliver's Travels* (1726)
 by Jonathan Swift, which is in the public domain. The game uses the book's characters and places: **Lemuel Gulliver**,
 his wife **Mary** and the children **Johnny** and **Betty**; **Lilliput** and **Blefuscu**, the **Emperor**, the officers
 who search Gulliver's pockets, **Flimnap** and the rope dancers, the egg war and the fleet; **Brobdingnag**, the farmer,

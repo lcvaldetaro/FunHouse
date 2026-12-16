@@ -1,4 +1,4 @@
-"""Builds the "Gulliver's Travels" CSV files from the design model plus the texts, and validates them.
+"""Builds the "The Adventures of Gulliver" CSV files from the design model plus the texts, and validates them.
 
 Run: python3 -B gulliver_content.py   (writes the master CSV and the three data CSV files to ../drafts)
 All texts are new. The events come only from Jonathan Swift's book "Gulliver's Travels" (1726).
@@ -21,7 +21,7 @@ from gulliver_design import PLACES, OBJECTS, GOALS, DIRS, START_PLACES  # noqa: 
 OUT = os.path.normpath(os.path.join(HERE, "..", "drafts"))
 os.makedirs(OUT, exist_ok=True)
 
-TITLE = "Gulliver's Travels"
+TITLE = "The Adventures of Gulliver"
 PREFIX = "gulliver"
 
 DESCRIPTION = ("You are Lemuel Gulliver, a ship's surgeon from Redriff, near London. Four times you sail away, and four "

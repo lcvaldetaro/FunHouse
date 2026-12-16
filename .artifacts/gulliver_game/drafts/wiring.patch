@@ -45,7 +45,7 @@ index 908f939..9d87e19 100644
                  "winnie", "winniesingle" -> "Winnie's Hunny\nVersion 1.0\nFrom the books by A. A. Milne."
                  "nutcracker", "nutcrackersingle" -> "Nutcracker and the Mouse King\nVersion 1.0\nFrom the 1816 book by E. T. A. Hoffmann."
                  "oz", "ozsingle" -> "The Wonderful Wizard of Oz\nVersion 1.0\nFrom the 1900 book by L. Frank Baum."
-+                "gulliver", "gulliversingle" -> "Gulliver's Travels\nVersion 1.0\nFrom the 1726 book by Jonathan Swift."
++                "gulliver", "gulliversingle" -> "The Adventures of Gulliver\nVersion 1.0\nFrom the 1726 book by Jonathan Swift."
                  else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
              }
              myPrintf("%s\n", about)
@@ -88,12 +88,12 @@ index 97f1b61..aff1109 100644
 +    gameType = GameType.MULTIPLAYER,
 +    gameGenre = GameGenre.ADVENTURE,
 +    saveFilePrefix = "gulliver",
-+    title = "Gulliver's Travels\nMulti Player",
++    title = "The Adventures of Gulliver\nMulti Player",
 +    menuTitle = "Gulliver",
 +    greeting = "Hoist the sails! A strange land is waiting!",
 +    description = "From Jonathan Swift's book of 1726: Lemuel Gulliver, a ship's surgeon, sails to Lilliput, where the people are six inches tall, to Brobdingnag, the land of the giants, to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring back proof of your story.",
 +    version = "1.0",
-+    about = "Gulliver's Travels\nFrom the 1726 book by Jonathan Swift.\nCreated in 2026.\n",
++    about = "The Adventures of Gulliver\nFrom the 1726 book by Jonathan Swift.\nCreated in 2026.\n",
 +    startPlaces = listOf(1, 2, 23, 36),
 +    maxObjects = 5,
 +    directions = defaultFunhouseDirections,
@@ -115,12 +115,12 @@ index 97f1b61..aff1109 100644
 +    multiPlayer = false,
 +    gameGenre = GameGenre.ADVENTURE,
 +    saveFilePrefix = "gulliversingle",
-+    title = "Gulliver's Travels\nSingle Player",
++    title = "The Adventures of Gulliver\nSingle Player",
 +    menuTitle = "Gulliver",
 +    greeting = "Hoist the sails! A strange land is waiting!",
 +    description = "From Jonathan Swift's book of 1726: Lemuel Gulliver, a ship's surgeon, sails to Lilliput, where the people are six inches tall, to Brobdingnag, the land of the giants, to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring back proof of your story.",
 +    version = "1.0",
-+    about = "Gulliver's Travels\nFrom the 1726 book by Jonathan Swift.\nCreated in 2026.\n",
++    about = "The Adventures of Gulliver\nFrom the 1726 book by Jonathan Swift.\nCreated in 2026.\n",
 +    startPlaces = listOf(1, 2, 23, 36),
 +    maxObjects = 5,
 +    directions = defaultFunhouseDirections,

@@ -1,6 +1,6 @@
-# Gulliver's Travels: a new FunHouse engine game (living plan)
+# The Adventures of Gulliver: a new FunHouse engine game (living plan)
 
-**Status (Rev 1, 2026-12-16):** Plan written. Nothing is executed yet. All drafts in `.artifacts/gulliver_game/drafts`
+**Status (Rev 2, 2026-12-16):** Plan written; game title changed to "The Adventures of Gulliver" (D10). Nothing is executed yet. All drafts in `.artifacts/gulliver_game/drafts`
 are verified in a throwaway worktree at `c6cf425` (§8): 21/21 Gulliver tests, 161/161 engine tests in 13 classes, and
 the Android, Desktop, WasmJs and iOS Simulator builds pass. No app file is changed. Nothing is staged or committed.
 Next: Phase 0. Phase 4 (icon) waits for the owner's icon (Q1); Phases 0-3, 5 and 6 do not wait for it.
@@ -54,7 +54,7 @@ All files below are verified (§8). Copy them, do not type them again.
 
 ## 1. Goal and scope
 
-Add a new text adventure, **Gulliver's Travels**, to the FunHouse engine (`feature/funhouse-engine-kotlin`,
+Add a new text adventure, **The Adventures of Gulliver**, to the FunHouse engine (`feature/funhouse-engine-kotlin`,
 `GengameKotlin`). It is like *Peter*, *Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* and *The
 Wonderful Wizard of Oz*: CSV data files, a multi-player entry (`gulliver`) and a single-player entry
 (`gulliversingle`), help file, tests, docs and an about-page credit in 6 languages.
@@ -77,7 +77,7 @@ Out of scope:
 
 | # | Date | Decision |
 | :- | :--- | :--- |
-| D1 | 2026-12-16 | A new game, **"Gulliver's Travels"**, safe from IP problems in the same way as Steam Boat, Peter, Winnie's Hunny, Robin Hood, Pinocchio, Nutcracker and Oz. |
+| D1 | 2026-12-16 | A new game, first named **"Gulliver's Travels"** (renamed by D10), safe from IP problems in the same way as Steam Boat, Peter, Winnie's Hunny, Robin Hood, Pinocchio, Nutcracker and Oz. |
 | D2 | 2026-12-16 | The label under the icon is **`menuTitle = "Gulliver"`**. The owner makes the icon (Q1). |
 | D3 | 2026-12-16 | The plot and the locations (§5.1) were proposed first and accepted. |
 | D4 | 2026-12-16 | The player is **Gulliver**, and **England is the hub** (owner answer 1). |
@@ -85,7 +85,8 @@ Out of scope:
 | D6 | 2026-12-16 | The ghosts of Glubbdubdrib and the Struldbrugs stay, **short and gentle** (owner answer 3). |
 | D7 | 2026-12-16 | The **softer changes** are accepted (owner answer 4): the fire is put out with a hat of seawater, the wasps are driven away, the Yahoos are shown gently, the canoe is made of oak and sealskins, a storm (not pirates) sets Gulliver adrift on voyage 3, and the Japan episode is left out. |
 | D8 | 2026-12-16 | **"Yahoo"** is used only inside the story text, never in a title, a menu label, a place name, an object name or a nickname (owner answer 5). |
-| D9 | 2026-12-16 | **Trademark search before release** for "Gulliver", "Gulliver's Travels" and "Laputa" (owner answer 6, "ok"). See Q2. |
+| D9 | 2026-12-16 | **Trademark search before release** for "Gulliver", "Gulliver's Travels" and "Laputa" (owner answer 6, "ok"), and "The Adventures of Gulliver" after D10. See Q2. |
+| D10 | 2026-12-16 | The game title is **"The Adventures of Gulliver"** (owner request after Rev 1). It shows in "Welcome to …!", the multi-player and single-player titles, the in-game `about` text, the help file heading, the about pages and the docs. The menu label stays **"Gulliver"** (D2), and the file names and nicknames stay `gulliver` / `gulliversingle`. The book is still named by its own title, *Gulliver's Travels*, wherever the texts say where the story comes from. Note: Hanna-Barbera's 1968 cartoon series has the same title (§4). |
 
 ### 2.2 Design decisions (agent)
 
@@ -113,7 +114,7 @@ Out of scope:
 | # | Question | Who | Status |
 | :- | :--- | :--- | :--- |
 | Q1 | The menu icon. Put a square PNG (1024 × 1024 is fine; palette PNG keeps it small, about 100-150 KB) in `shared/common/src/commonMain/composeResources/drawable/` and tell the agent its name. It must be an original design: do not copy the look of any film, cartoon or illustrated edition (§4). A good subject from the book: Gulliver tied down on the beach by the little people, or Gulliver wading with the fleet of Blefuscu on ropes. | Owner | Open. Blocks Phase 4 only. |
-| Q2 | Trademarks. "Gulliver" and "Gulliver's" are used by UK theme parks (Gulliver's Land and others) and by travel companies; "Laputa" is part of the title of a Studio Ghibli film. Search before release (USPTO, EUIPO, UK IPO; classes 9, 28 and 41) for "GULLIVER", "GULLIVER'S TRAVELS" and "LAPUTA". | Owner | Accepted (D9). Do the search in Phase 7. It does not block Phases 0-6. This plan is not legal advice. |
+| Q2 | Trademarks. "Gulliver" and "Gulliver's" are used by UK theme parks (Gulliver's Land and others) and by travel companies; "Laputa" is part of the title of a Studio Ghibli film. "The Adventures of Gulliver" (D10) is also the title of Hanna-Barbera's 1968 cartoon series (now Warner Bros.). Search before release (USPTO, EUIPO, UK IPO; classes 9, 28 and 41) for "GULLIVER", "GULLIVER'S TRAVELS", "THE ADVENTURES OF GULLIVER" and "LAPUTA". | Owner | Accepted (D9). Do the search in Phase 7. It does not block Phases 0-6. This plan is not legal advice. |
 | Q3 | Keep `.artifacts/gulliver_game/drafts` after the work is done? Recommended: yes, as for `oz_game` (Oz D10). | Owner | Open. Does not block any phase. |
 
 ---
@@ -150,7 +151,8 @@ the verification run of §8. The Gulliver data follows all of them.
 12. The engine prints "Welcome to %s!" with the master title, "Your goal is to %s" with the mission name, and
     "You are %s" with the place name.
 13. CSV rules: no `%` in any text (the engine uses printf). Quote fields that contain commas. One row per line. The
-    apostrophe in "Gulliver's Travels" is safe in the CSV, in Kotlin strings and in printf.
+    game title "The Adventures of Gulliver" has no comma, no quote and no `%`, so it is safe in the CSV, in Kotlin
+    strings and in printf.
 14. **The engine tests rewrite two tracked files:**
     `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_multi.sav.json` and
     `…/funhouse_single.sav.json`. After every test run (even if a test fails; do not chain with `&&`), restore them:
@@ -180,7 +182,10 @@ This section records the rules the design follows. It is not legal advice. The o
     Bombo, the songs;
   - *The 3 Worlds of Gulliver* (Columbia, 1960, with Ray Harryhausen): Elizabeth the fiancée, Gwendolyn, the
     witchcraft trial;
-  - Hanna-Barbera's *The Adventures of Gulliver* (1968): the boy Gary Gulliver, the dog Tag, Flirtacia;
+  - Hanna-Barbera's *The Adventures of Gulliver* (1968): the boy Gary Gulliver, the dog Tag, Flirtacia. The game
+    has the same title (D10). A title alone is not protected by copyright, so the title is allowed, but nothing
+    else from the series is used: not its characters, its story (a boy who looks for his lost father), its look or
+    its music. The trademark search (Q2) includes this title;
   - the 1977 film, and the 1996 TV miniseries with its madhouse framing story;
   - the 2010 film: modern New York, Darcy, Horatio, the giant robot;
   - Studio Ghibli's *Castle in the Sky* (1986; Japanese title with "Laputa"): Sheeta, Pazu, Muska, Dola, the robots,
@@ -482,7 +487,7 @@ All walkthroughs start on the Redriff Quay (2). The tests first walk there from 
 
 Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/composeResources/files`. Main values:
 
-- `gulliver.csv`: Title `Gulliver's Travels`, places file `gulliverplaces`, objects file `gulliverobjects`, goals file
+- `gulliver.csv`: Title `The Adventures of Gulliver`, places file `gulliverplaces`, objects file `gulliverobjects`, goals file
   `gullivergoals`, maximum objects `5`, savefile `gulliver`, helpfile `gulliver.md`, start places `"1,2,23,36"`.
 - `gulliver.json`: a copy of `oz.json` with the Gulliver names, `menuTitle` "Gulliver", the description, the greeting
   and `startPlaces` [1, 2, 23, 36].
@@ -502,14 +507,14 @@ Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/comp
      `"gulliver", "gulliversingle" -> GameGenre.ADVENTURE`.
    - At the end of the file, add `defaultGulliverGame` and `defaultGulliverGameSingle`: copies of `defaultOzGame` and
      `defaultOzGameSingle` with `gameName` / `nickName` / `saveFilePrefix` `gulliver` and `gulliversingle`, `title`
-     "Gulliver's Travels\nMulti Player" / "…\nSingle Player", `menuTitle = "Gulliver"`, `greeting = "Hoist the
+     "The Adventures of Gulliver\nMulti Player" / "…\nSingle Player", `menuTitle = "Gulliver"`, `greeting = "Hoist the
      sails! A strange land is waiting!"`, `description = "From Jonathan Swift's book of 1726: Lemuel Gulliver, a
      ship's surgeon, sails to Lilliput, where the people are six inches tall, to Brobdingnag, the land of the giants,
      to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring
-     back proof of your story."`, `about = "Gulliver's Travels\nFrom the 1726 book by Jonathan Swift.\nCreated in
+     back proof of your story."`, `about = "The Adventures of Gulliver\nFrom the 1726 book by Jonathan Swift.\nCreated in
      2026.\n"`, `startPlaces = listOf(1, 2, 23, 36)` and the six `gulliver*` file names.
 2. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` (the `about` `when`, after the `"oz",
-   "ozsingle"` line 489): `"gulliver", "gulliversingle" -> "Gulliver's Travels\nVersion 1.0\nFrom the 1726 book by
+   "ozsingle"` line 489): `"gulliver", "gulliversingle" -> "The Adventures of Gulliver\nVersion 1.0\nFrom the 1726 book by
    Jonathan Swift."`
 3. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt` (after `defaultOzGameSingle`,
    line 34): `…utils.defaultGulliverGame,` and `…utils.defaultGulliverGameSingle,`.
@@ -551,53 +556,53 @@ Line numbers are verified at commit `c6cf425`. Check them again before you edit.
 | File | Change |
 | :--- | :--- |
 | `feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` | New. Copy `drafts/GULLIVER_GUIDE.md`. |
-| `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet, line 27 at baseline and after 6.5; line 29 while the 0.4 `Active plan:` block is present) | "…*Nutcracker and the Mouse King*, and *The Wonderful Wizard of Oz*." → "…*Nutcracker and the Mouse King*, *The Wonderful Wizard of Oz*, and *Gulliver's Travels*." |
-| `.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/GULLIVER_GAME_PLAN.md (new game Gulliver's Travels). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
-| `.agents/TODO.txt` | Keep every line of the owner (22 lines at `c6cf425`, and the owner may change it). Line 2 is `[ ]-Gulliver's Travels game`: change it to `[x] Gulliver's Travels game (plan: .agents/GULLIVER_GAME_PLAN.md)` and move it to the end of the file, after `[x] The Wonderful Wizard of Oz game`. If the owner changed the line, only tick it. |
-| `.agents/GAME_IDEAS.md` | Lines 3-4: change `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`) and *The Wonderful Wizard of Oz* (plan: \`.agents/OZ_GAME_PLAN.md\`).` to `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`), *The Wonderful Wizard of Oz* (plan: \`.agents/OZ_GAME_PLAN.md\`) and *Gulliver's Travels* (plan: \`.agents/GULLIVER_GAME_PLAN.md\`).`. Lines 8-9: change `as the Winnie,` / `Nutcracker and Oz plans did (§4 of each).` to `as the Winnie,` / `Nutcracker, Oz and Gulliver plans did (§4 of each).`. Line 35: change `**Gulliver's Travels**` to ``**Gulliver's Travels** *(built, `.agents/GULLIVER_GAME_PLAN.md`)*``. |
-| `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (Gulliver's Travels game)" to the date note (after "(The Wonderful Wizard of Oz game)"). |
+| `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet, line 27 at baseline and after 6.5; line 29 while the 0.4 `Active plan:` block is present) | "…*Nutcracker and the Mouse King*, and *The Wonderful Wizard of Oz*." → "…*Nutcracker and the Mouse King*, *The Wonderful Wizard of Oz*, and *The Adventures of Gulliver*." |
+| `.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/GULLIVER_GAME_PLAN.md (new game The Adventures of Gulliver). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
+| `.agents/TODO.txt` | Keep every line of the owner (22 lines at `c6cf425`, and the owner may change it). Line 2 is `[ ]-Gulliver's Travels game`: change it to `[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)` and move it to the end of the file, after `[x] The Wonderful Wizard of Oz game`. If the owner changed the line, only tick it. |
+| `.agents/GAME_IDEAS.md` | Lines 3-4: change `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`) and *The Wonderful Wizard of Oz* (plan: \`.agents/OZ_GAME_PLAN.md\`).` to `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`), *The Wonderful Wizard of Oz* (plan: \`.agents/OZ_GAME_PLAN.md\`) and *The Adventures of Gulliver* (plan: \`.agents/GULLIVER_GAME_PLAN.md\`).`. Lines 8-9: change `as the Winnie,` / `Nutcracker and Oz plans did (§4 of each).` to `as the Winnie,` / `Nutcracker, Oz and Gulliver plans did (§4 of each).`. Line 35: change `**Gulliver's Travels**` to ``**Gulliver's Travels** *(built as *The Adventures of Gulliver*, `.agents/GULLIVER_GAME_PLAN.md`)*``. |
+| `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (The Adventures of Gulliver game)" to the date note (after "(The Wonderful Wizard of Oz game)"). |
 | `.docs/HOW_IT_WORKS.md` lines 16-17 | Plain unbolded text: "45 game entries (`DefaultGameList.kt`, 44 on iOS)" → "47 game entries (`DefaultGameList.kt`, 46 on iOS)". "ten text adventures that several players can play together" → "eleven text adventures that several players can play together". Count again before you write it. |
 | `.docs/HOW_IT_WORKS.md` line 60 | "…Winnie's Hunny, Nutcracker, Oz" → "…Winnie's Hunny, Nutcracker, Oz, Gulliver" |
 | `.docs/HOW_IT_WORKS.md` line 114 | Plain unbolded text: "(138 files)" → "(144 files)" (+6). Count again: `python3 -B -c "import os; print(sum(not f.startswith('.') for f in os.listdir('shared/common/src/commonMain/composeResources/files')))"`. |
-| `.docs/HOW_IT_WORKS.md` line 139 | "…Nutcracker and the Mouse King and The Wonderful Wizard of Oz in" → "…Nutcracker and the Mouse King, The Wonderful Wizard of Oz and Gulliver's Travels in" |
-| `README.md` line 32 | After `  * *The Wonderful Wizard of Oz*` add `  * *Gulliver's Travels*`. |
-| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files`) | Line 22: change "Nutcracker and the Mouse King & The Wonderful Wizard of Oz" to "Nutcracker and the Mouse King, The Wonderful Wizard of Oz & Gulliver's Travels" in all 6 files (keep each language's own words around the list). After the Oz block (lines 59-61, before Lost Island), add the Gulliver block below. |
+| `.docs/HOW_IT_WORKS.md` line 139 | "…Nutcracker and the Mouse King and The Wonderful Wizard of Oz in" → "…Nutcracker and the Mouse King, The Wonderful Wizard of Oz and The Adventures of Gulliver in" |
+| `README.md` line 32 | After `  * *The Wonderful Wizard of Oz*` add `  * *The Adventures of Gulliver*`. |
+| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files`) | Line 22: change "Nutcracker and the Mouse King & The Wonderful Wizard of Oz" to "Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver" in all 6 files (keep each language's own words around the list). After the Oz block (lines 59-61, before Lost Island), add the Gulliver block below. |
 
 Gulliver blocks for the about pages (keep the empty line before and after; the book title stays in English):
 
 - en:
   ```
-  * **Gulliver's Travels**
+  * **The Adventures of Gulliver**
     * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
     * *Lemuel Gulliver and the other characters come from the book "Gulliver's Travels" (1726) by Jonathan Swift, which is in the public domain. The game does not use any film, cartoon, television series or illustrated edition. This game is not made, approved or sponsored by any film, television, animation or toy company.*
   ```
 - de (heading like `**Das Spiel "The Wonderful Wizard of Oz"**`):
   ```
-  * **Das Spiel "Gulliver's Travels"**
+  * **Das Spiel "The Adventures of Gulliver"**
     * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
     * *Lemuel Gulliver und die anderen Figuren stammen aus dem Buch "Gulliver's Travels" (1726) von Jonathan Swift, das gemeinfrei ist. Das Spiel verwendet keinen Film, keinen Zeichentrickfilm, keine Fernsehserie und keine illustrierte Ausgabe. Dieses Spiel wurde von keiner Film-, Fernseh-, Animations- oder Spielzeugfirma hergestellt, genehmigt oder gesponsert.*
   ```
 - es:
   ```
-  * **Gulliver's Travels**
+  * **The Adventures of Gulliver**
     * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
     * *Lemuel Gulliver y los demás personajes provienen del libro "Gulliver's Travels" (1726) de Jonathan Swift, que es de dominio público. El juego no usa ninguna película, dibujo animado, serie de televisión ni edición ilustrada. Este juego no ha sido creado, aprobado ni patrocinado por ninguna compañía de cine, televisión, animación o juguetes.*
   ```
 - fr:
   ```
-  * **Gulliver's Travels**
+  * **The Adventures of Gulliver**
     * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
     * *Lemuel Gulliver et les autres personnages viennent du livre "Gulliver's Travels" (1726) de Jonathan Swift, qui est dans le domaine public. Le jeu n'utilise aucun film, dessin animé, série télévisée ni édition illustrée. Ce jeu n'est ni créé, ni approuvé, ni parrainé par une compagnie de cinéma, de télévision, d'animation ou de jouets.*
   ```
 - it:
   ```
-  * **Gulliver's Travels**
+  * **The Adventures of Gulliver**
     * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
     * *Lemuel Gulliver e gli altri personaggi provengono dal libro "Gulliver's Travels" (1726) di Jonathan Swift, che è di pubblico dominio. Il gioco non usa alcun film, cartone animato, serie televisiva o edizione illustrata. Questo gioco non è stato creato, approvato o sponsorizzato da alcuna compagnia di cinema, televisione, animazione o giocattoli.*
   ```
 - pt:
   ```
-  * **Gulliver's Travels**
+  * **The Adventures of Gulliver**
     * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
     * *Lemuel Gulliver e os outros personagens vêm do livro "Gulliver's Travels" (1726) de Jonathan Swift, que está em domínio público. O jogo não usa nenhum filme, desenho animado, série de televisão ou edição ilustrada. Este jogo não foi criado, aprovado nem patrocinado por nenhuma companhia de cinema, televisão, animação ou brinquedos.*
   ```
@@ -621,7 +626,7 @@ store texts; at `c6cf425` `store/description_google.txt` has uncommitted owner c
       §6.3 and §6.5 again before Phase 1.
 - [ ] 0.2 `python3 -B .artifacts/gulliver_game/tools/gulliver_design.py` prints
       `OK: 56 places, 91 objects, 14 goals; all routes and walkthroughs pass`.
-      `python3 -B .artifacts/gulliver_game/tools/gulliver_content.py` prints `OK: … (7864 words)`, and
+      `python3 -B .artifacts/gulliver_game/tools/gulliver_content.py` prints `OK: … (7866 words)`, and
       `python3 -B .artifacts/gulliver_game/tools/gulliver_guide.py` prints `OK: wrote …/GULLIVER_GUIDE.md`. The tools may
       not change the drafts (compare `md5 -q .artifacts/gulliver_game/drafts/*` before and after). Make sure
       `tools/__pycache__` does not exist.
@@ -684,20 +689,20 @@ store texts; at `c6cf425` `store/description_google.txt` has uncommitted owner c
       - "Gulliver" shows once in the **Advent** category (single player) and once in the **Multip** category (multi
         player), with the icon of Phase 4 (or the default FunHouse icon if Phase 4 is not done). The label fits under
         the icon. (Cards are sorted by `title`, so "Gulliver" appears under **G**.)
-      - Single player: (enter a player handle first if asked) `"Welcome to Gulliver's Travels!"`, the `gulliver.csv`
+      - Single player: (enter a player handle first if asked) `"Welcome to The Adventures of Gulliver!"`, the `gulliver.csv`
         description, `"Your goal is to …"`, `"Would you like instructions?"`, and (after `no`) `"You are …"` show.
       - `help` shows `Available commands:`. The in-game **Help** button renders `gulliver.md` (its back arrow resumes
-        the game). `about` shows `"Gulliver's Travels / Version 1.0 / From the 1726 book by Jonathan Swift."`.
+        the game). `about` shows `"The Adventures of Gulliver / Version 1.0 / From the 1726 book by Jonathan Swift."`.
       - Walk to the Redriff Quay (§5.8) and play walkthrough 5 (the Emperor's search) and walkthrough 12 (the jar of
         sunbeams). `score` goes up.
       - On the Rocky Islet, try `up` without the handkerchief: the shut-way message shows.
       - On a ship's deck, try `n`: "You can't go that way" (the ships are one way).
-      - The in-game **About** button shows the icon, `"Gulliver's Travels / From the 1726 book by Jonathan Swift. / Created in 2026."`
+      - The in-game **About** button shows the icon, `"The Adventures of Gulliver / From the 1726 book by Jonathan Swift. / Created in 2026."`
         and `funhouselicense.txt` (its back arrow resumes the game).
       - **Info** shows the Gulliver credit in English. Check the other languages as text:
-        `grep -c "Gulliver's Travels" shared/common/src/commonMain/composeResources/files/about_*.md` prints 2 or more
+        `grep -c "The Adventures of Gulliver" shared/common/src/commonMain/composeResources/files/about_*.md` prints 2 or more
         for each of the 6 files.
-      - Multi player: **Host a new game** starts with `"Welcome to Gulliver's Travels!"` and shows the
+      - Multi player: **Host a new game** starts with `"Welcome to The Adventures of Gulliver!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle.
       - Close the window, then restore the `.sav.json` files.
 - [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
@@ -726,10 +731,10 @@ store texts; at `c6cf425` `store/description_google.txt` has uncommitted owner c
 
 | Test | Checks |
 | :--- | :--- |
-| `testGulliverDataFilesAreConsistent` | 56 places, 91 objects, 14 goals; title "Gulliver's Travels"; start places [1, 2, 23, 36]; numbers 1..N; every exit goes to a real place; two dark places, each with a get,turn light and a dark text; three shut ways, each with a message and an object that opens it; nicknames are unique and not parser words; `boat`, `sail`, `chain`, `handkerchief`, `canoe`, `paddle`, `lantern`, `candle` and `officers` exist; one mission per room, `start` only, on a startable object in that room, with items that can be carried; four finish missions; no `%` in any text; no "yahoo" in the title, a place name, an object name or a nickname (D8). |
+| `testGulliverDataFilesAreConsistent` | 56 places, 91 objects, 14 goals; title "The Adventures of Gulliver"; start places [1, 2, 23, 36]; numbers 1..N; every exit goes to a real place; two dark places, each with a get,turn light and a dark text; three shut ways, each with a message and an object that opens it; nicknames are unique and not parser words; `boat`, `sail`, `chain`, `handkerchief`, `canoe`, `paddle`, `lantern`, `candle` and `officers` exist; one mission per room, `start` only, on a startable object in that room, with items that can be carried; four finish missions; no `%` in any text; no "yahoo" in the title, a place name, an object name or a nickname (D8). |
 | `testNoWordsFromOtherAdaptations` | None of the §4 words is in the six data files. |
 | `testMission…` (14 tests) | Each walkthrough of §5.8. The test starts the game, reads the random start place, walks to the Redriff Quay, then sends the commands. It checks: no parser error, one "Ok. You got it." per `get`, and the mission text (owner or non-owner) shows. |
-| `testShutWayDarkPlaceMissingItemsAndAbout` | The Hold with no light shows the dark text; `up` on the Rocky Islet shows the shut-way message; `open chain` with nothing carried shows "You are not ready for this action."; `start inventor` without the jar shows the hint; `about` shows "Gulliver's Travels\nVersion 1.0". |
+| `testShutWayDarkPlaceMissingItemsAndAbout` | The Hold with no light shows the dark text; `up` on the Rocky Islet shows the shut-way message; `open chain` with nothing carried shows "You are not ready for this action."; `start inventor` without the jar shows the hint; `about` shows "The Adventures of Gulliver\nVersion 1.0". |
 | `testOfficersWithoutWeaponsGiveAHint` | The pistols alone at the Old Temple give the hint about the weapons, and the mission does not complete. |
 | `testReadTheMapTheChartAndTheWordFrame` | `read map`, `read chart` and `read frame` print their texts. |
 | `testPurseGivesSavedPoints` | Bonus drop 1 adds 50 saved points. |
@@ -741,7 +746,7 @@ the random start picks it. The design simulator checks all four routes to the qu
 Verification run 1 on 2026-12-16 (throwaway worktree at `c6cf425` in the session scratchpad, with the five code
 changes of §6.2, the six data drafts and `GulliverGameTest.kt`; no icon, no docs):
 - `gulliver_design.py` prints `OK: 56 places, 91 objects, 14 goals; all routes and walkthroughs pass`.
-  `gulliver_content.py` prints `OK: … (7864 words)`. No `%` and no §4 word in the six data drafts. Running the three
+  `gulliver_content.py` prints `OK: … (7866 words)`. No `%` and no §4 word in the six data drafts. Running the three
   tools again does not change any draft (MD5), and no `tools/__pycache__` is made.
 - Gulliver tests: 21/21. All engine tests: 161/161 in 13 classes (140 in 12 before). The tests changed the two
   `.sav.json` files (§3, fact 14); they were restored.
@@ -758,13 +763,13 @@ changes of §6.2, the six data drafts and `GulliverGameTest.kt`; no icon, no doc
 
 | Risk | What to do |
 | :--- | :--- |
-| A trademark on "GULLIVER" or "GULLIVER'S TRAVELS" in class 9, 28 or 41, or on "LAPUTA". | The title is the book's own title. Trademark search before release (Q2, D9). If the search finds a problem, a different title (for example "The Travels of Lemuel Gulliver") needs only changes in `gulliver_content.py`, `gulliver.json`, the wiring and the docs. "Laputa" is a place name only. |
+| A trademark on "GULLIVER", "GULLIVER'S TRAVELS" or "THE ADVENTURES OF GULLIVER" in class 9, 28 or 41, or on "LAPUTA". | The title is not the book's own title (D10), and it is also the title of the 1968 Hanna-Barbera series (§4). Trademark search before release (Q2, D9). If the search finds a problem, a different title (for example "The Travels of Lemuel Gulliver", or the book's own title) needs only changes in `gulliver_content.py`, `gulliver.json`, the wiring and the docs. "Laputa" is a place name only. |
 | The icon copies the look of a film or cartoon by accident. | Q1 asks for an original design from the book. |
 | "Yahoo" shows up in a name by a later text change. | `gulliver_content.py` refuses it, and `testGulliverDataFilesAreConsistent` checks it (D8). |
 | The shut ways open for all players (engine rule). | Accepted, as in the other engine games. |
 | Four finish missions can end multi-player games early. | Accepted engine rule. If the owner wants longer games, change one finish mission to "n" (§10). |
 | The ships are one way, so a player who boards the wrong ship must finish that voyage to come home. | Accepted: the quay text and the help say so. Each way home needs at most one item (the sail or the paddle), and two lands need none. |
-| The texts (about 7864 words) are new and the owner has not read them yet. | Phase 7.3. Change texts in `tools/gulliver_content.py` (§10). |
+| The texts (about 7866 words) are new and the owner has not read them yet. | Phase 7.3. Change texts in `tools/gulliver_content.py` (§10). |
 | The game count in HOW_IT_WORKS changes when other games are added. | Count again in Phase 5. |
 | Tests change the `.sav.json` files. | Restore them after each run (§3, fact 14). |
 
@@ -794,6 +799,7 @@ note it in §11.
 | Rev | Date | Change |
 | :- | :--- | :--- |
 | 1 | 2026-12-16 | Plan created after the owner accepted the plot and the locations and answered the six questions (D1-D9). Design, texts and drafts made with the tools of `gulliver_game` (copied from the Oz tools: four finish missions, three shut ways, two dark places). Changes from the proposal: 56 places instead of about 46 (one deck and one transit place per voyage, DD4); 14 missions instead of about 12 (DD8); start places in England, Brobdingnag and Laputa, not on all four shores (DD9). Verified in a throwaway worktree at `c6cf425` (§8). No app file changed. |
+| 2 | 2026-12-16 | Owner request: the game title is "The Adventures of Gulliver" (D10). Changed the title in `gulliver_content.py` (`TITLE`), `gulliver_design.py`, `gulliver_guide.py`, `gulliver.json`, `gulliver.md`, `wiring.patch` (Utils.kt titles and about, GengameKotlin.kt about), `GulliverGameTest.kt`, and in §6 (docs, about pages in 6 languages) and §7 (play check). Re-ran the three tools. The book is still named *Gulliver's Travels* where the texts give the source. §4, Q2, D9 and §9: the 1968 Hanna-Barbera series has the same title; its title is added to the trademark search. Menu label, file names and nicknames do not change. |
 
 ---
 

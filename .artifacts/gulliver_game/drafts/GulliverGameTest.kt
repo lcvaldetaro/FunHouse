@@ -13,7 +13,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Tests the Gulliver's Travels data files and plays every mission from start to end.
+ * Tests the The Adventures of Gulliver data files and plays every mission from start to end.
  */
 class GulliverGameTest {
 
@@ -35,7 +35,7 @@ class GulliverGameTest {
         assertEquals(56, places.size, "place count")
         assertEquals(91, objects.size, "object count")
         assertEquals(14, goals.size, "goal count")
-        assertEquals("Gulliver's Travels", master["title"])
+        assertEquals("The Adventures of Gulliver", master["title"])
 
         // The engine loops over objects 1..N, so the numbers must have no gaps.
         assertEquals((1..objects.size).toSet(), objects.keys, "objects must be numbered 1..N")
@@ -353,7 +353,7 @@ class GulliverGameTest {
         assertTrue(transcript.contains("they are lost in thought and do not see you"), transcript)
         assertTrue(transcript.contains("You are not ready for this action."), transcript)
         assertTrue(transcript.contains("the jar of sunbeams that I left with Lord Munodi"), transcript)
-        assertTrue(transcript.contains("Gulliver's Travels\nVersion 1.0"), "about text:\n$transcript")
+        assertTrue(transcript.contains("The Adventures of Gulliver\nVersion 1.0"), "about text:\n$transcript")
     }
 
     @Test

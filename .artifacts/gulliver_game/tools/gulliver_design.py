@@ -1,4 +1,4 @@
-"""Design model for the "Gulliver's Travels" FunHouse engine game.
+"""Design model for the "The Adventures of Gulliver" FunHouse engine game.
 
 Encodes places, objects and goals, checks them against the engine rules, simulates
 every walkthrough with the engine's semantics and prints markdown tables for the plan.
