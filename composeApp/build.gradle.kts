@@ -324,22 +324,30 @@ fun isMatchingJdk(home: String?, targetArm64: Boolean): Boolean {
 
 val resolvedJavaHome: String = run {
     if (!org.gradle.internal.os.OperatingSystem.current().isMacOsX) {
-        val env = System.getenv("JAVA_HOME")
-        if (isMatchingJdk(env, false)) {
-            return@run env!!
-        }
+        // composeApp/wix/main.wxs targets JDK 21's jpackage (wixhelper.dll; JDK 22+ renamed it to msica.dll,
+        // causing WiX light.exe exit code 103). Prefer Gradle's pinned JDK 21 daemon before JAVA_HOME.
         val sys = System.getProperty("java.home")
-        if (isMatchingJdk(sys, false)) {
+        val env = System.getenv("JAVA_HOME")
+        if (isMatchingJdk(sys, false) && getJdkMajorVersion(sys) == 21) {
             return@run sys
+        }
+        if (isMatchingJdk(env, false) && getJdkMajorVersion(env) == 21) {
+            return@run env!!
         }
         val jdksDir = File(System.getProperty("user.home"), ".gradle/jdks")
         if (jdksDir.exists() && jdksDir.isDirectory) {
-            val jdk21 = jdksDir.walkTopDown()
-                .filter { it.name == "Home" || it.name.startsWith("jdk") }
-                .find { isMatchingJdk(it.absolutePath, false) }
+            val jdk21 = jdksDir.walkTopDown().maxDepth(3)
+                .filter { it.isDirectory }
+                .find { isMatchingJdk(it.absolutePath, false) && getJdkMajorVersion(it.absolutePath) == 21 }
             if (jdk21 != null) return@run jdk21.absolutePath
         }
-        return@run env ?: sys
+        if (isMatchingJdk(sys, false)) {
+            return@run sys
+        }
+        if (isMatchingJdk(env, false)) {
+            return@run env!!
+        }
+        return@run sys ?: env ?: ""
     }
 
     if (!isArm64) {
