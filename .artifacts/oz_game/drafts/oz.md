@@ -16,10 +16,10 @@ At the start, the game gives you a secret mission. Type **goal** to see your mis
 * Read the things that you find. A note and a signpost give hints.
 * If you start in Kansas, go up into the loft of the farmhouse. The cyclone takes you to Oz. You cannot go back the same way.
 * Some places are dark. Carry a light into a dark place, then type **turn lantern** or **turn candle**.
-* Nobody goes into the Emerald City without green spectacles. Take a pair at the gate, then type **open gate**.
+* Nobody goes into the Emerald City without green spectacles. Take a pair at the gate, type **open gate**, and go **north**.
 * The Hammer-Heads let nobody pass. If you have something that calls the Winged Monkeys, carry it and type **open path**.
 * The raft in the river goes round and round. Only one way goes on.
-* There are two ways to go home. The silver shoes are one way. The Wizard's balloon is the other way, if you hold on to Toto.
+* There are two ways to go home. In Glinda's throne room, carry the silver shoes, type **open shoes**, and go **up**. The Wizard's balloon is the other way, if you hold on to Toto.
 * To do a mission, go to the correct place with the correct items and type **start** *OBJECT*. For example: **start woodman**.
 * You can carry 5 items at one time. Drop the items that you do not need.
 * Some things are worth more points when you take them home to the farmhouse.
