@@ -1,0 +1,9 @@
+Title,Gulliver's Travels,This is the title of the adventure
+Places file,gulliverplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,gulliverobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,gullivergoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,gulliver,This is the prefix of the filename of files for saved games
+helpfile,gulliver.md,This is the filename of the help file
+Description,"You are Lemuel Gulliver, a ship's surgeon from Redriff, near London. Four times you sail away, and four times a storm, a shipwreck or a mutiny leaves you in a land that no map shows: Lilliput, where the people are six inches tall; Brobdingnag, where the people are as tall as church towers; Laputa, the flying island of clever people who cannot do anything useful; and the country of the Houyhnhnms, where wise horses rule. Find your way home from each land, and bring back something to prove your story.",A description for the game
+Start Places,"1,2,23,36","These are possible starting locations, randomly selected"

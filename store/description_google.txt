@@ -1,45 +1,31 @@
-Gepetto loves to play games. These are the games in the game room of his Fun House:
+Step inside Gepetto's Fun House—a cozy, all-in-one game room packed with 34 classic games, from legendary text adventures and literary quests to arcade hits, card tables, and the world's first chatbot.
 
-Adventure games:
-- Adventure Castle
-- Colossal Cave Adventure
-- Chimaera
-- Lost Island (Can be multiplayer)
-- Fun House (Can be multiplayer)
-- Space Station Aegis (Can be multiplayer)
-- Mystery Mansion
-- Dinkum
-- The Secret In The Forest
-- Wander Aldebaran III
-- Wander Library
-- Wander Castle
-- Orb Of Zut - The Wizards Castle
-- Steam Boat (Can be multiplayer)
-- Nutcracker (Can be multiplayer)
-- Peter (Can be multiplayer)
-- Pinocchio (Can be multiplayer)
-- Winnie's Hunny (Can be multiplayer)
-- Robin Hood (Can be multiplayer)
-- OZ (Can be multiplayer)
+Whether you have five minutes for a quick round of Pinball or an entire evening to explore a mysterious cavern with friends over Wi-Fi, there is always something ready to play.
 
-Games of Skill:
-- Chess
-- Blackjack
-- Poker
-- Hangman
-- Space Wars
+MULTIPLAYER & SOLO TEXT ADVENTURES
+Explore 20 rich interactive worlds—10 of which let you host or join a shared adventure with friends and family on the same Wi-Fi network!
+• Original & Classic Worlds: Fun House, Lost Island, Space Station Aegis, Colossal Cave Adventure, Adventure Castle, Mystery Mansion, Chimaera, Dinkum, The Secret In The Forest, Orb of Zot – The Wizard's Castle, and the Wander trilogy (Aldebaran III, Library, Castle).
+• Timeless Story Adventures: Step into interactive worlds inspired by classic tales—The Wonderful Wizard of Oz, Pinocchio, Robin Hood, Peter, Winnie's Hunny, Nutcracker and the Mouse King, and Steam Boat.
 
-Games of Chance:
-- Roulette
-- Slot Machine
-- Craps
+ARCADE ACTION
+Quick, retro-inspired fun whenever you want a break:
+• Pinball, Alien Invaders, Paddle Ball, and Retro Circuit.
 
-Chatbots:
-- Logical Bit Operations
-- Eliza, the first Chatbot
+GAMES OF SKILL & STRATEGY
+• Chess, Blackjack, Poker, Hangman, and Space Wars.
 
-Arcade Games:
-- Paddle Ball
-- Alien Invaders
-- Pinball
-- Retro Circuit
+GAMES OF CHANCE
+• Roulette, Slot Machine, and Craps.
+
+HISTORIC CHATBOTS & PUZZLES
+• Eliza (the famous 1966 conversational chatbot—and rumor has it, she might even know a secret or two) and Logical Bit Operations.
+
+BUILT FOR MODERN PLAY
+• On-screen direction buttons make classic text adventures effortless on touchscreens.
+• Built-in game notes to track clues, maps, and puzzles.
+• Optional Text-to-Speech narration so you can listen as the story unfolds.
+• Save your progress and pick up right where you left off.
+
+Note: All casino and chance games use virtual "Liras" for entertainment only. Liras have no real-world value and cannot be exchanged for real money or prizes.
+
+Pull up a chair, pick a game, and welcome to Gepetto's Fun House!
