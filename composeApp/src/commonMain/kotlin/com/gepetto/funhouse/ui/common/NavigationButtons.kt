@@ -3,7 +3,6 @@ import com.funhouse.shared.common.generated.resources.*
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.ui.graphics.Color
 import club.gepetto.composeutils.navbar.GcNavButton
 import com.gepetto.funhouse.intentprocessors.FunHouseAction
@@ -53,7 +52,7 @@ class NavigationButtons (
         ))
         if (com.funhouse.shared.common.utils.isLocalWebSocketSupported) {
             add(GcNavButton(
-                label = multiplayerLabel, navChoice = choice, imageVector = Icons.Default.Groups, tint = profileTint,
+                label = multiplayerLabel, navChoice = choice, resourceResIcon = Res.drawable.multiplayer, vector = false,
                 onClick = { choice = multiplayerLabel; onCategoryChosen(choice, GameType.MULTIPLAYER) }
             ))
         }
