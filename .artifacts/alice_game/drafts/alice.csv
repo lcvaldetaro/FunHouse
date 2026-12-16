@@ -1,0 +1,9 @@
+Title,Alice's Adventures in Wonderland,This is the title of the adventure
+Places file,aliceplaces,This defines the comma-delimited file that contains the places of the game
+Objects file,aliceobjects,This defines the comma-delimited file that contains the objects of the game
+Goals file,alicegoals,This defines the comma-delimited file that contains the goals of the game
+Maximum Objects Carried,5,This is the maximum number of objects that the player can carry
+savefile,alice,This is the prefix of the filename of files for saved games
+helpfile,alice.md,This is the filename of the help file
+Description,"You are Alice, a curious girl of seven and a half. On a sleepy afternoon by the river, a White Rabbit with a pocket watch runs past, and you follow him down the rabbit hole into Wonderland, where nothing is what it seems. On another day, you step through the looking-glass over the fireplace into a country that is a great game of chess. Help the strange people that you meet, bring the stolen tarts back to the court, and reach the Eighth Square to become a Queen.",A description for the game
+Start Places,"1,5,13,30","These are possible starting locations, randomly selected"

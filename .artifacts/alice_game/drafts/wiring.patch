@@ -1,0 +1,132 @@
+diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
+--- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
++++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt
+@@ -683,7 +683,7 @@
+         if (game.nickName == "secretforest") return false
+         if (game.nickName == "hangman") return false
+         if (game.nickName == "castle" || game.nickName == "mansion" || game.nickName == "dinkum" || game.nickName == "wizardscastle" || game.nickName == "chimaera" || game.nickName == "spacewars" || game.nickName == "blackjack") return false
+-        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle" || game.nickName == "winnie" || game.nickName == "winniesingle" || game.nickName == "nutcracker" || game.nickName == "nutcrackersingle" || game.nickName == "oz" || game.nickName == "ozsingle" || game.nickName == "gulliver" || game.nickName == "gulliversingle") return false
++        if (game.nickName == "funhouse" || game.nickName == "funhousesingle" || game.nickName == "island" || game.nickName == "islandsingle" || game.nickName == "aegisquest" || game.nickName == "aegisquestsingle" || game.nickName == "steamboat" || game.nickName == "steamboatsingle" || game.nickName == "pinocchio" || game.nickName == "pinocchiosingle" || game.nickName == "peter" || game.nickName == "petersingle" || game.nickName == "robinhood" || game.nickName == "robinhoodsingle" || game.nickName == "winnie" || game.nickName == "winniesingle" || game.nickName == "nutcracker" || game.nickName == "nutcrackersingle" || game.nickName == "oz" || game.nickName == "ozsingle" || game.nickName == "gulliver" || game.nickName == "gulliversingle" || game.nickName == "alice" || game.nickName == "alicesingle") return false
+         return game.composableTextGame || (!game.composableGame && !game.activityGame)
+     }
+ }
+diff --git a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
+--- a/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
++++ b/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt
+@@ -34,6 +34,8 @@
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultOzGameSingle,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultGulliverGame,
+         com.funhouse.feature.funhouseenginekotlin.utils.defaultGulliverGameSingle,
++        com.funhouse.feature.funhouseenginekotlin.utils.defaultAliceGame,
++        com.funhouse.feature.funhouseenginekotlin.utils.defaultAliceGameSingle,
+         //colossalcaveadventure.utils.defaultGame,
+         colossalcaveadventurekotlin.utils.adventureGame,
+         //chimaera.utils.defaultChimaeraGame,
+diff --git a/composeApp/src/wasmJsMain/kotlin/main.kt b/composeApp/src/wasmJsMain/kotlin/main.kt
+--- a/composeApp/src/wasmJsMain/kotlin/main.kt
++++ b/composeApp/src/wasmJsMain/kotlin/main.kt
+@@ -66,6 +66,8 @@
+                 "oz.json", "oz.md",
+                 "gulliver.csv", "gulliverplaces.csv", "gulliverobjects.csv", "gullivergoals.csv",
+                 "gulliver.json", "gulliver.md",
++                "alice.csv", "aliceplaces.csv", "aliceobjects.csv", "alicegoals.csv",
++                "alice.json", "alice.md",
+                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
+                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
+                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 
+diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
+--- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
++++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt
+@@ -488,6 +488,7 @@
+                 "nutcracker", "nutcrackersingle" -> "Nutcracker and the Mouse King\nVersion 1.0\nFrom the 1816 book by E. T. A. Hoffmann."
+                 "oz", "ozsingle" -> "The Wonderful Wizard of Oz\nVersion 1.0\nFrom the 1900 book by L. Frank Baum."
+                 "gulliver", "gulliversingle" -> "The Adventures of Gulliver\nVersion 1.0\nFrom the 1726 book by Jonathan Swift."
++                "alice", "alicesingle" -> "Alice's Adventures in Wonderland\nVersion 1.0\nFrom the books of 1865 and 1871 by Lewis Carroll."
+                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
+             }
+             myPrintf("%s\n", about)
+diff --git a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
+--- a/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
++++ b/feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt
+@@ -103,6 +103,14 @@
+         installFile("gulliverobjects.csv")
+         installFile("gulliverplaces.csv")
+         installFile("gulliver.md")
++
++        // alice
++        installFile("alice.json")
++        installFile("alice.csv")
++        installFile("alicegoals.csv")
++        installFile("aliceobjects.csv")
++        installFile("aliceplaces.csv")
++        installFile("alice.md")
+ 
+     } catch (e: Exception) {
+         e.printStackTrace()
+@@ -122,6 +130,7 @@
+         "nutcracker", "nutcrackersingle" -> GameGenre.ADVENTURE
+         "oz", "ozsingle" -> GameGenre.ADVENTURE
+         "gulliver", "gulliversingle" -> GameGenre.ADVENTURE
++        "alice", "alicesingle" -> GameGenre.ADVENTURE
+         else -> GameGenre.OTHER
+     }
+ }
+@@ -758,3 +767,58 @@
+     gameClass = GengameKotlin(),
+     localGame = null,
+ )
++
++val defaultAliceGame = Game(
++    gameName = "alice",
++    nickName = "alice",
++    multiPlayer = true,
++    gameType = GameType.MULTIPLAYER,
++    gameGenre = GameGenre.ADVENTURE,
++    saveFilePrefix = "alice",
++    title = "Alice's Adventures in Wonderland\nMulti Player",
++    menuTitle = "Alice",
++    greeting = "Curiouser and curiouser! A strange adventure is waiting!",
++    description = "From Lewis Carroll's books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole into Wonderland, and on another day she steps through the looking-glass into a country that is a great game of chess. Help the strange people that you meet, bring back the stolen tarts, and become a Queen.",
++    version = "1.0",
++    about = "Alice's Adventures in Wonderland\nFrom the books of 1865 and 1871 by Lewis Carroll.\nCreated in 2026.\n",
++    startPlaces = listOf(1, 5, 13, 30),
++    maxObjects = 5,
++    directions = defaultFunhouseDirections,
++    directionColumns = 6,
++    mainGameFile = DownloadableFile("alice.csv"),
++    placesFile = DownloadableFile("aliceplaces.csv"),
++    objectsFile = DownloadableFile("aliceobjects.csv"),
++    goalsFile = DownloadableFile("alicegoals.csv"),
++    helpFile = DownloadableFile("alice.md"),
++    licenseFile = DownloadableFile("funhouselicense.txt"),
++    composableTextGame = true,
++    gameClass = GengameKotlin(),
++    localGame = null,
++)
++
++val defaultAliceGameSingle = Game(
++    gameName = "alicesingle",
++    nickName = "alicesingle",
++    multiPlayer = false,
++    gameGenre = GameGenre.ADVENTURE,
++    saveFilePrefix = "alicesingle",
++    title = "Alice's Adventures in Wonderland\nSingle Player",
++    menuTitle = "Alice",
++    greeting = "Curiouser and curiouser! A strange adventure is waiting!",
++    description = "From Lewis Carroll's books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole into Wonderland, and on another day she steps through the looking-glass into a country that is a great game of chess. Help the strange people that you meet, bring back the stolen tarts, and become a Queen.",
++    version = "1.0",
++    about = "Alice's Adventures in Wonderland\nFrom the books of 1865 and 1871 by Lewis Carroll.\nCreated in 2026.\n",
++    startPlaces = listOf(1, 5, 13, 30),
++    maxObjects = 5,
++    directions = defaultFunhouseDirections,
++    directionColumns = 6,
++    mainGameFile = DownloadableFile("alice.csv"),
++    placesFile = DownloadableFile("aliceplaces.csv"),
++    objectsFile = DownloadableFile("aliceobjects.csv"),
++    goalsFile = DownloadableFile("alicegoals.csv"),
++    helpFile = DownloadableFile("alice.md"),
++    licenseFile = DownloadableFile("funhouselicense.txt"),
++    composableTextGame = true,
++    gameClass = GengameKotlin(),
++    localGame = null,
++)

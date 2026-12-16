@@ -1,7 +1,7 @@
 # Ideas for new FunHouse engine story games
 
 Written 2026-12-15; updated 2026-12-16. These are ideas for more games in the same mold as *Steam Boat*, *Pinocchio*, *Peter*,
-*Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* (plan: `.artifacts/NUTCRACKER_GAME_PLAN.md`) and *The Wonderful Wizard of Oz* (plan: `.agents/OZ_GAME_PLAN.md`).
+*Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* (plan: `.artifacts/NUTCRACKER_GAME_PLAN.md`) and *The Wonderful Wizard of Oz* (plan: `../.artifacts/OZ_GAME_PLAN.md`).
 
 Each idea is a famous classic story with many places, things to carry and separate episodes that can be missions.
 The books are in the public domain. The risk is usually a later film or show, so the "Avoid" column lists what does
@@ -10,7 +10,7 @@ Nutcracker and Oz plans did (§4 of each). This list is not legal advice.
 
 How to use this list: pick one idea, then ask for a plot proposal. When the owner accepts the plot, write a living
 plan in `.agents/` and put its attachments in `.artifacts/<game>_game/` (copy the structure of
-`.agents/OZ_GAME_PLAN.md` and the tools in `.artifacts/oz_game/tools/`).
+`../.artifacts/OZ_GAME_PLAN.md` and the tools in `.artifacts/oz_game/tools/`).
 
 ---
 
@@ -20,7 +20,7 @@ plan in `.agents/` and put its attachments in `.artifacts/<game>_game/` (copy th
 | :--- | :--- | :--- | :--- |
 | **Treasure Island** | R. L. Stevenson (1883) | The Admiral Benbow inn, the *Hispaniola*, the island, the stockade, Ben Gunn's cave. Missions: the map, the apple barrel, the coracle, the treasure. Endings: Jim's way or Silver's way. | The Muppet and Disney versions. |
 | **Alice in Wonderland** | Lewis Carroll (1865), and *Through the Looking-Glass* (1871) | The rabbit hole, the tea party, the croquet game, the trial, the chessboard world. Puzzles and word games suit a text adventure. | The Disney look (blue dress, songs). Tenniel's original drawings are free. |
-| **The Wonderful Wizard of Oz** *(built, `.agents/OZ_GAME_PLAN.md`)* | L. Frank Baum (1900) | The yellow brick road with clear stops: the Scarecrow, the Tin Woodman, the Lion, the Emerald City, the Witch's castle. Each friend's wish is a mission. | The 1939 MGM film: in the book the shoes are **silver**, not ruby; the green-skinned witch is from the film. Nothing from *Wicked*. |
+| **The Wonderful Wizard of Oz** *(built, `../.artifacts/OZ_GAME_PLAN.md`)* | L. Frank Baum (1900) | The yellow brick road with clear stops: the Scarecrow, the Tin Woodman, the Lion, the Emerald City, the Witch's castle. Each friend's wish is a mission. | The 1939 MGM film: in the book the shoes are **silver**, not ruby; the green-skinned witch is from the film. Nothing from *Wicked*. |
 | **Around the World in Eighty Days** | Jules Verne (1872) | Each city is a region: London, Suez, Bombay, Hong Kong, Yokohama, San Francisco. Missions: the chase with Fix, the rescue of Aouda. | The hot-air balloon comes from the 1956 film. The book has no balloon. |
 | **A Christmas Carol** | Charles Dickens (1843) | Four regions: Scrooge's house and the Ghosts of Christmas Past, Present and Yet to Come. A good seasonal partner to the Nutcracker. | The Muppet and Disney versions. |
 | **Ali Baba and Sinbad** | *The Arabian Nights* (old folk tales; Galland's French translation, 1704-1717) | Ali Baba's cave ("Open, Sesame!" is a ready-made shut way) and Sinbad's seven voyages as regions. | Disney's *Aladdin*: Jafar, Jasmine, Iago, Abu, the blue Genie. |

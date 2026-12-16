@@ -121,7 +121,7 @@ Out of scope:
 
 ## 3. Engine facts and gotchas
 
-These facts are from `GengameKotlin.kt`, `util/DatabaseLoader.kt`, the Oz plan (`.agents/OZ_GAME_PLAN.md`, §3) and
+These facts are from `GengameKotlin.kt`, `util/DatabaseLoader.kt`, the Oz plan (`../.artifacts/OZ_GAME_PLAN.md`, §3) and
 the verification run of §8. The Gulliver data follows all of them.
 
 1. Every mission uses the verb `start`, and each room has at most one mission. The engine gives each player one
@@ -673,9 +673,9 @@ store texts; at `c6cf425` `store/description_google.txt` has uncommitted owner c
 - [ ] 5.6 `.agents/TODO.txt` (keep every owner line; tick and move the Gulliver line).
 - [ ] 5.7 `.agents/GAME_IDEAS.md` (§6.5: built-games line, §4 plans line, Gulliver marked built).
 - [ ] 5.8 `git grep -n "Wonderful Wizard of Oz" -- '*.md' '*.txt'`: every doc line that lists the engine games also
-      lists Gulliver (short name `Gulliver` on `.docs/HOW_IT_WORKS.md` line 60; full title elsewhere) — except the Oz
-      guide, `oz.md`, the Oz about blocks, `.agents/OZ_GAME_PLAN.md`, this plan, the plans in `.artifacts/` and the
-      files in `store/` (owner, §6.5).
+  lists Gulliver (short name `Gulliver` on `.docs/HOW_IT_WORKS.md` line 60; full title elsewhere) — except the Oz
+  guide, `oz.md`, the Oz about blocks, `../.artifacts/OZ_GAME_PLAN.md`, this plan, the plans in `.artifacts/` and the
+  files in `store/` (owner, §6.5).
 
 ### Phase 6: Desktop verification (agent)
 - [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `13 classes, 161 tests, 0 failures`.
