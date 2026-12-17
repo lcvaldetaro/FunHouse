@@ -1,0 +1,92 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,a ship's lantern,lantern,1,1,0,0,5,off,"get,turn",,0,0,A ship's lantern of brass and horn. Carry it into a dark place and turn it on to see.
+2,"Mary, your wife",mary,1,0,0,0,0,,,,0,0,"Mary, your wife. She is patient and kind, and she worries about you every time that you go to sea."
+3,"Johnny and Betty, your children",children,1,0,0,0,0,,,,0,0,"Johnny and Betty, your son and your daughter. They want to hear your stories again and again."
+4,the busy river Thames,river,2,0,0,0,0,,,,0,0,"The river Thames, full of boats, barges and ships from all over the world."
+5,four ships ready to sail,ships,2,0,0,0,0,,,,0,0,"Four ships, ready to sail: the Antelope, the Adventure, the Hopewell and your own ship. Each one goes on a long voyage."
+6,"your notebook, pen and ink",notebook,3,1,0,0,10,,get,,0,0,"Your notebook, with a pen and a bottle of ink. You write down everything that you see on your voyages."
+7,"ropes, barrels and rats",barrels,3,0,0,0,0,,,,0,0,"Old ropes, empty barrels and a few rats. Nothing useful."
+8,the Keeper of the Rarities,curator,4,0,0,0,0,,start,,0,0,"The Keeper of the Rarities, an old gentleman with a magnifying glass. He loves strange things, but he does not believe stories without proof."
+9,a cabinet of rarities,cabinet,4,0,0,0,0,,,,0,0,"A tall cabinet with glass doors, full of shells, bones, stones and a dried fish with two heads. One shelf is still empty."
+10,the keeper of the bowling green,keeper,5,0,0,0,0,,start,,0,0,"The keeper of the bowling green, with a big pair of shears. Cutting the grass by hand takes him all day."
+11,the map-seller,mapseller,6,0,0,0,0,,start,,0,0,"The map-seller, with ink on his fingers and a pen behind his ear. He loves news of new lands."
+12,a big map of the world,map,6,0,0,0,0,,read,TERRA INCOGNITA. Here nobody knows what there is. Ships that go too far do not come back with a map.,0,0,"A big map of the world, with many empty spaces in the great seas. There is writing in one of them."
+13,your two young horses,horses,7,0,0,0,0,,start,,0,0,"Two young horses, a grey and a bay. They are gentle and clever, and they listen when you talk to them."
+14,a storm over the South Sea,storm,8,0,0,0,0,,,,0,0,"Black clouds, high waves and a howling wind. The storm is much too strong for the ship."
+15,"thousands of people, six inches tall",people,9,0,0,0,0,,,,0,0,"Thousands of people, all about six inches tall. They are clever, busy and very proud of their little kingdom."
+16,your hat,hat,9,1,0,0,10,,get,,0,0,"Your hat, a big felt hat. The people of Lilliput found it on the beach and brought it back to you with a team of horses."
+17,your pocket pistols,pistols,9,1,0,0,10,,get,,0,0,Your pocket pistols. The people of Lilliput are very afraid of them.
+18,two officers of the Emperor,officers,10,0,0,0,0,,start,,0,0,"Two officers of the Emperor, with pen, ink and paper. They must make a list of everything that you carry."
+19,ninety-one tiny chains,chains,10,0,0,0,0,,,,0,0,"Ninety-one tiny chains, like the chains of a lady's watch. Together they hold you by the left leg."
+20,your scimitar,scimitar,11,1,0,0,10,,get,,0,0,"Your scimitar, a curved sword. To the people of Lilliput it is as big as a ship's mast."
+21,the wall of the city,wall,11,0,0,0,0,,,,0,0,"The wall of the city, two and a half feet high and about a foot thick. Watch towers stand along it."
+22,houses no higher than your knee,houses,12,0,0,0,0,,,,0,0,Neat little houses of three and four floors. The roofs are no higher than your knee.
+23,"a bundle of bars, good for hooks",hooks,12,1,0,0,10,,get,,0,0,"A bundle of little iron bars, as thick as knitting needles. You can bend them into hooks."
+24,the Emperor of Lilliput,emperor,13,0,0,0,0,,,,0,0,"The Emperor of Lilliput, the delight and terror of the universe, as his people say. He is almost a finger's width taller than his courtiers, and that is enough to make them afraid of him."
+25,a purse of two hundred sprugs,purse,13,1,50,1,10,,get,,0,0,"A purse of two hundred sprugs, the gold coins of Lilliput, a gift from the Emperor. Mary would be glad to keep it at home in Redriff."
+26,flames at a palace window,fire,14,0,0,0,0,,start,,0,0,Bright flames at a palace window. The fire is spreading fast.
+27,"Flimnap the Treasurer, on a rope",flimnap,15,0,0,0,0,,,,0,0,"Flimnap the Treasurer, who jumps on the rope at least an inch higher than anybody else in the kingdom."
+28,a coil of the dancers' strongest rope,cables,15,1,0,0,10,,get,,0,0,"A coil of the rope dancers' strongest rope. For you it is as thin as string, but if you twist it three times, it makes a good cable."
+29,your spectacles,spectacles,16,1,0,0,10,,get,,0,0,"Your spectacles, which you keep in a secret pocket. They can protect your eyes."
+30,the island of Blefuscu,blefuscu,16,0,0,0,0,,,,0,0,"The island of Blefuscu, across the channel. Through your spectacles you can see its harbour, full of warships."
+31,the fleet of Blefuscu,fleet,17,0,0,0,0,,start,,0,0,"Fifty warships of Blefuscu, each one as long as your arm. They lie at anchor, ready to attack Lilliput."
+32,the people of Blefuscu,blefuscans,18,0,0,0,0,,,,0,0,"The people of Blefuscu, as small as the people of Lilliput and just as busy."
+33,a sail of thirteen folds of linen,sail,18,1,0,20,10,,"get,open",,0,0,A sail made of thirteen folds of the strongest linen of Blefuscu. It is just big enough for a real boat.
+34,six tiny cows and a flock of tiny sheep,flock,19,1,0,0,20,,get,,0,0,"Six tiny cows and a flock of tiny sheep, a gift from the people of Blefuscu. All of them fit in your coat pockets."
+35,"a real boat, as big as you",boat,19,0,0,0,0,,,,0,0,"A real boat, as big as a boat at home. It has oars, but it has no sail."
+36,an English merchant ship,merchant,20,0,0,0,0,,,,0,0,"An English merchant ship, coming home from Japan through the South Sea."
+37,"your shipmates, rowing away",shipmates,21,0,0,0,0,,,,0,0,Your shipmates. They row as fast as they can and do not look back.
+38,"a giant, walking in the sea",giant,22,0,0,0,0,,,,0,0,"A giant, as tall as a church tower. Each of his steps is ten yards long."
+39,stalks of corn as tall as trees,corn,23,0,0,0,0,,,,0,0,"Stalks of corn, forty feet high. You are like a mouse in a forest."
+40,a cat three times bigger than an ox,cat,24,0,0,0,0,,,,0,0,"A cat three times bigger than an ox. She watches you with great green eyes, but the farmer's wife holds her back."
+41,a sewing needle as long as a lance,needle,24,1,0,0,10,,get,,0,0,A sewing needle as long as a lance. You can just carry it.
+42,a noisy crowd,crowd,25,0,0,0,0,,,,0,0,A noisy crowd of giants. They push and shout to get a better look at you.
+43,two round sticks,sticks,25,1,0,0,10,,get,,0,0,"Two round sticks, as thick as clubs for you. You can carry one in each hand."
+44,the King of Brobdingnag,king,26,0,0,0,0,,,,0,0,"The King of Brobdingnag, a wise and kind ruler. He asks you many questions about England and is surprised by some of your answers."
+45,the Queen of Brobdingnag,queen,27,0,0,0,0,,start,,0,0,The Queen of Brobdingnag. She is very fond of you and likes to watch you eat at her table.
+46,the Queen's dwarf,dwarf,27,0,0,0,0,,,,0,0,"The Queen's dwarf, the smallest man in the kingdom. He is only thirty feet tall, and he is jealous of you."
+47,"Glumdalclitch, your nurse",glumdalclitch,28,0,0,0,0,,,,0,0,"Glumdalclitch, the farmer's daughter, your nurse and your best friend in Brobdingnag. She loves you like a doll and looks after you very carefully."
+48,a few of the Queen's hairs,hairs,28,1,0,0,10,,get,,0,0,A few long hairs from the Queen's comb. Each one is strong enough to weave.
+49,three wasp stings,stings,28,1,0,0,15,,get,,0,0,"Three wasp stings, each one as long as your finger and as sharp as a needle. Nobody in England has ever seen stings like these."
+50,the Queen's spinet,spinet,29,0,0,0,0,,start,,0,0,"The Queen's spinet, sixty feet long. Each key is a foot wide."
+51,the King's barber,barber,30,0,0,0,0,,,,0,0,"The King's barber, with a razor as long as a scythe."
+52,stubble from the King's beard,stubble,30,1,0,0,10,,get,,0,0,Stubble from the King's beard. Each hair is as stiff as a wire.
+53,a giant footman's tooth,tooth,30,1,0,0,15,,get,,0,0,"A giant footman's tooth, a foot long and four inches round. The King's surgeon pulled it out by mistake."
+54,wasps around a sweet cake,wasps,31,0,0,0,0,,start,,0,0,"Twenty wasps, as big as larks, buzzing around the Queen's sweet cake."
+55,dwarf apple trees,apples,31,0,0,0,0,,,,0,0,"Dwarf apple trees, taller than an English church. When an apple falls, it is like a barrel falling from the sky."
+56,your travelling box,box,32,0,0,0,0,,,,0,0,"Your travelling box, a little wooden room made for you by the Queen's carpenter. It has a big ring on the roof."
+57,a hammock hung from the roof,hammock,33,0,0,0,0,,,,0,0,"A silk hammock, hung from the roof of the box so that you do not feel the bumps of the road."
+58,the claws of an eagle,eagle,34,0,0,0,0,,,,0,0,"The great claws of an eagle, holding the ring of your box."
+59,a little canoe with four days of food,skiff,35,0,0,0,0,,,,0,0,"A little canoe with a sail, a paddle and food for four days."
+60,your handkerchief,handkerchief,36,1,0,37,10,,"get,open",,0,0,Your white handkerchief. It is big enough to wave.
+61,a chain from the flying island,chain,36,0,0,0,0,,,,0,0,"A long chain hanging from the flying island, with a seat at the end."
+62,flappers with their bladders,flappers,37,0,0,0,0,,,,0,0,Flappers with bladders full of dried peas on short sticks. They tap their masters on the mouth and on the ears.
+63,courtiers lost in deep thought,courtiers,37,0,0,0,0,,,,0,0,Courtiers lost in deep thought. One of them nearly walks off the edge of the island.
+64,a chart of the flying island,chart,38,1,0,0,20,,"get,read","LAPUTA. A round island, seven thousand eight hundred and thirty-seven yards across. It floats in the air and moves over the land of Balnibarbi, by the power of a great lodestone.",0,0,"A chart of the flying island, drawn by the mathematicians, with a lot of numbers. There is writing on it."
+65,a mutton cut like a triangle,mutton,38,0,0,0,0,,,,0,0,"A shoulder of mutton, cut into a perfect triangle."
+66,a wax candle,candle,38,1,0,0,5,off,"get,turn",,0,0,A wax candle. Carry it into a dark place and light it to see.
+67,the tailor,tailor,39,0,0,0,0,,,,0,0,"The tailor, who is still doing his sums."
+68,a brass quadrant,quadrant,39,1,0,0,10,,get,,0,0,"A brass quadrant, for measuring angles."
+69,the great lodestone,lodestone,40,0,0,0,0,,start,,0,0,"The great lodestone, a magnet six yards long, turning slowly on its axle."
+70,ruined houses,ruins,41,0,0,0,0,,,,0,0,Ruined houses with holes in the roofs. Nobody has time to mend them.
+71,an inventor with sooty hands,inventor,42,0,0,0,0,,start,,0,0,"An inventor with sooty hands, a long beard and burnt clothes. He has worked on his sunbeams for eight years."
+72,the word frame,frame,42,0,0,0,0,,read,THE OF RIVER SLOWLY GREEN WHEN KING SOFTLY BIG. The words make no sense at all.,0,0,"The word frame, a big wooden frame full of little blocks with words on them. When the students turn the handles, the words change places. There is writing on it."
+73,Lord Munodi,munodi,43,0,0,0,0,,,,0,0,"Lord Munodi, a kind and sensible man. He farms in the old way, and his farm is the only one that works."
+74,a sealed jar of sunbeams,jar,43,1,0,0,10,,get,,0,0,"A sealed glass jar, full of sunbeams from cucumbers. It feels warm in your hands."
+75,the Governor and his pale guests,governor,44,0,0,0,0,,,,0,0,The Governor of Glubbdubdrib and his pale guests from long ago. They come and go like mist.
+76,a Struldbrug,struldbrug,45,0,0,0,0,,,,0,0,"A Struldbrug, very old and very tired, with a red spot above his left eye. He will never die, and he is not happy."
+77,a red diamond,diamond,45,1,50,1,10,,get,,0,0,"A red diamond, a farewell gift from the King of Luggnagg. Mary would be glad to keep it at home in Redriff."
+78,the ship's captain,captain,46,0,0,0,0,,,,0,0,"The captain of the ship, a quiet man who has sailed in these seas for twenty years."
+79,the mutineers,mutineers,47,0,0,0,0,,,,0,0,"The mutineers, your old crew. They do not look at you."
+80,a pile of sealskins,sealskins,48,1,0,0,10,,get,,0,0,"A pile of sealskins, dry and strong. They can cover a boat."
+81,hairy creatures in the trees,creatures,49,0,0,0,0,,,,0,0,"Rough, hairy creatures in the trees. They shout and quarrel, and you stay away from them."
+82,a grey horse and a bay horse,herd,50,0,0,0,0,,,,0,0,"A grey horse and a bay horse. They look at you with kind, clever eyes."
+83,"the dapple-grey Houyhnhnm, your master",master,51,0,0,0,0,,start,,0,0,"The dapple-grey Houyhnhnm, your master. He is wise and gentle, and he never says anything that is not true."
+84,the sorrel nag,nag,52,0,0,0,0,,,,0,0,"The sorrel nag, a young servant horse. He is your best friend in this country."
+85,an oat cake,oatcake,52,1,0,0,20,,get,,0,0,An oat cake that you baked yourself on hot stones. It is the last one.
+86,a pot of tallow,tallow,52,1,0,0,10,,get,,0,0,A pot of tallow. It fills the seams of a boat so that no water comes in.
+87,the Grand Assembly of the Houyhnhnms,assembly,53,0,0,0,0,,,,0,0,The Grand Assembly of the Houyhnhnms. They talk calmly and never quarrel.
+88,oak planks,oak,54,1,0,0,10,,get,,0,0,"Planks of oak, cut and smoothed. They are good for a canoe."
+89,a paddle,paddle,54,1,0,56,10,,"get,open",,0,0,A paddle that you carved from an oak branch.
+90,a half-built canoe,canoe,55,0,0,0,0,,start,,0,0,"A canoe of oak, four yards long. It is almost ready."
+91,a Portuguese ship,portuguese,56,0,0,0,0,,,,0,0,"A Portuguese ship with white sails, coming closer and closer."

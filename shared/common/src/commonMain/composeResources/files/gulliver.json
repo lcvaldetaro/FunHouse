@@ -1,0 +1,112 @@
+{
+  "gameName": "gulliver",
+  "nickName": "gulliver",
+  "library": "gepetto.gensrv",
+  "title": "The Adventures of Gulliver",
+  "menuTitle": "Gulliver",
+  "description": "From Jonathan Swift's book of 1726: Lemuel Gulliver, a ship's surgeon, sails to Lilliput, where the people are six inches tall, to Brobdingnag, the land of the giants, to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring back proof of your story.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Hoist the sails! A strange land is waiting!",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    2,
+    23,
+    36
+  ],
+  "saveFilePrefix": "gulliver",
+  "mainGameFile": {
+    "fileName": "gulliver.csv"
+  },
+  "placesFile": {
+    "fileName": "gulliverplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "gulliverobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "gullivergoals.csv"
+  },
+  "helpFile": {
+    "fileName": "gulliver.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

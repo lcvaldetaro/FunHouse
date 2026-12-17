@@ -96,6 +96,14 @@ fun installFiles() {
         installFile("ozplaces.csv")
         installFile("oz.md")
 
+        // gulliver
+        installFile("gulliver.json")
+        installFile("gulliver.csv")
+        installFile("gullivergoals.csv")
+        installFile("gulliverobjects.csv")
+        installFile("gulliverplaces.csv")
+        installFile("gulliver.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -113,6 +121,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "winnie", "winniesingle" -> GameGenre.ADVENTURE
         "nutcracker", "nutcrackersingle" -> GameGenre.ADVENTURE
         "oz", "ozsingle" -> GameGenre.ADVENTURE
+        "gulliver", "gulliversingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -689,6 +698,61 @@ val defaultOzGameSingle = Game(
     objectsFile = DownloadableFile("ozobjects.csv"),
     goalsFile = DownloadableFile("ozgoals.csv"),
     helpFile = DownloadableFile("oz.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultGulliverGame = Game(
+    gameName = "gulliver",
+    nickName = "gulliver",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "gulliver",
+    title = "The Adventures of Gulliver\nMulti Player",
+    menuTitle = "Gulliver",
+    greeting = "Hoist the sails! A strange land is waiting!",
+    description = "From Jonathan Swift's book of 1726: Lemuel Gulliver, a ship's surgeon, sails to Lilliput, where the people are six inches tall, to Brobdingnag, the land of the giants, to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring back proof of your story.",
+    version = "1.0",
+    about = "The Adventures of Gulliver\nFrom the 1726 book by Jonathan Swift.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 2, 23, 36),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("gulliver.csv"),
+    placesFile = DownloadableFile("gulliverplaces.csv"),
+    objectsFile = DownloadableFile("gulliverobjects.csv"),
+    goalsFile = DownloadableFile("gullivergoals.csv"),
+    helpFile = DownloadableFile("gulliver.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultGulliverGameSingle = Game(
+    gameName = "gulliversingle",
+    nickName = "gulliversingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "gulliversingle",
+    title = "The Adventures of Gulliver\nSingle Player",
+    menuTitle = "Gulliver",
+    greeting = "Hoist the sails! A strange land is waiting!",
+    description = "From Jonathan Swift's book of 1726: Lemuel Gulliver, a ship's surgeon, sails to Lilliput, where the people are six inches tall, to Brobdingnag, the land of the giants, to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring back proof of your story.",
+    version = "1.0",
+    about = "The Adventures of Gulliver\nFrom the 1726 book by Jonathan Swift.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 2, 23, 36),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("gulliver.csv"),
+    placesFile = DownloadableFile("gulliverplaces.csv"),
+    objectsFile = DownloadableFile("gulliverobjects.csv"),
+    goalsFile = DownloadableFile("gullivergoals.csv"),
+    helpFile = DownloadableFile("gulliver.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),

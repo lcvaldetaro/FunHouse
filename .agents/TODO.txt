@@ -1,5 +1,4 @@
 [ ]-On the desktop versions, there is no need for the shortcut buttons?
-[ ]-Gulliver's Travels game
 [ ]-Alice in wonderland game
 [ ]-Bug: web devserver (./devserver, localhost:8080) in Firefox fails to join a multiplayer host on a LAN IP (e.g. 192.168.9.56:8082) as if no server is there, while http://valdetaro.com/games/funhouse.html works in Firefox. Likely localhost secure-context / Local Network Access blocking ws:// to non-loopback IP; check DevTools console, add error logging to GameSocketWasm.kt, and consider host='0.0.0.0' in composeApp/webpack.config.d/devServer.js.
 
@@ -20,3 +19,4 @@
 [x] Nutcracker and the Mouse King game
 [x]-new multiplayer icon that is more "happy"
 [x] The Wonderful Wizard of Oz game
+[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)

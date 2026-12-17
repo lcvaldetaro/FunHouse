@@ -32,6 +32,8 @@ val defaultGameList = GameList(
         com.funhouse.feature.funhouseenginekotlin.utils.defaultNutcrackerGameSingle,
         com.funhouse.feature.funhouseenginekotlin.utils.defaultOzGame,
         com.funhouse.feature.funhouseenginekotlin.utils.defaultOzGameSingle,
+        com.funhouse.feature.funhouseenginekotlin.utils.defaultGulliverGame,
+        com.funhouse.feature.funhouseenginekotlin.utils.defaultGulliverGameSingle,
         //colossalcaveadventure.utils.defaultGame,
         colossalcaveadventurekotlin.utils.adventureGame,
         //chimaera.utils.defaultChimaeraGame,

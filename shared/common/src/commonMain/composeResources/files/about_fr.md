@@ -19,7 +19,7 @@ Tout langage utilisé dans l'application, tel que *"gains,"* *"prix"* ou *"espè
 
 ## Droits d'auteur du jeu et des moteurs de jeu
 
-* **Moteur de jeu Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King & The Wonderful Wizard of Oz**
+* **Moteur de jeu Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Tous droits réservés.*
@@ -59,6 +59,10 @@ Tout langage utilisé dans l'application, tel que *"gains,"* *"prix"* ou *"espè
 * **The Wonderful Wizard of Oz**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Dorothy, Toto et les autres personnages viennent du livre "The Wonderful Wizard of Oz" (1900) de L. Frank Baum, qui est dans le domaine public. Le jeu n'utilise ni le film de 1939, ni ses chansons, ni ses images, ni aucun film, comédie musicale ou spectacle plus récent. Ce jeu n'est ni créé, ni approuvé, ni parrainé par une compagnie de cinéma, de théâtre ou de jouets.*
+
+* **The Adventures of Gulliver**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Lemuel Gulliver et les autres personnages viennent du livre "Gulliver's Travels" (1726) de Jonathan Swift, qui est dans le domaine public. Le jeu n'utilise aucun film, dessin animé, série télévisée ni édition illustrée. Ce jeu n'est ni créé, ni approuvé, ni parrainé par une compagnie de cinéma, de télévision, d'animation ou de jouets.*
 
 * **Lost Island**
   * *Domaine public.*

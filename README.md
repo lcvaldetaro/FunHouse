@@ -30,6 +30,7 @@ The codebase is modularized using distinct feature modules located under `featur
   * *Winnie's Hunny*
   * *Nutcracker and the Mouse King*
   * *The Wonderful Wizard of Oz*
+  * *The Adventures of Gulliver*
 * **Wander Engine** (`:feature:wander-engine-kotlin`): Drive-driven logic engine powering:
   * *Wander Castle*
   * *Wander Aldebaran*

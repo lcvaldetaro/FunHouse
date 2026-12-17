@@ -44,7 +44,7 @@ Data files (in `shared/common/src/commonMain/composeResources/files`):
 | `gulliver.md` | Player help |
 
 Nicknames: `gulliver` (multi player) and `gulliversingle` (single player). The menu label (`menuTitle`) is "Gulliver".
-The owner makes the menu icon. Until it is mapped in `GameImageMapper.kt`, the game shows the default FunHouse icon.
+The menu icon is the `gulliver_boot` drawable (`gulliver_boot.png`).
 
 Tests: `src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt` checks the data files, checks that no
 words from later versions are in the game, and plays every mission below from start to end.
