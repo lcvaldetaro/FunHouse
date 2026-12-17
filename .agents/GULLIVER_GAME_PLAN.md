@@ -1,23 +1,24 @@
 # The Adventures of Gulliver: a new FunHouse engine game (living plan)
 
-**Status (Rev 3, 2026-12-16):** Plan reviewed and synced at `1dc391e` (`HEAD` on `main` when Rev 3 was written; if a
+**Status (Rev 4, 2026-12-16):** Plan reviewed and synced at `e204df1` (`HEAD` on `main` when Rev 4 was written; if a
 later commit touches only this plan, `HEAD` is ahead only in this file). After `c6cf425` (the code base of
-verification run 1, §8) three commits landed: `ddaed61` (Rev 1 of this plan, `.artifacts/gulliver_game/`, `.agents/TODO.txt`
-and `store/*`), `263381b` (Rev 2: game title changed to "The Adventures of Gulliver", D10) and `1dc391e`
-(`.agents/ALICE_GAME_PLAN.md`, `.artifacts/alice_game/`, moved `.artifacts/OZ_GAME_PLAN.md` and updated
-`.agents/GAME_IDEAS.md`). None of them changes app code. `.agents/ALICE_GAME_PLAN.md` is queued to run **after** this
-plan is done — do not modify `ALICE_GAME_PLAN.md` or `.artifacts/alice_game/` while executing Gulliver. Re-check 2 at
-`1dc391e` (§8): all three Python tools pass with zero diff on `drafts/*`, `git apply --check` of `drafts/wiring.patch`
-passes, and all §6 line numbers and counts match `HEAD` (Verification run 1 at `c6cf425` ran 21/21 Gulliver tests,
-161/161 engine tests in 13 classes, and Android, Desktop, WasmJs and iOS Simulator builds before the D10 title rename;
-Phases 3 and 6 run the full test and build suite on the D10 title). Nothing is executed yet. Next: Phase 0. Phase 4
-(icon) waits for the owner's icon (Q1); Phases 0-3, 5 and 6 do not wait for it.
+verification run 1, §8) no commit changes app code: `ddaed61` (Rev 1 of this plan, `.artifacts/gulliver_game/`,
+`.agents/TODO.txt` and `store/*`), `263381b` (Rev 2: game title changed to "The Adventures of Gulliver", D10),
+`1dc391e` (`.agents/ALICE_GAME_PLAN.md`, `.artifacts/alice_game/`, moved `.artifacts/OZ_GAME_PLAN.md` and updated
+`.agents/GAME_IDEAS.md`) and `e204df1` (Rev 3 of this plan). `.agents/ALICE_GAME_PLAN.md` is queued to run **after**
+this plan is done and depends on what this plan leaves (§3, fact 20) — do not modify `ALICE_GAME_PLAN.md` or
+`.artifacts/alice_game/` while executing Gulliver. Verification run 3 at `e204df1` (§8), on the D10 title: the three
+Python tools pass with zero diff on `drafts/*`, `git apply --check` of `drafts/wiring.patch` passes, all §6 line
+numbers and counts match `HEAD`, all engine tests pass (161/161 in 13 classes, 21/21 Gulliver), and the Android,
+Desktop and WasmJs builds pass. On this Intel Mac the iOS build is skipped, not built (§3, fact 19); the last real iOS
+build was verification run 1 (Apple Silicon, before D10). Nothing is executed yet. Next: Phase 0. Phase 4 (icon) waits
+for the owner's icon (Q1); Phases 0-3, 5 and 6 do not wait for it.
 
 **Icon:** the owner makes it (D2, Q1). Until Phase 4 maps it, the game shows the default FunHouse icon (§3, fact 15).
 **Rights:** Jonathan Swift's book (1726) is in the public domain everywhere (§4). Later films, cartoons and series are
 not used. Trademark search before release (Q2, accepted by the owner).
-**Owner steps:** the icon, web tests, read the texts, trademark search, version bump, commit (Phase 7). The executing
-agent tests on desktop only.
+**Owner steps:** the icon, web tests, read the texts, trademark search, version bump, commit, and the iOS build on an
+Apple Silicon Mac if step 6.3 was skipped (Phase 7). The executing agent tests on desktop only.
 
 **Owner:** Luiz Valdetaro. **Rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 
@@ -53,7 +54,7 @@ All files below are verified (§8). Copy them, do not type them again.
 | `drafts/gulliver.md` | Player help (English) | same folder, `gulliver.md` |
 | `drafts/GulliverGameTest.kt` | 21 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt` |
 | `drafts/GULLIVER_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` |
-| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `c6cf425`; applies cleanly at `1dc391e`) | apply with `git apply` |
+| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `c6cf425`; applies cleanly at `e204df1`) | apply with `git apply` |
 | `tools/gulliver_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/gulliver_content.py` | All CSV texts, CSV writer and validator | stays here |
 | `tools/gulliver_guide.py` | Writes `drafts/GULLIVER_GUIDE.md` from the design model | stays here |
@@ -173,6 +174,25 @@ the verification run of §8. The Gulliver data follows all of them.
     walkthrough turns on the light first.
 18. A throwaway `git worktree` has no `local.properties` (it is not tracked). Copy it from the live checkout before an
     Android build in a worktree, or the build stops with "SDK location not found" (§8).
+19. **The iOS build can be skipped but still say it passed.** The app has only `iosArm64` and `iosSimulatorArm64`
+    (no `iosX64`, see `composeApp/build.gradle.kts`). On a Mac that cannot build them (for example the owner's Intel
+    i9 Mac), Gradle prints "The following Kotlin/Native targets cannot be built on this machine and are disabled:
+    iosArm64, iosSimulatorArm64", marks `:composeApp:linkDebugFrameworkIosSimulatorArm64` as `SKIPPED` and still ends
+    with `BUILD SUCCESSFUL`. No framework is made. So `BUILD SUCCESSFUL` alone does not prove that iOS builds: check
+    that the task is not `SKIPPED` and that the framework exists (step 6.3). Check the Mac with
+    `sysctl -n machdep.cpu.brand_string` (an Intel name means no iOS build on this Mac).
+20. **The Alice plan depends on what this plan leaves.** `.agents/ALICE_GAME_PLAN.md` (§3, fact 19 there) runs after
+    this plan. Its `drafts/wiring.patch` was made on top of `drafts/wiring.patch` of this plan, so it needs the
+    Gulliver lines exactly as the patch writes them: the `// gulliver` block in `installFiles()`, the Gulliver genre
+    line, `defaultGulliverGame` and `defaultGulliverGameSingle` as the last lines of `Utils.kt`, the Gulliver
+    `about` line in `GengameKotlin.kt`, the two Gulliver lines in `DefaultGameList.kt`, `gulliversingle` as the last
+    test in `FunHouseIntentProcessor.kt` line 686, and the two Gulliver lines in `main.kt`. Its §6.5 expects the doc
+    texts of §6.5 here word for word: the `AGENTS.md` bullet, the Gulliver line at the end of `TODO.txt`, the
+    `GAME_IDEAS.md` sentences, "47 game entries … 46 on iOS" and "eleven" in `HOW_IT_WORKS.md`, "Oz, Gulliver" at the
+    end of line 60, line 139, the `README.md` line, and line 22 of the about pages with the Gulliver block right
+    before Lost Island. Its counts expect 13 test classes and 161 tests after this plan. Its step 0.1 checks that all
+    Phase 6 boxes here are ticked. So: make the §6.2 and §6.5 changes exactly as written. If you must change one of
+    them, stop and tell the owner (§10).
 
 ---
 
@@ -505,7 +525,7 @@ Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/comp
 
 ### 6.2 Code wiring (5 files)
 
-`drafts/wiring.patch` has all five changes (made at `c6cf425`; applies cleanly at `1dc391e`). Each change goes right after the matching Oz line:
+`drafts/wiring.patch` has all five changes (made at `c6cf425`; applies cleanly at `e204df1`). Each change goes right after the matching Oz line:
 
 1. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt`
    - In `installFiles()`, after the `// oz` block (lines 91-97, `installFile("oz.md")`), add an empty line and a
@@ -546,6 +566,9 @@ Wait for Q1. When the owner names the file (here called `<icon>.png`, resource n
      `import com.funhouse.shared.common.generated.resources.<icon>`.
    - After `"oz", "ozsingle" -> Res.drawable.wizard_of_oz_tin_man` (line 81 before adding the import, line 82
      after), add `"gulliver", "gulliversingle" -> Res.drawable.<icon>`.
+   - Find both lines by their text, not by their numbers. Phase 4 can run after Phase 6, or after the Alice plan
+     has added its own lines, so the numbers can be different. Always put the Gulliver lines right after the Oz
+     lines, also when Alice lines already follow them.
 3. In `tools/gulliver_guide.py`, replace the sentence "The owner makes the menu icon. Until it is mapped in
    `GameImageMapper.kt`, the game shows the default FunHouse icon." with "The menu icon is the `<icon>` drawable
    (`<icon>.png`)." Run the tool again and copy `drafts/GULLIVER_GUIDE.md` again if Phase 5.1 is done.
@@ -559,14 +582,14 @@ what it checks.
 
 ### 6.5 Docs
 
-Line numbers and counts are verified at commit `1dc391e`. Check them again before you edit.
+Line numbers and counts are verified at commit `e204df1`. Check them again before you edit.
 
 | File | Change |
 | :--- | :--- |
 | `feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` | New. Copy `drafts/GULLIVER_GUIDE.md`. |
 | `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet, line 27 at baseline and after 6.5; line 29 while the 0.4 `Active plan:` block is present) | "…*Nutcracker and the Mouse King*, and *The Wonderful Wizard of Oz*." → "…*Nutcracker and the Mouse King*, *The Wonderful Wizard of Oz*, and *The Adventures of Gulliver*." |
 | `.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/GULLIVER_GAME_PLAN.md (new game The Adventures of Gulliver). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
-| `.agents/TODO.txt` | Keep every line of the owner (22 lines at `1dc391e`, including line 3 `[ ]-Alice in wonderland game`, and the owner may change it). Line 2 is `[ ]-Gulliver's Travels game`: change it to `[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)` and move it to the end of the file, after `[x] The Wonderful Wizard of Oz game`. If the owner changed the line, only tick it. |
+| `.agents/TODO.txt` | Keep every line of the owner (22 lines at `e204df1`, including line 3 `[ ]-Alice in wonderland game`, and the owner may change it). Line 2 is `[ ]-Gulliver's Travels game`: change it to `[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)` and move it to the end of the file, after `[x] The Wonderful Wizard of Oz game`. If the owner changed the line, only tick it. |
 | `.agents/GAME_IDEAS.md` | Lines 3-4: change `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`) and *The Wonderful Wizard of Oz* (plan: \`../.artifacts/OZ_GAME_PLAN.md\`).` to `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`), *The Wonderful Wizard of Oz* (plan: \`.artifacts/OZ_GAME_PLAN.md\`) and *The Adventures of Gulliver* (plan: \`.agents/GULLIVER_GAME_PLAN.md\`).`, and normalize `../.artifacts/OZ_GAME_PLAN.md` to `.artifacts/OZ_GAME_PLAN.md` on lines 13 and 23 so all plan paths in the file are relative to the repository root. Lines 8-9: change `as the Winnie,` / `Nutcracker and Oz plans did (§4 of each).` to `as the Winnie,` / `Nutcracker, Oz and Gulliver plans did (§4 of each).`. Line 35: change `**Gulliver's Travels**` to ``**Gulliver's Travels** *(built as *The Adventures of Gulliver*, `.agents/GULLIVER_GAME_PLAN.md`)*``. |
 | `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (The Adventures of Gulliver game)" to the date note (after "(The Wonderful Wizard of Oz game)"). |
 | `.docs/HOW_IT_WORKS.md` lines 16-17 | Plain unbolded text: "45 game entries (`DefaultGameList.kt`, 44 on iOS)" → "47 game entries (`DefaultGameList.kt`, 46 on iOS)". "ten text adventures that several players can play together" → "eleven text adventures that several players can play together". Count again before you write it. |
@@ -624,13 +647,13 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 `git status --short`. At `1dc391e` the working tree is clean (unless this plan was updated without a commit or
+- [ ] 0.1 `git status --short`. At `e204df1` the working tree is clean (unless this plan was updated without a commit or
       the owner added new files, such as the Q1 icon). Record any uncommitted or untracked owner files and **preserve**
       them: never revert or delete them. Do not modify `.agents/ALICE_GAME_PLAN.md` or `.artifacts/alice_game/` (that
       plan runs after Gulliver is done). Then check for app/doc drift since `c6cf425` (the code base of verification
       run 1, §8):
       `git diff --stat c6cf425 HEAD -- . ':(exclude).artifacts' ':(exclude).agents' ':(exclude)shared/common/src/commonMain/composeResources/drawable' ':(exclude)unused_drawables' ':(exclude)store'`
-      (empty at `1dc391e`). If it lists a file of §6.2, §6.3 or §6.5, run `git apply --check` (§6.2) and check the line
+      (empty at `e204df1`). If it lists a file of §6.2, §6.3 or §6.5, run `git apply --check` (§6.2) and check the line
       numbers and counts of §6.3 and §6.5 again before Phase 1.
 - [ ] 0.2 `python3 -B .artifacts/gulliver_game/tools/gulliver_design.py` prints
       `OK: 56 places, 91 objects, 14 goals; all routes and walkthroughs pass`.
@@ -690,11 +713,17 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
 - [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `13 classes, 161 tests, 0 failures`.
       Restore the `.sav.json` files.
 - [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
-- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
+- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --console=plain 2>&1 | tee <log>`
+      (`<log>`: a file in your scratchpad or temp folder). `BUILD SUCCESSFUL` alone is not enough (§3, fact 19). It
+      passes only when `grep -c "linkDebugFrameworkIosSimulatorArm64 SKIPPED" <log>` prints 0 **and**
+      `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists. If the task was skipped
+      (for example on an Intel Mac), do not call it a pass: tick this box as `[x] 6.3 → skipped on this Mac, moved to
+      owner step 7.9`, and write this in the status header and in §11.
 - [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots and click and type in a window. Start the
       app in the background with `./gradlew :composeApp:run` (window title "FunHouse"). **If you have no such tool,
-      do not guess the results:** move these checks to the owner as step 7.8, write this in the status header and in
-      §11, and continue with 6.5. Check:
+      do not guess the results:** move these checks to the owner as step 7.8, tick this box as
+      `[x] 6.4 → moved to owner step 7.8` (the Alice plan, step 0.1, waits until all Phase 6 boxes are ticked), write
+      this in the status header and in §11, and continue with 6.5. Check:
       - "Gulliver" shows once in the **Advent** category (single player) and once in the **Multip** category (multi
         player), with the icon of Phase 4 (or the default FunHouse icon if Phase 4 is not done). The label fits under
         the icon. (Cards are sorted by `title`, `"The Adventures of Gulliver…"`, so `"Gulliver"` appears near the bottom
@@ -718,7 +747,9 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
 - [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the modified and added app/doc files of §6, this plan, and any baseline owner
       files recorded in 0.1. Nothing is staged (`git diff --cached --name-only` is empty).
-- [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
+- [ ] 6.6 Update the status header and §11. Make sure every Phase 6 box is ticked (6.3 and 6.4 may say "moved to
+      owner step 7.x"). Tell the owner what is ready to review, which owner steps of Phase 7 are open, and that the
+      Alice plan (`.agents/ALICE_GAME_PLAN.md`) can start next. Do not start it yourself.
 
 ### Phase 7: Owner steps
 - [ ] 7.1 Owner: make the icon and answer Q1. Then an agent does Phase 4.
@@ -730,6 +761,10 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
       `.docs/published_versions.md` when publishing), commit.
 - [ ] 7.7 Owner: on the iPhone, open the game once and check that the label "Gulliver" and the icon look right.
 - [ ] 7.8 Owner: only if the agent could not do 6.4. Do the checks of 6.4.
+- [ ] 7.9 Owner: only if 6.3 was skipped (§3, fact 19). On an Apple Silicon Mac, run
+      `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` and check that the task is not `SKIPPED` and that
+      `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists (or build the app in Xcode,
+      see `README.md`).
 
 ---
 
@@ -774,7 +809,27 @@ and `1dc391e` added the Alice plan and moved `.artifacts/OZ_GAME_PLAN.md`):
 - `git apply --check .artifacts/gulliver_game/drafts/wiring.patch` passes cleanly at `1dc391e`.
 - All §6.2, §6.3 and §6.5 line numbers and counts (`45` entries in `DefaultGameList.kt`, `44` on iOS, `138` files in
   `composeResources/files`, `12` test classes in `feature/funhouse-engine-kotlin`) match `1dc391e`.
-- Full Gradle tests and platform builds on the D10 title run during Phases 3 and 6.
+- Full Gradle tests and platform builds on the D10 title were not run in Re-check 2 (done in Verification run 3).
+
+Verification run 3 on 2026-12-16 (Rev 4 review; live tree at `e204df1` for the checks, and a throwaway worktree at
+`e204df1` in the session scratchpad for Gradle, with the five code changes of §6.2, the six data drafts and
+`GulliverGameTest.kt`; no icon, no docs; Intel Core i9 Mac):
+- `git diff --stat c6cf425 HEAD` with the exclusions of step 0.1 is empty: no app or doc file changed since
+  verification run 1.
+- The three tools pass (`OK: 56 places, 91 objects, 14 goals; all routes and walkthroughs pass`; `7866 words`) and do
+  not change any draft (MD5); no `tools/__pycache__`. `git apply --check` of `drafts/wiring.patch` passes.
+- All §6.2, §6.3 and §6.5 line numbers and counts match `e204df1` (`45` entries, `44` on iOS, `138` files, `12` test
+  classes, 22 lines in `TODO.txt`). `defaultGulliverGame` / `defaultGulliverGameSingle` in the patch have the same
+  fields as the Oz entries. No other file wires Oz (iOS installs files through `installFiles()`; no other test
+  counts the games).
+- All engine tests on the D10 title: **13 classes, 161 tests, 0 failures** (2 min 41 s). The two `.sav.json` files
+  changed (§3, fact 14) and were restored.
+- `:composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` pass
+  (1 min 58 s, with `local.properties` copied, §3, fact 18).
+- `:composeApp:linkDebugFrameworkIosSimulatorArm64` printed `BUILD SUCCESSFUL` in 9 s, but the task was `SKIPPED`
+  ("targets cannot be built on this machine and are disabled: iosArm64, iosSimulatorArm64") and no framework was
+  made (§3, fact 19; §12, B2). iOS is **not** verified on the D10 title.
+- Not verified: 6.4 (interactive desktop play), iOS, the icon (Q1) and the docs of Phase 5. The worktree was removed.
 
 ---
 
@@ -791,6 +846,8 @@ and `1dc391e` added the Alice plan and moved `.artifacts/OZ_GAME_PLAN.md`):
 | The texts (about 7866 words) are new and the owner has not read them yet. | Phase 7.3. Change texts in `tools/gulliver_content.py` (§10). |
 | The game count in HOW_IT_WORKS changes when other games are added. | Count again in Phase 5. |
 | Tests change the `.sav.json` files. | Restore them after each run (§3, fact 14). |
+| On an Intel Mac, step 6.3 ends with `BUILD SUCCESSFUL` but builds no iOS code (§3, fact 19). | Step 6.3 checks for `SKIPPED` and for the framework. If the task was skipped, the iOS build goes to the owner (7.9). |
+| A change to the Gulliver wiring or to the §6.5 doc texts (for example a new title after the trademark search) breaks the Alice plan, whose patch and doc steps expect them (§3, fact 20). | Make §6.2 and §6.5 exactly as written. If a change is needed, stop and tell the owner, so the Alice plan is updated too. |
 
 ---
 
@@ -807,6 +864,9 @@ and `1dc391e` added the Alice plan and moved `.artifacts/OZ_GAME_PLAN.md`):
    `drafts/gulliver.json` and the tables in §5 (`gulliver_design.py --md`).
 5. If the app files exist already (after Phase 1), copy the new drafts over them and run Phase 3 again.
 6. Add a line to §11.
+7. If the change touches the wiring (§6.2), the doc texts (§6.5), the title, the menu label, the nicknames or the
+   test counts, the Alice plan is out of date too (§3, fact 20). Do not change `.agents/ALICE_GAME_PLAN.md` or
+   `.artifacts/alice_game/` yourself: tell the owner what changed, and write it in §11.
 
 After Phase 6, the files in the app are the source. If someone changes them directly, the tools are out of date:
 note it in §11.
@@ -820,6 +880,7 @@ note it in §11.
 | 1 | 2026-12-16 | Plan created after the owner accepted the plot and the locations and answered the six questions (D1-D9). Design, texts and drafts made with the tools of `gulliver_game` (copied from the Oz tools: four finish missions, three shut ways, two dark places). Changes from the proposal: 56 places instead of about 46 (one deck and one transit place per voyage, DD4); 14 missions instead of about 12 (DD8); start places in England, Brobdingnag and Laputa, not on all four shores (DD9). Verified in a throwaway worktree at `c6cf425` (§8). No app file changed. |
 | 2 | 2026-12-16 | Owner request: the game title is "The Adventures of Gulliver" (D10). Changed the title in `gulliver_content.py` (`TITLE`), `gulliver_design.py`, `gulliver_guide.py`, `gulliver.json`, `gulliver.md`, `wiring.patch` (Utils.kt titles and about, GengameKotlin.kt about), `GulliverGameTest.kt`, and in §6 (docs, about pages in 6 languages) and §7 (play check). Re-ran the three tools. The book is still named *Gulliver's Travels* where the texts give the source. §4, Q2, D9 and §9: the 1968 Hanna-Barbera series has the same title; its title is added to the trademark search. Menu label, file names and nicknames do not change. |
 | 3 | 2026-12-16 | Plan reviewed and synced at `1dc391e` (after `ddaed61` committed Rev 1, `gulliver_game/`, `TODO.txt` and `store/*`; `263381b` committed Rev 2; and `1dc391e` added `ALICE_GAME_PLAN.md` and `alice_game/`, moved `.artifacts/OZ_GAME_PLAN.md`, updated `GAME_IDEAS.md`, and made an unlogged path edit to lines 124 and 676-678 of this plan). Fixed `../.artifacts/OZ_GAME_PLAN.md` to repo-root-relative `.artifacts/OZ_GAME_PLAN.md` in §3 and updated `5.8` exclusions for `.agents/ALICE_GAME_PLAN.md` and `.artifacts/`. Updated §6.5 `GAME_IDEAS.md` instruction to match line 4's current `../.artifacts/OZ_GAME_PLAN.md` text and normalize lines 4, 13 and 23 to `.artifacts/OZ_GAME_PLAN.md`. Fixed `6.4` card sort note (`"Gulliver"` sorts by `title`, `"The Adventures of Gulliver…"`, under **T** before `"OZ"`, not **G**). Synced Status, Attachments, §6.2 (`Utils.kt` post-insert line shift 115 → 123), §6.5, `0.1` and `6.5` to `1dc391e`, noted that `ALICE_GAME_PLAN.md` runs after Gulliver and must not be touched, clarified that Verification run 1 ran pre-D10, and added Re-check 2 to §8. No design, text or draft changed. |
+| 4 | 2026-12-16 | Plan reviewed at `e204df1` (only Rev 3 of this plan landed after `1dc391e`; no app code changed since `c6cf425`). Added Verification run 3 to §8: tools, patch, line numbers and counts match; 161/161 engine tests in 13 classes and the Android, Desktop and WasmJs builds pass on the D10 title. Found that on the owner's Intel Mac the iOS link task is `SKIPPED` but Gradle still says `BUILD SUCCESSFUL` (B2): added §3 fact 19, a stricter step 6.3 (check for `SKIPPED` and for the framework), owner step 7.9 and a §9 risk. Added §3 fact 20, a §9 risk and §10 step 7: the Alice plan depends on the exact §6.2 wiring, the §6.5 doc texts and the test counts of this plan. Steps 6.3 and 6.4 now say how to tick a box that moves to the owner (the Alice plan's step 0.1 needs all Phase 6 boxes ticked), and 6.6 tells the owner that the Alice plan can start next. §6.3 step 2: find the icon lines by text, not by number. Synced the status header, Attachments, §6.2, §6.5 and step 0.1 to `e204df1`. No design, text or draft changed. |
 
 ---
 
@@ -828,3 +889,4 @@ note it in §11.
 | ID | Date | Phase | Symptom | Cause | Fix | Status |
 | :- | :--- | :- | :--- | :--- | :--- | :--- |
 | B1 | 2026-12-16 | Plan (§8) | Android build in a throwaway worktree: "SDK location not found". | `local.properties` is not tracked, so a new worktree does not have it. | Copy `local.properties` from the live checkout into the worktree (§3, fact 18). Not an app bug. | Fixed |
+| B2 | 2026-12-16 | Plan (§8, run 3) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` prints `BUILD SUCCESSFUL` on the owner's Intel i9 Mac, but no framework is made. | Kotlin/Native disables `iosArm64` and `iosSimulatorArm64` on this Mac and marks the task `SKIPPED`; the app has no `iosX64` target. Not an app bug. | Step 6.3 now checks for `SKIPPED` and for the framework; a skipped build goes to owner step 7.9 (§3, fact 19). | Fixed in the plan |
