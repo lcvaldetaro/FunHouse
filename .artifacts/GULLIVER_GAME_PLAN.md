@@ -4,7 +4,7 @@
 files are copied (`grep -c '%'` = 0), `wiring.patch` is applied to all 5 code files, `GulliverGameTest.kt` is added and
 all engine tests pass (`13 classes, 161 tests, 0 failures`; `21/21` Gulliver; `.sav.json` files restored),
 `gulliver_boot.png` (`P`, 1024 × 1024, 100 KB) is mapped in `GameImageMapper.kt`, and all Phase 5 docs
-(`GULLIVER_GUIDE.md`, `.agents/AGENTS.md`, `.docs/HOW_IT_WORKS.md`, `README.md`, `.agents/TODO.txt`,
+(`GULLIVER_GUIDE.md`, `../.agents/AGENTS.md`, `.docs/HOW_IT_WORKS.md`, `README.md`, `.agents/TODO.txt`,
 `.agents/GAME_IDEAS.md` and all six `about_*.md` files) are updated. Android (`compileDebugKotlinAndroid`), Desktop
 (`compileKotlinDesktop`) and WasmJs (`compileKotlinWasmJs`) builds pass. Step 6.3 (`linkDebugFrameworkIosSimulatorArm64`)
 was `SKIPPED` on this Intel Core i9 Mac (no framework built, §3 fact 19) and moved to owner step 7.9. Step 6.4
@@ -12,7 +12,7 @@ was `SKIPPED` on this Intel Core i9 Mac (no framework built, §3 fact 19) and mo
 The `Active plan:` line was removed from `.agents/AGENTS.md`. Nothing is staged or committed. Next: Phase 7 (Owner
 steps: 7.2-7.9), and `.agents/ALICE_GAME_PLAN.md` can start next.
 
-**Icon:** `shared/common/src/commonMain/composeResources/drawable/gulliver_boot.png` (Q1, D11; resource name
+**Icon:** `../shared/common/src/commonMain/composeResources/drawable/gulliver_boot.png` (Q1, D11; resource name
 `gulliver_boot`; 1024 × 1024, palette PNG, 100 KB, an original drawing of Gulliver's boot tied down with ropes and pegs
 by a Lilliputian). The other three images in `unused_drawables/` (`gulliver_giant_and_ship.png`,
 `gulliver_toy_sailor.png`, `gulliver_voyage_ship.png`) are not used. This plan does not move, rename or change any of
@@ -22,10 +22,10 @@ not used. Trademark search before release (Q2, accepted by the owner).
 **Owner steps:** web tests, read the texts, trademark search, version bump, commit, and the iOS build on an Apple
 Silicon Mac if step 6.3 was skipped (Phase 7). The executing agent tests on desktop only.
 
-**Owner:** Luiz Valdetaro. **Rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Owner:** Luiz Valdetaro. **Rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 
 All paths in this plan are relative to the FunHouse repository root (`~/valdetaro/FunHouse`), unless they start
-with `~` or `/`. Run all shell commands from `~/valdetaro/FunHouse`. This plan is in `.agents/`; its attachments are in
+with `~` or `/`. Run all shell commands from `~/valdetaro/FunHouse`. This plan is in `../.agents`; its attachments are in
 `.artifacts/gulliver_game/`.
 
 ---
@@ -42,20 +42,20 @@ with `~` or `/`. Run all shell commands from `~/valdetaro/FunHouse`. This plan i
    LaTeX.
 6. If you must change the design (texts, map, objects, missions), read §10 first.
 
-### Attachments (`.artifacts/gulliver_game`)
+### Attachments (`gulliver_game`)
 
 All files below are verified (§8). Copy them, do not type them again.
 
 | File | Content | Goes to |
 | :--- | :--- | :--- |
-| `drafts/gulliver.csv` | Master file (9 lines) | `shared/common/src/commonMain/composeResources/files/gulliver.csv` |
+| `drafts/gulliver.csv` | Master file (9 lines) | `../shared/common/src/commonMain/composeResources/files/gulliver.csv` |
 | `drafts/gulliverplaces.csv` | 56 places + header (20 columns) | same folder, `gulliverplaces.csv` |
 | `drafts/gulliverobjects.csv` | 91 objects + header (14 columns) | same folder, `gulliverobjects.csv` |
 | `drafts/gullivergoals.csv` | 14 missions + header (15 columns) | same folder, `gullivergoals.csv` |
 | `drafts/gulliver.json` | Game descriptor | same folder, `gulliver.json` |
 | `drafts/gulliver.md` | Player help (English) | same folder, `gulliver.md` |
-| `drafts/GulliverGameTest.kt` | 21 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt` |
-| `drafts/GULLIVER_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` |
+| `drafts/GulliverGameTest.kt` | 21 desktop tests | `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt` |
+| `drafts/GULLIVER_GUIDE.md` | Map, missions and walkthroughs for developers | `../feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` |
 | `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `c6cf425`; applies cleanly at `ca465f9`) | apply with `git apply` |
 | `tools/gulliver_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/gulliver_content.py` | All CSV texts, CSV writer and validator | stays here |
@@ -65,7 +65,7 @@ All files below are verified (§8). Copy them, do not type them again.
 
 ## 1. Goal and scope
 
-Add a new text adventure, **The Adventures of Gulliver**, to the FunHouse engine (`feature/funhouse-engine-kotlin`,
+Add a new text adventure, **The Adventures of Gulliver**, to the FunHouse engine (`../feature/funhouse-engine-kotlin`,
 `GengameKotlin`). It is like *Peter*, *Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* and *The
 Wonderful Wizard of Oz*: CSV data files, a multi-player entry (`gulliver`) and a single-player entry
 (`gulliversingle`), help file, tests, docs and an about-page credit in 6 languages.
@@ -78,7 +78,7 @@ Out of scope:
 - A localized help file. All engine games have English help only (`GameHelp.kt` has no language lookup).
 - Drawing the icon. The owner gave it (D2, Q1, D11). This plan only maps it (Phase 4).
 - The version bump (`versionCode` / `versionName`). The owner does it.
-- Web tests and the store texts in `store/`. The owner does them (Phase 7).
+- Web tests and the store texts in `../store`. The owner does them (Phase 7).
 
 ---
 
@@ -98,7 +98,7 @@ Out of scope:
 | D8 | 2026-12-16 | **"Yahoo"** is used only inside the story text, never in a title, a menu label, a place name, an object name or a nickname (owner answer 5). |
 | D9 | 2026-12-16 | **Trademark search before release** for "Gulliver", "Gulliver's Travels" and "Laputa" (owner answer 6, "ok"), and "The Adventures of Gulliver" after D10. See Q2. |
 | D10 | 2026-12-16 | The game title is **"The Adventures of Gulliver"** (owner request after Rev 1). It shows in "Welcome to …!", the multi-player and single-player titles, the in-game `about` text, the help file heading, the about pages and the docs. The menu label stays **"Gulliver"** (D2), and the file names and nicknames stay `gulliver` / `gulliversingle`. The book is still named by its own title, *Gulliver's Travels*, wherever the texts say where the story comes from. Note: Hanna-Barbera's 1968 cartoon series has the same title (§4). |
-| D11 | 2026-12-16 | The icon is **`gulliver_boot.png`** in `shared/common/src/commonMain/composeResources/drawable/` (owner: "update the plan with the icon I created, gulliver_boot.png"). Resource name `gulliver_boot`, kept as it is. |
+| D11 | 2026-12-16 | The icon is **`gulliver_boot.png`** in `../shared/common/src/commonMain/composeResources/drawable` (owner: "update the plan with the icon I created, gulliver_boot.png"). Resource name `gulliver_boot`, kept as it is. |
 
 ### 2.2 Design decisions (agent)
 
@@ -125,15 +125,15 @@ Out of scope:
 
 | # | Question | Who | Status |
 | :- | :--- | :--- | :--- |
-| Q1 | The menu icon. Put a square PNG (1024 × 1024 is fine; palette PNG keeps it small, about 100-150 KB) in `shared/common/src/commonMain/composeResources/drawable/` and tell the agent its name. It must be an original design: do not copy the look of any film, cartoon or illustrated edition (§4). A good subject from the book: Gulliver tied down on the beach by the little people, or Gulliver wading with the fleet of Blefuscu on ropes. | Owner | Answered 2026-12-16: **`gulliver_boot.png`** (D11, committed in `ca465f9`; 1024 × 1024, palette PNG, 100 KB, an original drawing of Gulliver's boot tied down with ropes and pegs by a Lilliputian). The file name stays as it is. Phase 4 is unblocked. |
+| Q1 | The menu icon. Put a square PNG (1024 × 1024 is fine; palette PNG keeps it small, about 100-150 KB) in `../shared/common/src/commonMain/composeResources/drawable` and tell the agent its name. It must be an original design: do not copy the look of any film, cartoon or illustrated edition (§4). A good subject from the book: Gulliver tied down on the beach by the little people, or Gulliver wading with the fleet of Blefuscu on ropes. | Owner | Answered 2026-12-16: **`gulliver_boot.png`** (D11, committed in `ca465f9`; 1024 × 1024, palette PNG, 100 KB, an original drawing of Gulliver's boot tied down with ropes and pegs by a Lilliputian). The file name stays as it is. Phase 4 is unblocked. |
 | Q2 | Trademarks. "Gulliver" and "Gulliver's" are used by UK theme parks (Gulliver's Land and others) and by travel companies; "Laputa" is part of the title of a Studio Ghibli film. "The Adventures of Gulliver" (D10) is also the title of Hanna-Barbera's 1968 cartoon series (now Warner Bros.). Search before release (USPTO, EUIPO, UK IPO; classes 9, 28 and 41) for "GULLIVER", "GULLIVER'S TRAVELS", "THE ADVENTURES OF GULLIVER" and "LAPUTA". | Owner | Accepted (D9). Do the search in Phase 7. It does not block Phases 0-6. This plan is not legal advice. |
-| Q3 | Keep `.artifacts/gulliver_game/drafts` after the work is done? Recommended: yes, as for `oz_game` (Oz D10). | Owner | Open. Does not block any phase. |
+| Q3 | Keep `gulliver_game/drafts` after the work is done? Recommended: yes, as for `oz_game` (Oz D10). | Owner | Open. Does not block any phase. |
 
 ---
 
 ## 3. Engine facts and gotchas
 
-These facts are from `GengameKotlin.kt`, `util/DatabaseLoader.kt`, the Oz plan (`.artifacts/OZ_GAME_PLAN.md`, §3) and
+These facts are from `GengameKotlin.kt`, `util/DatabaseLoader.kt`, the Oz plan (`OZ_GAME_PLAN.md`, §3) and
 the verification run of §8. The Gulliver data follows all of them.
 
 1. Every mission uses the verb `start`, and each room has at most one mission. The engine gives each player one
@@ -166,7 +166,7 @@ the verification run of §8. The Gulliver data follows all of them.
     game title "The Adventures of Gulliver" has no comma, no quote and no `%`, so it is safe in the CSV, in Kotlin
     strings and in printf.
 14. **The engine tests rewrite two tracked files:**
-    `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_multi.sav.json` and
+    `../feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_multi.sav.json` and
     `…/funhouse_single.sav.json`. After every test run (even if a test fails; do not chain with `&&`), restore them:
     `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/`.
 15. If there is no icon mapping, `GameImageMapper.kt` returns `Res.drawable.funhouse` (the `else` branch). So the
@@ -175,16 +175,16 @@ the verification run of §8. The Gulliver data follows all of them.
 17. Moving through a dark place is allowed. An unlit dark place hides the room description and object list until
     `turn <light>` runs; the design simulator also refuses `get`, `drop` and `start` in an unlit dark place, so every
     walkthrough turns on the light first.
-18. A throwaway `git worktree` has no `local.properties` (it is not tracked). Copy it from the live checkout before an
+18. A throwaway `git worktree` has no `../local.properties` (it is not tracked). Copy it from the live checkout before an
     Android build in a worktree, or the build stops with "SDK location not found" (§8).
 19. **The iOS build can be skipped but still say it passed.** The app has only `iosArm64` and `iosSimulatorArm64`
-    (no `iosX64`, see `composeApp/build.gradle.kts`). On a Mac that cannot build them (for example the owner's Intel
+    (no `iosX64`, see `../composeApp/build.gradle.kts`). On a Mac that cannot build them (for example the owner's Intel
     i9 Mac), Gradle prints "The following Kotlin/Native targets cannot be built on this machine and are disabled:
     iosArm64, iosSimulatorArm64", marks `:composeApp:linkDebugFrameworkIosSimulatorArm64` as `SKIPPED` and still ends
     with `BUILD SUCCESSFUL`. No framework is made. So `BUILD SUCCESSFUL` alone does not prove that iOS builds: check
     that the task is not `SKIPPED` and that the framework exists (step 6.3). Check the Mac with
     `sysctl -n machdep.cpu.brand_string` (an Intel name means no iOS build on this Mac).
-20. **The Alice plan depends on what this plan leaves.** `.agents/ALICE_GAME_PLAN.md` (§3, fact 19 there) runs after
+20. **The Alice plan depends on what this plan leaves.** `../.agents/ALICE_GAME_PLAN.md` (§3, fact 19 there) runs after
     this plan. Its `drafts/wiring.patch` was made on top of `drafts/wiring.patch` of this plan, so it needs the
     Gulliver lines exactly as the patch writes them: the `// gulliver` block in `installFiles()`, the Gulliver genre
     line, `defaultGulliverGame` and `defaultGulliverGameSingle` as the last lines of `Utils.kt`, the Gulliver
@@ -516,7 +516,7 @@ All walkthroughs start on the Redriff Quay (2). The tests first walk there from 
 
 ### 6.1 New data files
 
-Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/composeResources/files`. Main values:
+Copy the six data drafts (see Attachments) to `../shared/common/src/commonMain/composeResources/files`. Main values:
 
 - `gulliver.csv`: Title `The Adventures of Gulliver`, places file `gulliverplaces`, objects file `gulliverobjects`, goals file
   `gullivergoals`, maximum objects `5`, savefile `gulliver`, helpfile `gulliver.md`, start places `"1,2,23,36"`.
@@ -530,7 +530,7 @@ Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/comp
 
 `drafts/wiring.patch` has all five changes (made at `c6cf425`; applies cleanly at `ca465f9`). Each change goes right after the matching Oz line:
 
-1. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt`
+1. `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt`
    - In `installFiles()`, after the `// oz` block (lines 91-97, `installFile("oz.md")`), add an empty line and a
      `// gulliver` block that installs `gulliver.json`, `gulliver.csv`, `gullivergoals.csv`, `gulliverobjects.csv`,
      `gulliverplaces.csv` and `gulliver.md`.
@@ -544,29 +544,29 @@ Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/comp
      to Laputa, the flying island, and to the country of the wise horses. Find your way home from each land, and bring
      back proof of your story."`, `about = "The Adventures of Gulliver\nFrom the 1726 book by Jonathan Swift.\nCreated in
      2026.\n"`, `startPlaces = listOf(1, 2, 23, 36)` and the six `gulliver*` file names.
-2. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` (the `about` `when`, after the `"oz",
+2. `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` (the `about` `when`, after the `"oz",
    "ozsingle"` line 489): `"gulliver", "gulliversingle" -> "The Adventures of Gulliver\nVersion 1.0\nFrom the 1726 book by
    Jonathan Swift."`
-3. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt` (after `defaultOzGameSingle`,
+3. `../composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt` (after `defaultOzGameSingle`,
    line 34): `…utils.defaultGulliverGame,` and `…utils.defaultGulliverGameSingle,`.
-4. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` (line 686): at
+4. `../composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` (line 686): at
    the end of the long condition, after `|| game.nickName == "ozsingle"`, add
    `|| game.nickName == "gulliver" || game.nickName == "gulliversingle"`.
-5. `composeApp/src/wasmJsMain/kotlin/main.kt` (after `"oz.json", "oz.md",`, line 66): add
+5. `../composeApp/src/wasmJsMain/kotlin/main.kt` (after `"oz.json", "oz.md",`, line 66): add
    `"gulliver.csv", "gulliverplaces.csv", "gulliverobjects.csv", "gullivergoals.csv",` and
    `"gulliver.json", "gulliver.md",`.
 
 ### 6.3 Icon
 
-The file is `shared/common/src/commonMain/composeResources/drawable/gulliver_boot.png` (Q1, D11). Resource name
+The file is `../shared/common/src/commonMain/composeResources/drawable/gulliver_boot.png` (Q1, D11). Resource name
 `gulliver_boot`. Do not move, rename or change it.
 
 1. Check the file:
    `python3 -B -c "from PIL import Image; im = Image.open('shared/common/src/commonMain/composeResources/drawable/gulliver_boot.png'); print(im.mode, im.size)"`
    prints `P (1024, 1024)`, and the file is about 100 KB (`101,951` bytes). It is already a palette PNG under 200 KB, so
    no size reduction is needed. (Only if the owner later replaces it with a much bigger file: make it smaller with 256
-   colours as in §6.3 step 2 of `.artifacts/NUTCRACKER_GAME_PLAN.md`, keeping any backup **outside** the repository.)
-2. In `shared/common/src/commonMain/kotlin/com/funhouse/shared/common/utils/GameImageMapper.kt`:
+   colours as in §6.3 step 2 of `NUTCRACKER_GAME_PLAN.md`, keeping any backup **outside** the repository.)
+2. In `../shared/common/src/commonMain/kotlin/com/funhouse/shared/common/utils/GameImageMapper.kt`:
    - After `import com.funhouse.shared.common.generated.resources.wizard_of_oz_tin_man` (line 38), add
      `import com.funhouse.shared.common.generated.resources.gulliver_boot`.
    - After `"oz", "ozsingle" -> Res.drawable.wizard_of_oz_tin_man` (line 81 before adding the import, line 82
@@ -575,13 +575,13 @@ The file is `shared/common/src/commonMain/composeResources/drawable/gulliver_boo
      when Alice lines already follow them.
 3. `tools/gulliver_guide.py` and `drafts/GULLIVER_GUIDE.md` already name `gulliver_boot` (`gulliver_boot.png`, Rev 6).
    Nothing to do.
-4. Leave `unused_drawables/` alone (`gulliver_giant_and_ship.png`, `gulliver_toy_sailor.png`,
+4. Leave `../unused_drawables` alone (`gulliver_giant_and_ship.png`, `gulliver_toy_sailor.png`,
    `gulliver_voyage_ship.png`).
 
 ### 6.4 Tests
 
 Copy `drafts/GulliverGameTest.kt` to
-`feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt`. §8 lists
+`../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt`. §8 lists
 what it checks.
 
 ### 6.5 Docs
@@ -590,18 +590,18 @@ Line numbers and counts are verified at commit `ca465f9`. Check them again befor
 
 | File | Change |
 | :--- | :--- |
-| `feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` | New. Copy `drafts/GULLIVER_GUIDE.md`. |
-| `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet, line 27 at baseline and after 6.5; line 29 while the 0.4 `Active plan:` block is present) | "…*Nutcracker and the Mouse King*, and *The Wonderful Wizard of Oz*." → "…*Nutcracker and the Mouse King*, *The Wonderful Wizard of Oz*, and *The Adventures of Gulliver*." |
-| `.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/GULLIVER_GAME_PLAN.md (new game The Adventures of Gulliver). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
-| `.agents/TODO.txt` | Keep every line of the owner (22 lines at `ca465f9`, including line 3 `[ ]-Alice in wonderland game`, and the owner may change it). Line 2 is `[ ]-Gulliver's Travels game`: change it to `[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)` and move it to the end of the file, after `[x] The Wonderful Wizard of Oz game`. If the owner changed the line, only tick it. |
-| `.agents/GAME_IDEAS.md` | Lines 3-4: change `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`) and *The Wonderful Wizard of Oz* (plan: \`../.artifacts/OZ_GAME_PLAN.md\`).` to `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`), *The Wonderful Wizard of Oz* (plan: \`.artifacts/OZ_GAME_PLAN.md\`) and *The Adventures of Gulliver* (plan: \`.agents/GULLIVER_GAME_PLAN.md\`).`, and normalize `../.artifacts/OZ_GAME_PLAN.md` to `.artifacts/OZ_GAME_PLAN.md` on lines 13 and 23 so all plan paths in the file are relative to the repository root. Lines 8-9: change `as the Winnie,` / `Nutcracker and Oz plans did (§4 of each).` to `as the Winnie,` / `Nutcracker, Oz and Gulliver plans did (§4 of each).`. Line 35: change `**Gulliver's Travels**` to ``**Gulliver's Travels** *(built as *The Adventures of Gulliver*, `.agents/GULLIVER_GAME_PLAN.md`)*``. |
-| `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (The Adventures of Gulliver game)" to the date note (after "(The Wonderful Wizard of Oz game)"). |
-| `.docs/HOW_IT_WORKS.md` lines 16-17 | Plain unbolded text: "45 game entries (`DefaultGameList.kt`, 44 on iOS)" → "47 game entries (`DefaultGameList.kt`, 46 on iOS)". "ten text adventures that several players can play together" → "eleven text adventures that several players can play together". Count again before you write it. |
-| `.docs/HOW_IT_WORKS.md` line 60 | "…Winnie's Hunny, Nutcracker, Oz" → "…Winnie's Hunny, Nutcracker, Oz, Gulliver" |
-| `.docs/HOW_IT_WORKS.md` line 114 | Plain unbolded text: "(138 files)" → "(144 files)" (+6). Count again: `python3 -B -c "import os; print(sum(not f.startswith('.') for f in os.listdir('shared/common/src/commonMain/composeResources/files')))"`. |
-| `.docs/HOW_IT_WORKS.md` line 139 | "…Nutcracker and the Mouse King and The Wonderful Wizard of Oz in" → "…Nutcracker and the Mouse King, The Wonderful Wizard of Oz and The Adventures of Gulliver in" |
-| `README.md` line 32 | After `  * *The Wonderful Wizard of Oz*` add `  * *The Adventures of Gulliver*`. |
-| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files`) | Line 22: change "Nutcracker and the Mouse King & The Wonderful Wizard of Oz" to "Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver" in all 6 files (keep each language's own words around the list). After the Oz block (lines 59-61, before Lost Island), add the Gulliver block below. |
+| `../feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md` | New. Copy `drafts/GULLIVER_GUIDE.md`. |
+| `../.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet, line 27 at baseline and after 6.5; line 29 while the 0.4 `Active plan:` block is present) | "…*Nutcracker and the Mouse King*, and *The Wonderful Wizard of Oz*." → "…*Nutcracker and the Mouse King*, *The Wonderful Wizard of Oz*, and *The Adventures of Gulliver*." |
+| `../.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/GULLIVER_GAME_PLAN.md (new game The Adventures of Gulliver). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
+| `../.agents/TODO.txt` | Keep every line of the owner (22 lines at `ca465f9`, including line 3 `[ ]-Alice in wonderland game`, and the owner may change it). Line 2 is `[ ]-Gulliver's Travels game`: change it to `[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)` and move it to the end of the file, after `[x] The Wonderful Wizard of Oz game`. If the owner changed the line, only tick it. |
+| `../.agents/GAME_IDEAS.md` | Lines 3-4: change `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`) and *The Wonderful Wizard of Oz* (plan: \`../.artifacts/OZ_GAME_PLAN.md\`).` to `*Nutcracker and the Mouse King* (plan: \`.artifacts/NUTCRACKER_GAME_PLAN.md\`), *The Wonderful Wizard of Oz* (plan: \`.artifacts/OZ_GAME_PLAN.md\`) and *The Adventures of Gulliver* (plan: \`.agents/GULLIVER_GAME_PLAN.md\`).`, and normalize `../.artifacts/OZ_GAME_PLAN.md` to `.artifacts/OZ_GAME_PLAN.md` on lines 13 and 23 so all plan paths in the file are relative to the repository root. Lines 8-9: change `as the Winnie,` / `Nutcracker and Oz plans did (§4 of each).` to `as the Winnie,` / `Nutcracker, Oz and Gulliver plans did (§4 of each).`. Line 35: change `**Gulliver's Travels**` to ``**Gulliver's Travels** *(built as *The Adventures of Gulliver*, `.agents/GULLIVER_GAME_PLAN.md`)*``. |
+| `../.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (The Adventures of Gulliver game)" to the date note (after "(The Wonderful Wizard of Oz game)"). |
+| `../.docs/HOW_IT_WORKS.md` lines 16-17 | Plain unbolded text: "45 game entries (`DefaultGameList.kt`, 44 on iOS)" → "47 game entries (`DefaultGameList.kt`, 46 on iOS)". "ten text adventures that several players can play together" → "eleven text adventures that several players can play together". Count again before you write it. |
+| `../.docs/HOW_IT_WORKS.md` line 60 | "…Winnie's Hunny, Nutcracker, Oz" → "…Winnie's Hunny, Nutcracker, Oz, Gulliver" |
+| `../.docs/HOW_IT_WORKS.md` line 114 | Plain unbolded text: "(138 files)" → "(144 files)" (+6). Count again: `python3 -B -c "import os; print(sum(not f.startswith('.') for f in os.listdir('shared/common/src/commonMain/composeResources/files')))"`. |
+| `../.docs/HOW_IT_WORKS.md` line 139 | "…Nutcracker and the Mouse King and The Wonderful Wizard of Oz in" → "…Nutcracker and the Mouse King, The Wonderful Wizard of Oz and The Adventures of Gulliver in" |
+| `../README.md` line 32 | After `  * *The Wonderful Wizard of Oz*` add `  * *The Adventures of Gulliver*`. |
+| `about_en.md` … `about_pt.md` (`../shared/common/src/commonMain/composeResources/files`) | Line 22: change "Nutcracker and the Mouse King & The Wonderful Wizard of Oz" to "Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver" in all 6 files (keep each language's own words around the list). After the Oz block (lines 59-61, before Lost Island), add the Gulliver block below. |
 
 Gulliver blocks for the about pages (keep the empty line before and after; the book title stays in English):
 
@@ -642,7 +642,7 @@ Gulliver blocks for the about pages (keep the empty line before and after; the b
     * *Lemuel Gulliver e os outros personagens vêm do livro "Gulliver's Travels" (1726) de Jonathan Swift, que está em domínio público. O jogo não usa nenhum filme, desenho animado, série de televisão ou edição ilustrada. Este jogo não foi criado, aprovado nem patrocinado por nenhuma companhia de cinema, televisão, animação ou brinquedos.*
   ```
 
-Do not change `FUNHOUSEENGINE.md` (old, out of date), `dictionary.txt`, `.agents/ALICE_GAME_PLAN.md`,
+Do not change `FUNHOUSEENGINE.md` (old, out of date), `dictionary.txt`, `../.agents/ALICE_GAME_PLAN.md`,
 `.artifacts/alice_game/` (queued to run after Gulliver is done) or the files in `store/` (the owner edits the store
 texts; `store/description_google.txt` and `store/short_description_google.txt` were committed in `ddaed61`).
 
@@ -651,15 +651,15 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [x] 0.1 `git status --short`. At `ca465f9` (or a later commit that touches only this plan and `.artifacts/gulliver_game/`),
+- [x] 0.1 `git status --short`. At `ca465f9` (or a later commit that touches only this plan and `gulliver_game`),
       `shared/common/src/commonMain/composeResources/drawable/gulliver_boot.png` and the three
       `unused_drawables/gulliver_*.png` files are already committed (`ca465f9`). Do not change them. Record any
-      uncommitted or untracked owner files and **preserve** them: never revert or delete them. Do not modify
+  uncommitted or untracked owner files and **preserve** them: never revert or delete them. Do not modify
       `.agents/ALICE_GAME_PLAN.md` or `.artifacts/alice_game/` (that plan runs after Gulliver is done). Then check for
-      app/doc drift since `c6cf425` (the code base of verification run 1, §8):
+  app/doc drift since `c6cf425` (the code base of verification run 1, §8):
       `git diff --stat c6cf425 HEAD -- . ':(exclude).artifacts' ':(exclude).agents' ':(exclude)shared/common/src/commonMain/composeResources/drawable' ':(exclude)unused_drawables' ':(exclude)store'`
       (empty at `ca465f9`). If it lists a file of §6.2, §6.3 or §6.5, run `git apply --check` (§6.2) and check the line
-      numbers and counts of §6.3 and §6.5 again before Phase 1.
+  numbers and counts of §6.3 and §6.5 again before Phase 1.
 - [x] 0.2 `python3 -B .artifacts/gulliver_game/tools/gulliver_design.py` prints
       `OK: 56 places, 91 objects, 14 goals; all routes and walkthroughs pass`.
       `python3 -B .artifacts/gulliver_game/tools/gulliver_content.py` prints `OK: … (7866 words)`, and
@@ -671,10 +671,10 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
       `python3 -B -c "import glob,xml.etree.ElementTree as ET; xs=sorted(glob.glob('feature/funhouse-engine-kotlin/build/test-results/desktopTest/TEST-*.xml')); rs=[ET.parse(x).getroot().attrib for x in xs]; print(len(xs),'classes,',sum(int(r['tests']) for r in rs),'tests,',sum(int(r['failures'])+int(r['errors']) for r in rs),'failures')"`.
       Restore the `.sav.json` files (§3, fact 14). Do not run `:composeApp:desktopTest` (an unrelated old failure in
       `DesktopUpdaterTest`, see the Nutcracker plan, 0.3).
-- [x] 0.4 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
+- [x] 0.4 Add the Active plan line to `../.agents/AGENTS.md` (§6.5).
 
 ### Phase 1: Data files
-- [x] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
+- [x] 1.1 Copy the six data drafts to `../shared/common/src/commonMain/composeResources/files` (§6.1):
       `cp .artifacts/gulliver_game/drafts/gulliver*.csv .artifacts/gulliver_game/drafts/gulliver.json .artifacts/gulliver_game/drafts/gulliver.md shared/common/src/commonMain/composeResources/files/`
 - [x] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/gulliver*` prints 0 for every file (exit
       code 1 is normal when all counts are 0; do not chain with `&&`).
@@ -683,8 +683,8 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
 - [x] 2.1 Apply `drafts/wiring.patch`
       (`git apply --check .artifacts/gulliver_game/drafts/wiring.patch && git apply .artifacts/gulliver_game/drafts/wiring.patch`),
       or make the 5 changes of §6.2 by hand.
-- [x] 2.2 `git diff --stat` shows the 5 code files, plus the Phase 0.4 `.agents/AGENTS.md` line, this plan (because of
-      the ticked boxes) and any baseline owner edits recorded in 0.1.
+- [x] 2.2 `git diff --stat` shows the 5 code files, plus the Phase 0.4 `../.agents/AGENTS.md` line, this plan (because of
+  the ticked boxes) and any baseline owner edits recorded in 0.1.
 
 ### Phase 3: Tests
 - [x] 3.1 `cp .artifacts/gulliver_game/drafts/GulliverGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt`
@@ -696,24 +696,24 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
 
 ### Phase 4: Icon
 - [x] 4.0 Owner: the icon is `gulliver_boot.png` in the drawable folder (Q1, D11, 2026-12-16). Leave
-      `unused_drawables/` alone.
+      `../unused_drawables` alone.
 - [x] 4.1 Check the file (§6.3, step 1). No size reduction is needed.
 - [x] 4.2 Map `gulliver_boot` in `GameImageMapper.kt` (§6.3, step 2).
 - [x] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
 
 ### Phase 5: Docs
 - [x] 5.1 `cp .artifacts/gulliver_game/drafts/GULLIVER_GUIDE.md feature/funhouse-engine-kotlin/GULLIVER_GUIDE.md`
-- [x] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet; line 29 while the 0.4 `Active plan:` block is present).
-- [x] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
-- [x] 5.4 `README.md`.
+- [x] 5.2 `../.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet; line 29 while the 0.4 `Active plan:` block is present).
+- [x] 5.3 `../.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
+- [x] 5.4 `../README.md`.
 - [x] 5.5 The six `about_*.md` files (line 22 and the Gulliver block). Run
       `grep -c "The Adventures of Gulliver" shared/common/src/commonMain/composeResources/files/about_*.md`: each of
       the 6 files prints 2.
-- [x] 5.6 `.agents/TODO.txt` (keep every owner line; tick and move the Gulliver line).
-- [x] 5.7 `.agents/GAME_IDEAS.md` (§6.5: built-games line, §4 plans line, Gulliver marked built).
+- [x] 5.6 `../.agents/TODO.txt` (keep every owner line; tick and move the Gulliver line).
+- [x] 5.7 `../.agents/GAME_IDEAS.md` (§6.5: built-games line, §4 plans line, Gulliver marked built).
 - [x] 5.8 `git grep -n "Wonderful Wizard of Oz" -- '*.md' '*.txt'`: every doc line that lists the engine games also
-      lists Gulliver (short name `Gulliver` on `.docs/HOW_IT_WORKS.md` line 60; full title elsewhere) — except the Oz
-      guide (`feature/funhouse-engine-kotlin/OZ_GUIDE.md`), `oz.md`, the Oz about blocks, `.agents/ALICE_GAME_PLAN.md`
+  lists Gulliver (short name `Gulliver` on `../.docs/HOW_IT_WORKS.md` line 60; full title elsewhere) — except the Oz
+  guide (`feature/funhouse-engine-kotlin/OZ_GUIDE.md`), `oz.md`, the Oz about blocks, `.agents/ALICE_GAME_PLAN.md`
       (which already lists Gulliver), this plan, the files under `.artifacts/` (`.artifacts/OZ_GAME_PLAN.md`,
       `.artifacts/NUTCRACKER_GAME_PLAN.md`, `.artifacts/oz_game/`) and the files in `store/` (owner, §6.5).
 
@@ -745,29 +745,29 @@ texts; `store/description_google.txt` and `store/short_description_google.txt` w
       - Multi player: **Host a new game** starts with `"Welcome to The Adventures of Gulliver!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle.
       - Close the window, then restore the `.sav.json` files.
-- [x] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
+- [x] 6.5 Remove the `Active plan:` line from `../.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the modified and added app/doc files of §6, this plan, and any baseline owner
-      files recorded in 0.1. Nothing is staged (`git diff --cached --name-only` is empty).
+  files recorded in 0.1. Nothing is staged (`git diff --cached --name-only` is empty).
 - [x] 6.6 Update the status header and §11. Make sure every Phase 6 box is ticked (6.3 and 6.4 may say "moved to
-      owner step 7.x"). Tell the owner what is ready to review, which owner steps of Phase 7 are open, and that the
-      Alice plan (`.agents/ALICE_GAME_PLAN.md`) can start next. Do not start it yourself.
+  owner step 7.x"). Tell the owner what is ready to review, which owner steps of Phase 7 are open, and that the
+  Alice plan (`../.agents/ALICE_GAME_PLAN.md`) can start next. Do not start it yourself.
 
 ### Phase 7: Owner steps
 - [x] 7.1 Owner: answer Q1 (icon). Done 2026-12-16: `gulliver_boot.png` (D11, committed in `ca465f9`).
 - [ ] 7.2 Owner: web tests (`./devserver`, then play Gulliver in the browser).
 - [ ] 7.3 Owner: read the texts (`gulliver*.csv` and `gulliver.md`; before Phase 1, the same files in `drafts/`).
 - [ ] 7.4 Owner: trademark search (Q2, D9).
-- [ ] 7.5 Owner: update the store texts in `store/` if wanted (in `store/description_google.txt`, bump the game counts
-      on lines 1 and 6 and add `The Adventures of Gulliver` to the `Timeless Story Adventures` list on line 8; in
+- [ ] 7.5 Owner: update the store texts in `../store` if wanted (in `store/description_google.txt`, bump the game counts
+  on lines 1 and 6 and add `The Adventures of Gulliver` to the `Timeless Story Adventures` list on line 8; in
       `store/short_description_google.txt`, bump the game count on line 1).
-- [ ] 7.6 Owner: review the diff, bump the version (`gradle/libs.versions.toml`, `iosApp/project.yml`, and
+- [ ] 7.6 Owner: review the diff, bump the version (`../gradle/libs.versions.toml`, `iosApp/project.yml`, and
       `.docs/published_versions.md` when publishing), commit.
 - [ ] 7.7 Owner: on the iPhone, open the game once and check that the label "Gulliver" and the icon look right.
 - [ ] 7.8 Owner: only if the agent could not do 6.4. Do the checks of 6.4.
 - [ ] 7.9 Owner: only if 6.3 was skipped (§3, fact 19). On an Apple Silicon Mac, run
       `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` and check that the task is not `SKIPPED` and that
       `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists (or build the app in Xcode,
-      see `README.md`).
+  see `../README.md`).
 
 ---
 
@@ -798,7 +798,7 @@ no docs):
   tools again does not change any draft (MD5), and no `tools/__pycache__` is made.
 - Gulliver tests: 21/21. All engine tests: 161/161 in 13 classes (140 in 12 before). The tests changed the two
   `.sav.json` files (§3, fact 14); they were restored.
-- The first Android build in the worktree stopped with "SDK location not found", because `local.properties` is not
+- The first Android build in the worktree stopped with "SDK location not found", because `../local.properties` is not
   tracked. After a copy from the live checkout (§3, fact 18), `:composeApp:compileDebugKotlinAndroid
   :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs :composeApp:linkDebugFrameworkIosSimulatorArm64`
   pass (2 min 14 s, Apple Silicon).
@@ -806,12 +806,12 @@ no docs):
 - Not verified: 6.4 (interactive desktop play), the icon (Q1) and the docs of Phase 5. The worktree was removed.
 
 Re-check 2 on 2026-12-16 (live tree at `1dc391e`, after `263381b` renamed the title to "The Adventures of Gulliver"
-and `1dc391e` added the Alice plan and moved `.artifacts/OZ_GAME_PLAN.md`):
+and `1dc391e` added the Alice plan and moved `OZ_GAME_PLAN.md`):
 - `gulliver_design.py`, `gulliver_content.py` (`7866 words`) and `gulliver_guide.py` pass and leave `git status --short`
   empty (zero diff on `drafts/*`, no `tools/__pycache__`). All 56 place descriptions match their exit directions.
 - `git apply --check .artifacts/gulliver_game/drafts/wiring.patch` passes cleanly at `1dc391e`.
 - All §6.2, §6.3 and §6.5 line numbers and counts (`45` entries in `DefaultGameList.kt`, `44` on iOS, `138` files in
-  `composeResources/files`, `12` test classes in `feature/funhouse-engine-kotlin`) match `1dc391e`.
+  `composeResources/files`, `12` test classes in `../feature/funhouse-engine-kotlin`) match `1dc391e`.
 - Full Gradle tests and platform builds on the D10 title were not run in Re-check 2 (done in Verification run 3).
 
 Verification run 3 on 2026-12-16 (Rev 4 review; live tree at `e204df1` for the checks, and a throwaway worktree at
@@ -822,13 +822,13 @@ Verification run 3 on 2026-12-16 (Rev 4 review; live tree at `e204df1` for the c
 - The three tools pass (`OK: 56 places, 91 objects, 14 goals; all routes and walkthroughs pass`; `7866 words`) and do
   not change any draft (MD5); no `tools/__pycache__`. `git apply --check` of `drafts/wiring.patch` passes.
 - All §6.2, §6.3 and §6.5 line numbers and counts match `e204df1` (`45` entries, `44` on iOS, `138` files, `12` test
-  classes, 22 lines in `TODO.txt`). `defaultGulliverGame` / `defaultGulliverGameSingle` in the patch have the same
+  classes, 22 lines in `../.agents/TODO.txt`). `defaultGulliverGame` / `defaultGulliverGameSingle` in the patch have the same
   fields as the Oz entries. No other file wires Oz (iOS installs files through `installFiles()`; no other test
   counts the games).
 - All engine tests on the D10 title: **13 classes, 161 tests, 0 failures** (2 min 41 s). The two `.sav.json` files
   changed (§3, fact 14) and were restored.
 - `:composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` pass
-  (1 min 58 s, with `local.properties` copied, §3, fact 18).
+  (1 min 58 s, with `../local.properties` copied, §3, fact 18).
 - `:composeApp:linkDebugFrameworkIosSimulatorArm64` printed `BUILD SUCCESSFUL` in 9 s, but the task was `SKIPPED`
   ("targets cannot be built on this machine and are disabled: iosArm64, iosSimulatorArm64") and no framework was
   made (§3, fact 19; §12, B2). iOS is **not** verified on the D10 title.
@@ -840,7 +840,7 @@ checks):
   step 0.1 is empty.
 - All three Python tools pass (`56 places, 91 objects, 14 goals`; `7866 words`) with 100% MD5 parity on `drafts/*` and
   no `tools/__pycache__`. All 56 place descriptions (plus dark and shut-way texts) match their exit directions.
-- `git apply --check` of `drafts/wiring.patch` passes at `268c9f0`, and `.artifacts/alice_game/drafts/wiring.patch`
+- `git apply --check` of `drafts/wiring.patch` passes at `268c9f0`, and `alice_game/drafts/wiring.patch`
   applies cleanly on top of it; all §6.2, §6.3 and §6.5 line numbers, counts and Alice handoff strings match `HEAD`.
 
 ---
@@ -877,7 +877,7 @@ checks):
 5. If the app files exist already (after Phase 1), copy the new drafts over them and run Phase 3 again.
 6. Add a line to §11.
 7. If the change touches the wiring (§6.2), the doc texts (§6.5), the title, the menu label, the nicknames or the
-   test counts, the Alice plan is out of date too (§3, fact 20). Do not change `.agents/ALICE_GAME_PLAN.md` or
+   test counts, the Alice plan is out of date too (§3, fact 20). Do not change `../.agents/ALICE_GAME_PLAN.md` or
    `.artifacts/alice_game/` yourself: tell the owner what changed, and write it in §11.
 
 After Phase 6, the files in the app are the source. If someone changes them directly, the tools are out of date:
@@ -891,11 +891,11 @@ note it in §11.
 | :- | :--- | :--- |
 | 1 | 2026-12-16 | Plan created after the owner accepted the plot and the locations and answered the six questions (D1-D9). Design, texts and drafts made with the tools of `gulliver_game` (copied from the Oz tools: four finish missions, three shut ways, two dark places). Changes from the proposal: 56 places instead of about 46 (one deck and one transit place per voyage, DD4); 14 missions instead of about 12 (DD8); start places in England, Brobdingnag and Laputa, not on all four shores (DD9). Verified in a throwaway worktree at `c6cf425` (§8). No app file changed. |
 | 2 | 2026-12-16 | Owner request: the game title is "The Adventures of Gulliver" (D10). Changed the title in `gulliver_content.py` (`TITLE`), `gulliver_design.py`, `gulliver_guide.py`, `gulliver.json`, `gulliver.md`, `wiring.patch` (Utils.kt titles and about, GengameKotlin.kt about), `GulliverGameTest.kt`, and in §6 (docs, about pages in 6 languages) and §7 (play check). Re-ran the three tools. The book is still named *Gulliver's Travels* where the texts give the source. §4, Q2, D9 and §9: the 1968 Hanna-Barbera series has the same title; its title is added to the trademark search. Menu label, file names and nicknames do not change. |
-| 3 | 2026-12-16 | Plan reviewed and synced at `1dc391e` (after `ddaed61` committed Rev 1, `gulliver_game/`, `TODO.txt` and `store/*`; `263381b` committed Rev 2; and `1dc391e` added `ALICE_GAME_PLAN.md` and `alice_game/`, moved `.artifacts/OZ_GAME_PLAN.md`, updated `GAME_IDEAS.md`, and made an unlogged path edit to lines 124 and 676-678 of this plan). Fixed `../.artifacts/OZ_GAME_PLAN.md` to repo-root-relative `.artifacts/OZ_GAME_PLAN.md` in §3 and updated `5.8` exclusions for `.agents/ALICE_GAME_PLAN.md` and `.artifacts/`. Updated §6.5 `GAME_IDEAS.md` instruction to match line 4's current `../.artifacts/OZ_GAME_PLAN.md` text and normalize lines 4, 13 and 23 to `.artifacts/OZ_GAME_PLAN.md`. Fixed `6.4` card sort note (`"Gulliver"` sorts by `title`, `"The Adventures of Gulliver…"`, under **T** before `"OZ"`, not **G**). Synced Status, Attachments, §6.2 (`Utils.kt` post-insert line shift 115 → 123), §6.5, `0.1` and `6.5` to `1dc391e`, noted that `ALICE_GAME_PLAN.md` runs after Gulliver and must not be touched, clarified that Verification run 1 ran pre-D10, and added Re-check 2 to §8. No design, text or draft changed. |
+| 3 | 2026-12-16 | Plan reviewed and synced at `1dc391e` (after `ddaed61` committed Rev 1, `gulliver_game/`, `../.agents/TODO.txt` and `store/*`; `263381b` committed Rev 2; and `1dc391e` added `ALICE_GAME_PLAN.md` and `alice_game/`, moved `.artifacts/OZ_GAME_PLAN.md`, updated `GAME_IDEAS.md`, and made an unlogged path edit to lines 124 and 676-678 of this plan). Fixed `../.artifacts/OZ_GAME_PLAN.md` to repo-root-relative `.artifacts/OZ_GAME_PLAN.md` in §3 and updated `5.8` exclusions for `.agents/ALICE_GAME_PLAN.md` and `.artifacts/`. Updated §6.5 `GAME_IDEAS.md` instruction to match line 4's current `../.artifacts/OZ_GAME_PLAN.md` text and normalize lines 4, 13 and 23 to `.artifacts/OZ_GAME_PLAN.md`. Fixed `6.4` card sort note (`"Gulliver"` sorts by `title`, `"The Adventures of Gulliver…"`, under **T** before `"OZ"`, not **G**). Synced Status, Attachments, §6.2 (`Utils.kt` post-insert line shift 115 → 123), §6.5, `0.1` and `6.5` to `1dc391e`, noted that `ALICE_GAME_PLAN.md` runs after Gulliver and must not be touched, clarified that Verification run 1 ran pre-D10, and added Re-check 2 to §8. No design, text or draft changed. |
 | 4 | 2026-12-16 | Plan reviewed at `e204df1` (only Rev 3 of this plan landed after `1dc391e`; no app code changed since `c6cf425`). Added Verification run 3 to §8: tools, patch, line numbers and counts match; 161/161 engine tests in 13 classes and the Android, Desktop and WasmJs builds pass on the D10 title. Found that on the owner's Intel Mac the iOS link task is `SKIPPED` but Gradle still says `BUILD SUCCESSFUL` (B2): added §3 fact 19, a stricter step 6.3 (check for `SKIPPED` and for the framework), owner step 7.9 and a §9 risk. Added §3 fact 20, a §9 risk and §10 step 7: the Alice plan depends on the exact §6.2 wiring, the §6.5 doc texts and the test counts of this plan. Steps 6.3 and 6.4 now say how to tick a box that moves to the owner (the Alice plan's step 0.1 needs all Phase 6 boxes ticked), and 6.6 tells the owner that the Alice plan can start next. §6.3 step 2: find the icon lines by text, not by number. Synced the status header, Attachments, §6.2, §6.5 and step 0.1 to `e204df1`. No design, text or draft changed. |
-| 5 | 2026-12-16 | Plan reviewed and synced at `268c9f0` (only Rev 4 of this plan landed after `e204df1`). Fixed the expected ship-deck blocked-direction output in `6.4` (`"You cannot go in that direction"` from `GengameKotlin.cantGo(false)`, not `"You can't go that way"`), and disambiguated the navigation-bar **Help** (`?` icon) and **About** (game icon) buttons from the command-grid shortcuts on `TextGamePlay`. Closed deferred Phase 4 gaps: checked `[a-z][a-z0-9_]*` drawable resource naming in §6.3 step 1 / `4.1`, added explicit `python3 -B` and no-`tools/__pycache__` check in §6.3 step 3 (since `.gitignore` does not ignore `__pycache__`), and added post-Phase 6 multi-target build and close-out checks to `4.3`. Moved the `about_*.md` CLI `grep -c` check from GUI step `6.4` to `5.5` so it runs even when `6.4` moves to `7.8`. Updated `7.5` to match the prose and counts in `store/description_google.txt` and `store/short_description_google.txt` (`ddaed61`), noted `grep -c '%'` exit code 1 in `1.2`, and added Re-check 4 (including sequential Gulliver + Alice `wiring.patch` check) to §8. No design, text or draft changed. |
-| 6 | 2026-12-16 | Q1 answered by the owner: the icon is `gulliver_boot.png` in `shared/common/src/commonMain/composeResources/drawable/` (`P`, 1024 × 1024, 100 KB; committed in `ca465f9` along with Rev 5 and three unused options in `unused_drawables/`; D11). Synced baseline commit references to `ca465f9` and updated the status header, §1, §2 (D11, Q1), §6.3 (exact `gulliver_boot` import and mapping; no size reduction needed), Phase 0.1, Phase 4 (4.0 ticked), 6.4, 7.1 (ticked) and §9. Updated `tools/gulliver_guide.py` and `drafts/GULLIVER_GUIDE.md` to name `gulliver_boot` (`gulliver_boot.png`). |
-| 7 | 2026-12-16 | Executed Phases 0-6 on top of `ca465f9`: baseline verified (`12 classes, 140 tests, 0 failures`, tools `OK` with identical `drafts/*` MD5s); 6 data files copied (`grep -c '%'` = 0); `wiring.patch` applied cleanly to all 5 code files; `GulliverGameTest.kt` added (`21/21` Gulliver tests, `161/161` total engine tests in 13 classes); `gulliver_boot.png` (`P`, 1024 × 1024, 100 KB) mapped in `GameImageMapper.kt` and `:composeApp:compileKotlinDesktop` passed; `GULLIVER_GUIDE.md`, `.agents/AGENTS.md`, `.docs/HOW_IT_WORKS.md` (47 entries / 46 iOS / eleven multiplayer / 144 files), `README.md`, `.agents/TODO.txt`, `.agents/GAME_IDEAS.md` and all six `about_*.md` files (`grep -c` = 2 each) updated; Phase 6.1 tests (`13 classes, 161 tests, 0 failures`) and Phase 6.2 builds (`compileDebugKotlinAndroid`, `compileKotlinDesktop`, `compileKotlinWasmJs`) passed. Step 6.3 (`linkDebugFrameworkIosSimulatorArm64`) was `SKIPPED` on this Intel Core i9 Mac (no framework built) and moved to owner step 7.9; step 6.4 (interactive desktop play) was moved to owner step 7.8 (no desktop GUI screenshot/click tool). `.sav.json` files restored and `Active plan:` line removed from `.agents/AGENTS.md`. Nothing staged or committed. |
+| 5 | 2026-12-16 | Plan reviewed and synced at `268c9f0` (only Rev 4 of this plan landed after `e204df1`). Fixed the expected ship-deck blocked-direction output in `6.4` (`"You cannot go in that direction"` from `GengameKotlin.cantGo(false)`, not `"You can't go that way"`), and disambiguated the navigation-bar **Help** (`?` icon) and **About** (game icon) buttons from the command-grid shortcuts on `TextGamePlay`. Closed deferred Phase 4 gaps: checked `[a-z][a-z0-9_]*` drawable resource naming in §6.3 step 1 / `4.1`, added explicit `python3 -B` and no-`tools/__pycache__` check in §6.3 step 3 (since `../.gitignore` does not ignore `__pycache__`), and added post-Phase 6 multi-target build and close-out checks to `4.3`. Moved the `about_*.md` CLI `grep -c` check from GUI step `6.4` to `5.5` so it runs even when `6.4` moves to `7.8`. Updated `7.5` to match the prose and counts in `store/description_google.txt` and `store/short_description_google.txt` (`ddaed61`), noted `grep -c '%'` exit code 1 in `1.2`, and added Re-check 4 (including sequential Gulliver + Alice `wiring.patch` check) to §8. No design, text or draft changed. |
+| 6 | 2026-12-16 | Q1 answered by the owner: the icon is `gulliver_boot.png` in `../shared/common/src/commonMain/composeResources/drawable` (`P`, 1024 × 1024, 100 KB; committed in `ca465f9` along with Rev 5 and three unused options in `unused_drawables/`; D11). Synced baseline commit references to `ca465f9` and updated the status header, §1, §2 (D11, Q1), §6.3 (exact `gulliver_boot` import and mapping; no size reduction needed), Phase 0.1, Phase 4 (4.0 ticked), 6.4, 7.1 (ticked) and §9. Updated `tools/gulliver_guide.py` and `drafts/GULLIVER_GUIDE.md` to name `gulliver_boot` (`gulliver_boot.png`). |
+| 7 | 2026-12-16 | Executed Phases 0-6 on top of `ca465f9`: baseline verified (`12 classes, 140 tests, 0 failures`, tools `OK` with identical `drafts/*` MD5s); 6 data files copied (`grep -c '%'` = 0); `wiring.patch` applied cleanly to all 5 code files; `GulliverGameTest.kt` added (`21/21` Gulliver tests, `161/161` total engine tests in 13 classes); `gulliver_boot.png` (`P`, 1024 × 1024, 100 KB) mapped in `GameImageMapper.kt` and `:composeApp:compileKotlinDesktop` passed; `GULLIVER_GUIDE.md`, `../.agents/AGENTS.md`, `.docs/HOW_IT_WORKS.md` (47 entries / 46 iOS / eleven multiplayer / 144 files), `README.md`, `.agents/TODO.txt`, `.agents/GAME_IDEAS.md` and all six `about_*.md` files (`grep -c` = 2 each) updated; Phase 6.1 tests (`13 classes, 161 tests, 0 failures`) and Phase 6.2 builds (`compileDebugKotlinAndroid`, `compileKotlinDesktop`, `compileKotlinWasmJs`) passed. Step 6.3 (`linkDebugFrameworkIosSimulatorArm64`) was `SKIPPED` on this Intel Core i9 Mac (no framework built) and moved to owner step 7.9; step 6.4 (interactive desktop play) was moved to owner step 7.8 (no desktop GUI screenshot/click tool). `.sav.json` files restored and `Active plan:` line removed from `.agents/AGENTS.md`. Nothing staged or committed. |
 
 ---
 
@@ -903,5 +903,5 @@ note it in §11.
 
 | ID | Date | Phase | Symptom | Cause | Fix | Status |
 | :- | :--- | :- | :--- | :--- | :--- | :--- |
-| B1 | 2026-12-16 | Plan (§8) | Android build in a throwaway worktree: "SDK location not found". | `local.properties` is not tracked, so a new worktree does not have it. | Copy `local.properties` from the live checkout into the worktree (§3, fact 18). Not an app bug. | Fixed |
+| B1 | 2026-12-16 | Plan (§8) | Android build in a throwaway worktree: "SDK location not found". | `../local.properties` is not tracked, so a new worktree does not have it. | Copy `../local.properties` from the live checkout into the worktree (§3, fact 18). Not an app bug. | Fixed |
 | B2 | 2026-12-16 | Plan (§8, run 3) | `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` prints `BUILD SUCCESSFUL` on the owner's Intel i9 Mac, but no framework is made. | Kotlin/Native disables `iosArm64` and `iosSimulatorArm64` on this Mac and marks the task `SKIPPED`; the app has no `iosX64` target. Not an app bug. | Step 6.3 now checks for `SKIPPED` and for the framework; a skipped build goes to owner step 7.9 (§3, fact 19). | Fixed in the plan |

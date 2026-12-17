@@ -1,11 +1,11 @@
 # Alice's Adventures in Wonderland: a new FunHouse engine game (living plan)
 
-**Status (Rev 2, 2026-12-16):** Plan written. The owner confirmed the defaults D4-D9. Nothing is executed yet. All drafts in `.artifacts/alice_game/drafts`
-are verified in a throwaway worktree at `263381b` **with the Gulliver plan applied first** (§8): 22/22 Alice tests,
-183/183 engine tests in 14 classes, and the Android, Desktop, WasmJs and iOS Simulator builds pass. No app file is
-changed. Nothing is staged or committed.
-Next: Phase 0. **Run this plan after `.agents/GULLIVER_GAME_PLAN.md` is done** (§3, fact 19). Phase 4 (icon) waits
-for the owner's icon (Q1); Phases 0-3, 5 and 6 do not wait for it.
+**Status (Rev 3, 2026-12-16):** Plan reviewed and synced at `67a4dbe` (after `.artifacts/GULLIVER_GAME_PLAN.md` was
+executed in `3876b1f`, followed by store/version commits `44a9510`–`67a4dbe`). The owner confirmed the defaults D4-D9.
+Nothing in this plan is executed yet. All drafts in `.artifacts/alice_game/drafts` are verified (§8): 22/22 Alice tests,
+183/183 engine tests in 14 classes, and the Android, Desktop, WasmJs and iOS Simulator builds pass; `drafts/wiring.patch`
+applies cleanly to the live tree at `67a4dbe`. No Alice app file is changed yet.
+Next: Phase 0. Phase 4 (icon) waits for the owner's icon (Q1); Phases 0-3, 5 and 6 do not wait for it.
 
 **Decisions:** the owner first did not answer the six questions of the proposal, so the agent used its recommended
 answers (D4-D9). The owner then confirmed all of them ("Keep the defaults", Rev 2).
@@ -49,7 +49,7 @@ All files below are verified (§8). Copy them, do not type them again.
 | `drafts/alice.md` | Player help (English) | same folder, `alice.md` |
 | `drafts/AliceGameTest.kt` | 22 desktop tests | `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/AliceGameTest.kt` |
 | `drafts/ALICE_GUIDE.md` | Map, missions and walkthroughs for developers | `feature/funhouse-engine-kotlin/ALICE_GUIDE.md` |
-| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (made at `263381b` + the Gulliver wiring patch) | apply with `git apply` |
+| `drafts/wiring.patch` | The code changes of §6.2 for 5 files (verified cleanly at `67a4dbe`) | apply with `git apply` |
 | `tools/alice_design.py` | Design model and simulator of the engine rules | stays here |
 | `tools/alice_content.py` | All CSV texts, CSV writer and validator | stays here |
 | `tools/alice_guide.py` | Writes `drafts/ALICE_GUIDE.md` from the design model | stays here |
@@ -183,10 +183,16 @@ verification run of §8. The Alice data follows all of them.
     place, so every walkthrough that takes something there turns on the light first.
 18. A throwaway `git worktree` has no `local.properties` (it is not tracked). Copy it from the live checkout before an
     Android build in a worktree, or the build stops with "SDK location not found".
-19. **Order of plans.** This plan comes after `.agents/GULLIVER_GAME_PLAN.md`. `drafts/wiring.patch` puts each Alice
-    line after the matching Gulliver line, and the doc changes of §6.5 and the counts (49 game entries, 48 on iOS,
-    twelve multi-player games, 150 files, 14 test classes, 183 tests) assume that Gulliver is done. If the owner wants
-    Alice first, read §10, step 7.
+19. **Order of plans.** This plan runs after `.artifacts/GULLIVER_GAME_PLAN.md` (already executed in `3876b1f`).
+    `drafts/wiring.patch` puts each Alice line after the matching Gulliver line, and the doc changes of §6.5 and the
+    counts (49 game entries, 48 on iOS, twelve multi-player games, 150 files, 14 test classes, 183 tests) match `HEAD`
+    (`67a4dbe`) with Gulliver done.
+20. **iOS framework build on Intel vs Apple Silicon Macs.** On an Intel Mac, Kotlin/Native disables `iosArm64` and
+    `iosSimulatorArm64` and marks `:composeApp:linkDebugFrameworkIosSimulatorArm64` as `SKIPPED`, while Gradle still
+    exits 0 (`BUILD SUCCESSFUL`) without creating a framework (the app has no `iosX64` target). Step 6.3 therefore
+    checks both that the task was not `SKIPPED` and that
+    `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists; if skipped on an Intel Mac,
+    move the iOS build check to owner step 7.9.
 
 ---
 
@@ -495,35 +501,35 @@ Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/comp
 
 ### 6.2 Code wiring (5 files)
 
-`drafts/wiring.patch` has all five changes. It was made at `263381b` **after** the Gulliver wiring patch
-(`.artifacts/gulliver_game/drafts/wiring.patch`), so each change goes right after the matching Gulliver line:
+`drafts/wiring.patch` has all five changes (made at `263381b` on top of Gulliver; applies cleanly at `67a4dbe`). Each
+change goes right after the matching Gulliver line (line numbers below are verified at `67a4dbe`):
 
 1. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt`
-   - In `installFiles()`, after the `// gulliver` block (`installFile("gulliver.md")`), add an empty line and an
-     `// alice` block that installs `alice.json`, `alice.csv`, `alicegoals.csv`, `aliceobjects.csv`,
+   - In `installFiles()`, after the `// gulliver` block (lines 99-105, `installFile("gulliver.md")`), add an empty line
+     and an `// alice` block that installs `alice.json`, `alice.csv`, `alicegoals.csv`, `aliceobjects.csv`,
      `aliceplaces.csv` and `alice.md`.
-   - In `getGenreForNickname()`, after `"gulliver", "gulliversingle" -> GameGenre.ADVENTURE`, add
-     `"alice", "alicesingle" -> GameGenre.ADVENTURE`.
-   - At the end of the file, add `defaultAliceGame` and `defaultAliceGameSingle`: copies of `defaultGulliverGame` and
-     `defaultGulliverGameSingle` with `gameName` / `nickName` / `saveFilePrefix` `alice` and `alicesingle`, `title`
-     "Alice's Adventures in Wonderland\nMulti Player" / "…\nSingle Player", `menuTitle = "Alice"`,
-     `greeting = "Curiouser and curiouser! A strange adventure is waiting!"`, `description = "From Lewis Carroll's
-     books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole into Wonderland, and on another day
-     she steps through the looking-glass into a country that is a great game of chess. Help the strange people that
-     you meet, bring back the stolen tarts, and become a Queen."`, `about = "Alice's Adventures in Wonderland\nFrom
-     the books of 1865 and 1871 by Lewis Carroll.\nCreated in 2026.\n"`, `startPlaces = listOf(1, 5, 13, 30)` and the
-     six `alice*` file names.
+   - In `getGenreForNickname()`, after `"gulliver", "gulliversingle" -> GameGenre.ADVENTURE` (line 124 before the
+     `installFiles()` edit, line 132 after), add `"alice", "alicesingle" -> GameGenre.ADVENTURE`.
+   - At the end of the file (after line 760), add `defaultAliceGame` and `defaultAliceGameSingle`: copies of
+     `defaultGulliverGame` and `defaultGulliverGameSingle` with `gameName` / `nickName` / `saveFilePrefix` `alice` and
+     `alicesingle`, `title` "Alice's Adventures in Wonderland\nMulti Player" / "…\nSingle Player",
+     `menuTitle = "Alice"`, `greeting = "Curiouser and curiouser! A strange adventure is waiting!"`,
+     `description = "From Lewis Carroll's books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole
+     into Wonderland, and on another day she steps through the looking-glass into a country that is a great game of
+     chess. Help the strange people that you meet, bring back the stolen tarts, and become a Queen."`,
+     `about = "Alice's Adventures in Wonderland\nFrom the books of 1865 and 1871 by Lewis Carroll.\nCreated in 2026.\n"`,
+     `startPlaces = listOf(1, 5, 13, 30)` and the six `alice*` file names.
 2. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` (the `about` `when`, after the
-   `"gulliver", "gulliversingle"` line): `"alice", "alicesingle" -> "Alice's Adventures in Wonderland\nVersion
+   `"gulliver", "gulliversingle"` line 490): `"alice", "alicesingle" -> "Alice's Adventures in Wonderland\nVersion
    1.0\nFrom the books of 1865 and 1871 by Lewis Carroll."`
 3. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt` (after
-   `defaultGulliverGameSingle`, two lines): `com.funhouse.feature.funhouseenginekotlin.utils.defaultAliceGame,` and
-   `…defaultAliceGameSingle,`.
+   `defaultGulliverGameSingle`, line 36, two lines): `com.funhouse.feature.funhouseenginekotlin.utils.defaultAliceGame,`
+   and `…defaultAliceGameSingle,`.
 4. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt`
-   (`isComposableTextGame`, the long `if` that lists the engine games): add
+   (`isThreadBasedGame` at line 678, the long `if` on line 686 that lists the engine games): add
    `|| game.nickName == "alice" || game.nickName == "alicesingle"` after the `gulliversingle` test.
-5. `composeApp/src/wasmJsMain/kotlin/main.kt` (the web asset list): after `"gulliver.json", "gulliver.md",` add
-   `"alice.csv", "aliceplaces.csv", "aliceobjects.csv", "alicegoals.csv",` and `"alice.json", "alice.md",`.
+5. `composeApp/src/wasmJsMain/kotlin/main.kt` (the web asset list): after `"gulliver.json", "gulliver.md",` (line 68)
+   add `"alice.csv", "aliceplaces.csv", "aliceobjects.csv", "alicegoals.csv",` and `"alice.json", "alice.md",`.
 
 `GameImageMapper.kt` is changed only in Phase 4 (§6.3).
 
@@ -531,19 +537,23 @@ Copy the six data drafts (see Attachments) to `shared/common/src/commonMain/comp
 
 Wait for Q1. When the owner names the file (here called `<icon>.png`, resource name `<icon>`):
 
-1. Check it: `python3 -c "from PIL import Image; im = Image.open('shared/common/src/commonMain/composeResources/drawable/<icon>.png'); print(im.mode, im.size)"`
+1. Check it: first make sure `<icon>` is a valid Compose resource identifier (`[a-z][a-z0-9_]*`, lowercase letters,
+   digits and underscores only; if not, stop and ask the owner before renaming). Then run
+   `python3 -B -c "from PIL import Image; im = Image.open('shared/common/src/commonMain/composeResources/drawable/<icon>.png'); print(im.mode, im.size)"`
    and look at the file size. If it is much bigger than 200 KB, make it smaller with 256 colours, as in §6.3 step 2 of
    the Nutcracker plan (`.artifacts/NUTCRACKER_GAME_PLAN.md`). Keep any backup **outside** the repository. Do not
    rename the file unless the owner asks.
-2. In `shared/common/src/commonMain/kotlin/com/funhouse/shared/common/utils/GameImageMapper.kt`:
-   - After the last game icon import (the Gulliver icon import if Gulliver Phase 4 is done, else
-     `import com.funhouse.shared.common.generated.resources.wizard_of_oz_tin_man`), add
+2. In `shared/common/src/commonMain/kotlin/com/funhouse/shared/common/utils/GameImageMapper.kt` (find both lines by
+   their text, not by their numbers):
+   - After `import com.funhouse.shared.common.generated.resources.gulliver_boot` (line 39 at `67a4dbe`), add
      `import com.funhouse.shared.common.generated.resources.<icon>`.
-   - After the last engine-game mapping (the `"gulliver", "gulliversingle"` line if it exists, else
-     `"oz", "ozsingle" -> Res.drawable.wizard_of_oz_tin_man`), add `"alice", "alicesingle" -> Res.drawable.<icon>`.
+   - After `"gulliver", "gulliversingle" -> Res.drawable.gulliver_boot` (line 83 before adding the import, line 84
+     after), add `"alice", "alicesingle" -> Res.drawable.<icon>`.
 3. In `tools/alice_guide.py`, replace the sentence "The owner makes the menu icon. Until it is mapped in
    `GameImageMapper.kt`, the game shows the default FunHouse icon." with "The menu icon is the `<icon>` drawable
-   (`<icon>.png`)." Run the tool again and copy `drafts/ALICE_GUIDE.md` again if Phase 5.1 is done.
+   (`<icon>.png`)." Run `python3 -B .artifacts/alice_game/tools/alice_guide.py`, make sure `tools/__pycache__` does not
+   exist (`.gitignore` does not ignore `__pycache__`), and copy `drafts/ALICE_GUIDE.md` to
+   `feature/funhouse-engine-kotlin/ALICE_GUIDE.md` again if Phase 5.1 is done.
 4. Leave `unused_drawables/` alone.
 
 ### 6.4 Tests
@@ -554,23 +564,23 @@ it checks.
 
 ### 6.5 Docs
 
-This plan runs after the Gulliver plan (§3, fact 19), so the text below is what the Gulliver plan leaves. Find each
-line by its text, not by its number, and check it again before you edit.
+Line numbers and counts below are verified at `67a4dbe` (with Gulliver done). Find each line by its text, not by its
+number, and check it again before you edit.
 
 | File | Change |
 | :--- | :--- |
 | `feature/funhouse-engine-kotlin/ALICE_GUIDE.md` | New. Copy `drafts/ALICE_GUIDE.md`. |
-| `.agents/AGENTS.md` (the `- **FunHouse Engine**:` bullet) | "…*The Wonderful Wizard of Oz*, and *The Adventures of Gulliver*." → "…*The Wonderful Wizard of Oz*, *The Adventures of Gulliver*, and *Alice's Adventures in Wonderland*." |
-| `.agents/AGENTS.md` | Phase 0 (step 0.4): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/ALICE_GAME_PLAN.md (new game Alice's Adventures in Wonderland). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
-| `.agents/TODO.txt` | Keep every line of the owner. The line `[ ]-Alice in wonderland game` (line 3 at `263381b`; line 2 after the Gulliver plan moves its line): change it to `[x] Alice's Adventures in Wonderland game (plan: .agents/ALICE_GAME_PLAN.md)` and move it to the end of the file, after the Gulliver line. If the owner changed the line, only tick it. |
-| `.agents/GAME_IDEAS.md` | The built-games sentence (lines 3-4): after "*The Adventures of Gulliver* (plan: \`.agents/GULLIVER_GAME_PLAN.md\`)" use ", " and add "*Alice's Adventures in Wonderland* (plan: \`.agents/ALICE_GAME_PLAN.md\`)", with "and" before the last item. The rights sentence (lines 8-9): "Nutcracker, Oz and Gulliver plans did" → "Nutcracker, Oz, Gulliver and Alice plans did". The table row: `**Alice in Wonderland**` → ``**Alice in Wonderland** *(built as *Alice's Adventures in Wonderland*, `.agents/ALICE_GAME_PLAN.md`)*``. |
+| `.agents/AGENTS.md` (the `- **FunHouse Engine**:` bullet, line 27 at baseline and after 6.5; line 29 while the 0.5 `Active plan:` block is present) | "…*The Wonderful Wizard of Oz*, and *The Adventures of Gulliver*." → "…*The Wonderful Wizard of Oz*, *The Adventures of Gulliver*, and *Alice's Adventures in Wonderland*." |
+| `.agents/AGENTS.md` | Phase 0 (step 0.5): after line 3 (`See .docs/HOW_IT_WORKS.md …`), add an empty line and the line `Active plan: .agents/ALICE_GAME_PLAN.md (new game Alice's Adventures in Wonderland). It is a living document: read its status header, changelog and bug tracker before you continue the work, and update them as you go.` Phase 6 (step 6.5): remove both lines again. |
+| `.agents/TODO.txt` | Keep every line of the owner (22 lines at `67a4dbe`; do not alter line 22's Gulliver entry). Line 2 is `[ ]-Alice in wonderland game`: change it to `[x] Alice's Adventures in Wonderland game (plan: .agents/ALICE_GAME_PLAN.md)` and move it to the end of the file, after the Gulliver line. If the owner changed the line, only tick it. |
+| `.agents/GAME_IDEAS.md` | Lines 3-4: change `and *The Adventures of Gulliver* (plan: \`../.artifacts/GULLIVER_GAME_PLAN.md\`).` (or `.agents/GULLIVER_GAME_PLAN.md` / `.artifacts/GULLIVER_GAME_PLAN.md`) to `, *The Adventures of Gulliver* (plan: \`.artifacts/GULLIVER_GAME_PLAN.md\`) and *Alice's Adventures in Wonderland* (plan: \`.agents/ALICE_GAME_PLAN.md\`).`, and normalize `../.artifacts/GULLIVER_GAME_PLAN.md` on line 35 to `.artifacts/GULLIVER_GAME_PLAN.md` so all plan paths in the file are relative to the repository root. Lines 8-9: "Nutcracker, Oz and Gulliver plans did" → "Nutcracker, Oz, Gulliver and Alice plans did". Line 22: `**Alice in Wonderland**` → ``**Alice in Wonderland** *(built as *Alice's Adventures in Wonderland*, `.agents/ALICE_GAME_PLAN.md`)*``. |
 | `.docs/HOW_IT_WORKS.md` line 4 | Add "; updated <date> (Alice's Adventures in Wonderland game)" to the date note (after the Gulliver note). |
 | `.docs/HOW_IT_WORKS.md` lines 16-17 | Plain unbolded text: "47 game entries (`DefaultGameList.kt`, 46 on iOS)" → "49 game entries (`DefaultGameList.kt`, 48 on iOS)". "eleven text adventures that several players can play together" → "twelve text adventures that several players can play together". Count again before you write it. |
 | `.docs/HOW_IT_WORKS.md` line 60 | "…Winnie's Hunny, Nutcracker, Oz, Gulliver" → "…Winnie's Hunny, Nutcracker, Oz, Gulliver, Alice" |
-| `.docs/HOW_IT_WORKS.md` line 114 | Plain unbolded text: "(144 files)" → "(150 files)" (+6). Count again: `python3 -B -c "import os; print(sum(not f.startswith('.') for f in os.listdir('shared/common/src/commonMain/composeResources/files')))"`. Verification run 1 counted 150 with both games. |
+| `.docs/HOW_IT_WORKS.md` line 114 | Plain unbolded text: "(144 files)" → "(150 files)" (+6). Count again: `python3 -B -c "import os; print(sum(not f.startswith('.') for f in os.listdir('shared/common/src/commonMain/composeResources/files')))"`. |
 | `.docs/HOW_IT_WORKS.md` line 139 | "…, The Wonderful Wizard of Oz and The Adventures of Gulliver in" → "…, The Wonderful Wizard of Oz, The Adventures of Gulliver and Alice's Adventures in Wonderland in" |
-| `README.md` (engine game list) | After `  * *The Adventures of Gulliver*` add `  * *Alice's Adventures in Wonderland*`. |
-| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files`) | Line 22 (the engine copyright heading): change "…, The Wonderful Wizard of Oz & The Adventures of Gulliver" to "…, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland" in all 6 files (keep each language's own words around the list). After the Gulliver block (before Lost Island), add the Alice block below. |
+| `README.md` (engine game list, line 33) | After `  * *The Adventures of Gulliver*` add `  * *Alice's Adventures in Wonderland*`. |
+| `about_en.md` … `about_pt.md` (`shared/common/src/commonMain/composeResources/files`) | Line 22 (the engine copyright heading): change "…, The Wonderful Wizard of Oz & The Adventures of Gulliver" to "…, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland" in all 6 files (keep each language's own words around the list). After the Gulliver block (lines 63-65, before Lost Island on line 67), add the Alice block below. |
 
 Alice blocks for the about pages (keep the empty line before and after; the book titles stay in English):
 
@@ -611,20 +621,23 @@ Alice blocks for the about pages (keep the empty line before and after; the book
     * *Alice e os outros personagens vêm dos livros "Alice's Adventures in Wonderland" (1865) e "Through the Looking-Glass" (1871) de Lewis Carroll, que estão em domínio público. O jogo não usa nenhum filme, desenho animado, série de televisão, videogame, canção ou edição ilustrada. Este jogo não foi criado, aprovado nem patrocinado por nenhuma companhia de cinema, televisão, animação, videogames ou brinquedos.*
   ```
 
-Do not change `store/` (owner, Phase 7.5).
+Do not change `FUNHOUSEENGINE.md` (old, out of date), `dictionary.txt`, `.artifacts/GULLIVER_GAME_PLAN.md`,
+`.artifacts/gulliver_game/` or the files in `store/` (owner, Phase 7.5).
 
 ---
 
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 **The Gulliver plan must be done.** Check: the Phase 6 boxes of `.agents/GULLIVER_GAME_PLAN.md` are
-      ticked, and `grep -c defaultGulliverGame composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt`
-      prints 2. If Gulliver is not done, stop and tell the owner (§3, fact 19; §10, step 7).
-- [ ] 0.2 `git status --short`. Record any uncommitted or untracked owner files and **preserve** them: never revert or
-      delete them. Then check for code changes since `263381b` (the code base of verification run 1, §8), other than
-      the Gulliver plan's own changes:
-      `git diff --stat 263381b HEAD -- . ':(exclude).artifacts' ':(exclude).agents' ':(exclude)shared/common/src/commonMain/composeResources/drawable' ':(exclude)unused_drawables' ':(exclude)store'`.
+- [ ] 0.1 **The Gulliver plan must be done.** Check: the Phase 6 boxes of `.artifacts/GULLIVER_GAME_PLAN.md` (or
+      `.agents/GULLIVER_GAME_PLAN.md` if not moved yet) are ticked, and
+      `grep -c defaultGulliverGame composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt`
+      prints 2 (verified at `67a4dbe`). If Gulliver is not done, stop and tell the owner (§3, fact 19).
+- [ ] 0.2 `git status --short` and `git diff --cached --name-status`. Record any uncommitted, untracked or pre-staged
+      owner files (for example a staged rename `.agents/GULLIVER_GAME_PLAN.md -> .artifacts/GULLIVER_GAME_PLAN.md` or
+      owner edits in `.agents/` / `.artifacts/`) and **preserve** them: never unstage, revert or delete them. Then check
+      for app/doc drift since `67a4dbe` (the code base of Re-check 2, §8):
+      `git diff --stat 67a4dbe HEAD -- . ':(exclude).artifacts' ':(exclude).agents' ':(exclude)shared/common/src/commonMain/composeResources/drawable' ':(exclude)unused_drawables' ':(exclude)store'`.
       Then run `git apply --check .artifacts/alice_game/drafts/wiring.patch`. If it fails, make the 5 changes of §6.2
       by hand and log it in §12.
 - [ ] 0.3 `python3 -B .artifacts/alice_game/tools/alice_design.py` prints
@@ -643,7 +656,8 @@ Do not change `store/` (owner, Phase 7.5).
 ### Phase 1: Data files
 - [ ] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
       `cp .artifacts/alice_game/drafts/alice*.csv .artifacts/alice_game/drafts/alice.json .artifacts/alice_game/drafts/alice.md shared/common/src/commonMain/composeResources/files/`
-- [ ] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/alice*` prints 0 for every file.
+- [ ] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/alice*` prints 0 for every file (exit code 1
+      is normal when all counts are 0; do not chain with `&&`).
 
 ### Phase 2: Code wiring
 - [ ] 2.1 Apply `drafts/wiring.patch`
@@ -663,18 +677,22 @@ Do not change `store/` (owner, Phase 7.5).
 ### Phase 4: Icon (waits for Q1)
 - [ ] 4.0 Owner: put the icon in the drawable folder and name it (Q1). If it is not there yet, skip Phase 4, write
       this in the status header, and go on with Phase 5. Come back when the owner gives the icon.
-- [ ] 4.1 Check the file (§6.3, step 1).
-- [ ] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2) and update the guide (§6.3, step 3).
-- [ ] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
+- [ ] 4.1 Check the file and confirm `<icon>` matches `[a-z][a-z0-9_]*` (§6.3, step 1, with `python3 -B`).
+- [ ] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2), update the guide with `python3 -B` (§6.3, step 3), and verify
+      `tools/__pycache__` does not exist.
+- [ ] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes. If Phase 4 runs **after** Phase 6 was already completed,
+      also run steps 6.2, 6.3 and the close-out checks of 6.5–6.6.
 
 ### Phase 5: Docs
 - [ ] 5.1 `cp .artifacts/alice_game/drafts/ALICE_GUIDE.md feature/funhouse-engine-kotlin/ALICE_GUIDE.md`
-- [ ] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet).
+- [ ] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet; line 29 while the 0.5 `Active plan:` block is present).
 - [ ] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
 - [ ] 5.4 `README.md`.
-- [ ] 5.5 The six `about_*.md` files (line 22 and the Alice block).
+- [ ] 5.5 The six `about_*.md` files (line 22 and the Alice block). Run
+      `grep -c "Alice's Adventures in Wonderland" shared/common/src/commonMain/composeResources/files/about_*.md`: each
+      of the 6 files prints 2.
 - [ ] 5.6 `.agents/TODO.txt` (keep every owner line; tick and move the Alice line).
-- [ ] 5.7 `.agents/GAME_IDEAS.md` (§6.5: built-games sentence, rights sentence, Alice row marked built).
+- [ ] 5.7 `.agents/GAME_IDEAS.md` (§6.5: built-games sentence, normalize Gulliver plan paths to `.artifacts/GULLIVER_GAME_PLAN.md`, rights sentence, Alice row marked built).
 - [ ] 5.8 `git grep -n "The Adventures of Gulliver" -- '*.md' '*.txt'`: every doc line that lists the engine games also
   lists Alice (short name `Alice` on `.docs/HOW_IT_WORKS.md` line 60; full title elsewhere) — except the Gulliver
   guide, `gulliver.md`, the Gulliver about blocks, the Gulliver plan, this plan, the plans in `.artifacts/` and the
@@ -684,49 +702,60 @@ Do not change `store/` (owner, Phase 7.5).
 - [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `14 classes, 183 tests, 0 failures`.
       Restore the `.sav.json` files.
 - [ ] 6.2 `./gradlew :composeApp:compileDebugKotlinAndroid :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs` passes.
-- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` passes (Apple Silicon Mac).
+- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --console=plain`: verify that the task was **not**
+      `SKIPPED` and that `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists (§3, fact
+      20). On an Intel Mac where Kotlin/Native marks the task `SKIPPED`, tick this box as
+      `- [x] 6.3 → skipped on this Mac, moved to owner step 7.9 (...)`, record it in the status header and §11, and
+      continue with 6.4.
 - [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots and click and type in a window. Start the
       app in the background with `./gradlew :composeApp:run` (window title "FunHouse"). **If you have no such tool,
-      do not guess the results:** move these checks to the owner as step 7.8, write this in the status header and in
-      §11, and continue with 6.5. Check:
+      do not guess the results:** tick this box as `- [x] 6.4 → moved to owner step 7.8 (no desktop GUI screenshot/click
+      tool available). ...`, move these checks to the owner as step 7.8, write this in the status header and in §11, and
+      continue with 6.5. Check:
       - "Alice" shows once in the **Advent** category (single player) and once in the **Multip** category (multi
         player), with the icon of Phase 4 (or the default FunHouse icon if Phase 4 is not done). The label fits under
         the icon. (Cards are sorted by `title`, so "Alice" appears under **A**.)
       - Single player: (enter a player handle first if asked) `"Welcome to Alice's Adventures in Wonderland!"`, the
         `alice.csv` description, `"Your goal is to …"`, `"Would you like instructions?"`, and (after `no`)
         `"You are …"` show.
-      - `help` shows `Available commands:`. The in-game **Help** button renders `alice.md` (its back arrow resumes
-        the game). `about` shows `"Alice's Adventures in Wonderland / Version 1.0 / From the books of 1865 and 1871 by
-        Lewis Carroll."`.
+      - `help` shows `Available commands:`. The navigation-bar **Help** button (`?` icon, not the command-grid shortcut)
+        renders `alice.md` (its back arrow resumes the game). `about` shows
+        `"Alice's Adventures in Wonderland / Version 1.0 / From the books of 1865 and 1871 by Lewis Carroll."`.
       - Walk to the Riverbank (§5.8) and play walkthrough 3 (Kitty's wool) and walkthrough 4 (the gloves and fan).
         `score` goes up.
       - In the Drawing Room, try `in` without Kitty: the shut-way message shows.
       - Walk `down` into the Rabbit Hole without the candle: the dark text shows, and `down` again still works.
-      - The in-game **About** button shows the icon, `"Alice's Adventures in Wonderland / From the books of 1865 and
-        1871 by Lewis Carroll. / Created in 2026."` and `funhouselicense.txt` (its back arrow resumes the game).
-      - **Info** shows the Alice credit in English. Check the other languages as text:
-        `grep -c "Alice's Adventures in Wonderland" shared/common/src/commonMain/composeResources/files/about_*.md`
-        prints 2 or more for each of the 6 files.
+      - The navigation-bar **About** button (game icon, not the command-grid shortcut) shows the icon,
+        `"Alice's Adventures in Wonderland / From the books of 1865 and 1871 by Lewis Carroll. / Created in 2026."` and
+        `funhouselicense.txt` (its back arrow resumes the game).
+      - **Info** shows the Alice credit in English (all 6 languages were checked as text in 5.5).
       - Multi player: **Host a new game** starts with `"Welcome to Alice's Adventures in Wonderland!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle.
       - Close the window, then restore the `.sav.json` files.
 - [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the modified and added app/doc files of §6, this plan, `.artifacts/alice_game/`
-      if it is not committed yet, and the baseline owner files recorded in 0.2. Nothing is staged
-      (`git diff --cached --name-only` is empty).
-- [ ] 6.6 Update the status header and §11. Tell the owner what is ready to review.
+      if changed, and the baseline owner files recorded in 0.2. Nothing new is staged (`git diff --cached --name-status`
+      is empty, or matches only the pre-staged owner changes recorded in 0.2).
+- [ ] 6.6 Update the status header and §11. Make sure every Phase 6 box is ticked (6.3 and 6.4 may say "moved to owner
+      step 7.x"). Tell the owner what is ready to review and which owner steps of Phase 7 are open.
 
 ### Phase 7: Owner steps
 - [ ] 7.1 Owner: make the icon and answer Q1. Then an agent does Phase 4.
 - [x] 7.2 Owner: confirm or change the defaults D4-D9 (Q3). Done: all confirmed (D10).
 - [ ] 7.3 Owner: web tests (`./devserver`, then play Alice in the browser).
 - [ ] 7.4 Owner: read the texts (`alice*.csv` and `alice.md`; before Phase 1, the same files in `drafts/`).
-- [ ] 7.5 Owner: trademark search (Q2, D9). Add the game to the store texts in `store/` if wanted (for example
-      `- Alice (Can be multiplayer)`).
+- [ ] 7.5 Owner: trademark search (Q2, D9). Update the store texts in `store/` if wanted (in
+      `store/description_google.txt`, bump the game counts on lines 1 and 6 — `34` → `35`, `21` → `22`, `11` → `12` —
+      and add `Alice's Adventures in Wonderland` to the `Timeless Story Adventures` list on line 8; in
+      `store/short_description_google.txt`, bump the game count `34` → `35` on line 1).
 - [ ] 7.6 Owner: review the diff, bump the version (`gradle/libs.versions.toml`, `iosApp/project.yml`, and
-      `.docs/published_versions.md` when publishing), commit.
+      `.docs/published_versions.md` + `website/versions.json` when publishing), commit.
 - [ ] 7.7 Owner: on the iPhone, open the game once and check that the label "Alice" and the icon look right.
 - [ ] 7.8 Owner: only if the agent could not do 6.4. Do the checks of 6.4.
+- [ ] 7.9 Owner: only if 6.3 was skipped (§3, fact 20). On an Apple Silicon Mac, run
+      `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` and check that the task is not `SKIPPED` and that
+      `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists (or build the app in Xcode,
+      see `README.md`).
 
 ---
 
@@ -765,6 +794,17 @@ and `AliceGameTest.kt`; no icon, no docs):
 - `composeResources/files` has 150 files with both games.
 - Not verified: 6.4 (interactive desktop play), the icon (Q1) and the docs of Phase 5. The worktree was removed.
 
+Re-check 2 on 2026-12-16 (Rev 3 review; live tree at `67a4dbe`, after `3876b1f` executed the Gulliver plan and
+`44a9510`–`67a4dbe` updated the store description, build 175, Gradle 9.9.4 and `website/versions.json`):
+- Updated `tools/alice_guide.py` line 31 from `(agent default, open for the owner)` to `(owner decision)` (matching D10)
+  and regenerated `drafts/ALICE_GUIDE.md`. All three Python tools pass (`44 places, 80 objects, 15 goals`; `7951 words`)
+  with 100% MD5 parity on `drafts/*` and no `tools/__pycache__`. All 44 place descriptions match their exit directions,
+  and all six data drafts have 0 `%` characters and 0 §4 forbidden words.
+- `git apply --check .artifacts/alice_game/drafts/wiring.patch` passes cleanly on the live tree at `67a4dbe`.
+- All §6.2, §6.3 and §6.5 line numbers and baseline counts (`47` entries in `DefaultGameList.kt`, `46` on iOS, `11`
+  multiplayer engine games, `144` files in `composeResources/files`, `13` test classes and `161` tests in
+  `feature/funhouse-engine-kotlin`, `22` lines in `.agents/TODO.txt`) match `67a4dbe`.
+
 ---
 
 ## 9. Risks
@@ -775,12 +815,13 @@ and `AliceGameTest.kt`; no icon, no docs):
 | The owner later prefers the title "Alice in Wonderland" (D1; D10 keeps the book's title). | §10. The title is in six places: `TITLE` in `alice_content.py`, `alice.json`, `drafts/wiring.patch` (Utils.kt titles and about, GengameKotlin.kt about), `AliceGameTest.kt`, `alice.md` (heading) and §6.5 (docs and about pages). |
 | The icon copies the Disney or Burton look by accident. | Q1 asks for an original design from the book, and names safe subjects. |
 | A later text change adds a film word. | `alice_content.py` refuses the §4 words, and `testNoWordsFromOtherAdaptations` checks them. |
-| The Gulliver plan is not done first, or is changed after this plan was written. | §3, fact 19, and Phase 0.1. If `git apply --check` fails, make the 5 changes by hand (§6.2) and log it in §12. |
+| A later change touches one of the Gulliver lines that `wiring.patch` expects. | Gulliver is done (`3876b1f`), and `git apply --check` passes at `67a4dbe`. If a later commit shifts context so `git apply --check` fails in Phase 0.2, make the 5 changes by hand (§6.2) and log it in §12. |
 | The shut ways open for all players (engine rule). | Accepted, as in the other engine games. |
 | Two finish missions can end multi-player games early. | Accepted engine rule. Fewer finish missions than Oz and Gulliver (four), so games last longer. |
 | The texts (about 7951 words) are new and the owner has not read them yet. | Phase 7.4. Change texts in `tools/alice_content.py` (§10). |
 | The game count in HOW_IT_WORKS changes when other games are added. | Count again in Phase 5. |
 | Tests change the `.sav.json` files. | Restore them after each run (§3, fact 14). |
+| On an Intel Mac, step 6.3 ends with `BUILD SUCCESSFUL` but builds no iOS code (§3, fact 20). | Step 6.3 checks for `SKIPPED` and for `composeApp.framework`. If the task was skipped, the iOS build goes to the owner (7.9). |
 
 ---
 
@@ -813,6 +854,7 @@ note it in §11.
 | :- | :--- | :--- |
 | 1 | 2026-12-16 | Plan created after the owner asked for the plot and the locations and then pasted the plan instruction without answers to the six questions. The agent's recommended answers are the defaults D4-D9 (Q3). Design, texts and drafts made with the tools of `alice_game` (copied from the Gulliver tools). Changes from the proposal: 44 places instead of about 55 (DD4); 15 missions as proposed, but the Mock Turtle has no mission and Humpty Dumpty's mission is the poem, not the egg (DD8); four small additions for items (DD16). The plan runs after the Gulliver plan (§3, fact 19). Verified in a throwaway worktree at `263381b` with the Gulliver plan applied (§8). No app file changed. |
 | 2 | 2026-12-16 | The owner confirmed the defaults D4-D9 ("Keep the defaults"): new D10, Q3 closed, Q2 accepted, step 7.2 ticked, status header updated. No design, text or draft changed. |
+| 3 | 2026-12-16 | Plan reviewed and synced at `67a4dbe` (after `.artifacts/GULLIVER_GAME_PLAN.md` was executed in `3876b1f` and `44a9510`–`67a4dbe` updated store/versions/Gradle 9.9.4). Normalized `../.artifacts/GULLIVER_GAME_PLAN.md` to repo-root-relative `.artifacts/GULLIVER_GAME_PLAN.md` across this plan and updated §6.5 / `5.7` so `GAME_IDEAS.md` matches its current working-tree text and normalizes lines 4 and 35 to `.artifacts/GULLIVER_GAME_PLAN.md`. Updated `tools/alice_guide.py` and `drafts/ALICE_GUIDE.md` from `(agent default, open for the owner)` to `(owner decision)` (D10). Fixed `isComposableTextGame` → `isThreadBasedGame` in §6.2 item 4, fixed `step 0.4` → `step 0.5` in §6.5 (`AGENTS.md`), and anchored §6.2, §6.3 and §6.5 line numbers to `67a4dbe`. Preserved pre-staged baseline owner changes in `0.2` and `6.5`, noted `grep -c '%'` exit code 1 in `1.2`, hardened deferred Phase 4 (`[a-z][a-z0-9_]*` resource naming check, `python3 -B` + no `tools/__pycache__`, post-Phase 6 multi-target build and close-out checks in `4.3`), and moved the `about_*.md` CLI `grep -c` check from GUI step `6.4` to `5.5`. Added §3 fact 20, a stricter step `6.3` (check for `SKIPPED` and `composeApp.framework`), owner step `7.9` and a §9 risk for Intel Macs; disambiguated navigation-bar **Help** / **About** buttons from command-grid shortcuts in `6.4` and specified how to tick deferred `6.3` / `6.4` boxes; updated `7.5` (`store/*` counts and prose) and `7.6` (`website/versions.json`); added Re-check 2 to §8. |
 
 ---
 

@@ -1,7 +1,7 @@
 # Ideas for new FunHouse engine story games
 
 Written 2026-12-15; updated 2026-12-16. These are ideas for more games in the same mold as *Steam Boat*, *Pinocchio*, *Peter*,
-*Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* (plan: `.artifacts/NUTCRACKER_GAME_PLAN.md`), *The Wonderful Wizard of Oz* (plan: `.artifacts/OZ_GAME_PLAN.md`) and *The Adventures of Gulliver* (plan: `.agents/GULLIVER_GAME_PLAN.md`).
+*Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* (plan: `.artifacts/NUTCRACKER_GAME_PLAN.md`), *The Wonderful Wizard of Oz* (plan: `.artifacts/OZ_GAME_PLAN.md`) and *The Adventures of Gulliver* (plan: `../.artifacts/GULLIVER_GAME_PLAN.md`).
 
 Each idea is a famous classic story with many places, things to carry and separate episodes that can be missions.
 The books are in the public domain. The risk is usually a later film or show, so the "Avoid" column lists what does
@@ -32,7 +32,7 @@ plan in `.agents/` and put its attachments in `.artifacts/<game>_game/` (copy th
 | **The Snow Queen** | Hans Christian Andersen (1844) | Seven stories in one book; Gerda's journey to the Snow Queen's palace. Avoid *Frozen* (Elsa, Anna, Olaf). |
 | **The Jungle Book** | Rudyard Kipling (1894) | Mowgli, the wolf pack, the Cold Lairs, Shere Khan. Avoid Disney: King Louie and the songs are Disney's inventions. |
 | **The Wind in the Willows** | Kenneth Grahame (1908) | Toad Hall, the Wild Wood, the motor-car, the escape from prison. Free in the UK since 2003. |
-| **Gulliver's Travels** *(built as *The Adventures of Gulliver*, `.agents/GULLIVER_GAME_PLAN.md`)* | Jonathan Swift (1726) | Four lands (Lilliput, Brobdingnag, Laputa, the Houyhnhnms): easy regions. |
+| **Gulliver's Travels** *(built as *The Adventures of Gulliver*, `../.artifacts/GULLIVER_GAME_PLAN.md`)* | Jonathan Swift (1726) | Four lands (Lilliput, Brobdingnag, Laputa, the Houyhnhnms): easy regions. |
 | **Journey to the Centre of the Earth** | Jules Verne (1864) | Many dark caves, good for the light puzzles. |
 | **Don Quixote** | Miguel de Cervantes (1605) | The windmills, the inns, Sancho Panza. Funny episodes make good missions. |
 | **Grimm and Perrault tales** | 1697-1857 | Hansel and Gretel, Jack and the Beanstalk, Puss in Boots, the Bremen Town Musicians. Could be one game with several tales. Avoid Disney names such as "Maleficent". |

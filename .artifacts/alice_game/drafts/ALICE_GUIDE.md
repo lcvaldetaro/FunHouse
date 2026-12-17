@@ -13,7 +13,7 @@ the **Lion** and the **Unicorn**, the **White Knight** and the **Red Knight**, a
 nothing from later versions: nothing from the Disney film (no songs, no Doorknob, no "Mad Hatter" name, no blue dress),
 nothing from the Tim Burton films ("Underland" and its names) and nothing from the video games.
 
-The softer changes (agent default, open for the owner): the Caterpillar has no hookah; the Duchess's rough lullaby is
+The softer changes (owner decision): the Caterpillar has no hookah; the Duchess's rough lullaby is
 left out; the Queen shouts "Off with her head!", but nobody is ever executed; the Walrus and the Carpenter are not used.
 Both endings keep the books' own waking: on the riverbank, and in the armchair with Kitty.
 
