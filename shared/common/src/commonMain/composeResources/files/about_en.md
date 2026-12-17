@@ -19,7 +19,7 @@ Any language used in the app, such as *"winnings,"* *"prizes,"* or *"cash,"* ref
 
 ## Game Engine & Game Copyrights
 
-* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver Game Engine**
+* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *All Rights Reserved.*
@@ -63,6 +63,10 @@ Any language used in the app, such as *"winnings,"* *"prizes,"* or *"cash,"* ref
 * **The Adventures of Gulliver**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Lemuel Gulliver and the other characters come from the book "Gulliver's Travels" (1726) by Jonathan Swift, which is in the public domain. The game does not use any film, cartoon, television series or illustrated edition. This game is not made, approved or sponsored by any film, television, animation or toy company.*
+
+* **Alice's Adventures in Wonderland**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Alice and the other characters come from the books "Alice's Adventures in Wonderland" (1865) and "Through the Looking-Glass" (1871) by Lewis Carroll, which are in the public domain. The game does not use any film, cartoon, television series, video game, song or illustrated edition. This game is not made, approved or sponsored by any film, television, animation, game or toy company.*
 
 * **Lost Island**
   * *Public domain.*

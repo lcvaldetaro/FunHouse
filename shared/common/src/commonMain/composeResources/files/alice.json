@@ -1,0 +1,112 @@
+{
+  "gameName": "alice",
+  "nickName": "alice",
+  "library": "gepetto.gensrv",
+  "title": "Alice's Adventures in Wonderland",
+  "menuTitle": "Alice",
+  "description": "From Lewis Carroll's books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole into Wonderland, and on another day she steps through the looking-glass into a country that is a great game of chess. Help the strange people that you meet, bring back the stolen tarts, and become a Queen.",
+  "about": "(c) Copyright 2026 Valdetaro Consulting, LLC.",
+  "version": "1.0",
+  "greeting": "Curiouser and curiouser! A strange adventure is waiting!",
+  "maxObjects": 5,
+  "startPlaces": [
+    1,
+    5,
+    13,
+    30
+  ],
+  "saveFilePrefix": "alice",
+  "mainGameFile": {
+    "fileName": "alice.csv"
+  },
+  "placesFile": {
+    "fileName": "aliceplaces.csv"
+  },
+  "objectsFile": {
+    "fileName": "aliceobjects.csv"
+  },
+  "goalsFile": {
+    "fileName": "alicegoals.csv"
+  },
+  "helpFile": {
+    "fileName": "alice.md"
+  },
+  "licenseFile": {
+    "fileName": "funhouselicense.txt"
+  },
+  "directionColumns": 6,
+  "directions": [
+    {
+      "label": "S",
+      "command": "south"
+    },
+    {
+      "label": "N",
+      "command": "north"
+    },
+    {
+      "label": "W",
+      "command": "west"
+    },
+    {
+      "label": "E",
+      "command": "east"
+    },
+    {
+      "label": "NW",
+      "command": "nw"
+    },
+    {
+      "label": "NE",
+      "command": "ne"
+    },
+    {
+      "label": "SE",
+      "command": "se"
+    },
+    {
+      "label": "SW",
+      "command": "sw"
+    },
+    {
+      "label": "Yes",
+      "command": "yes"
+    },
+    {
+      "label": "No",
+      "command": "no"
+    },
+    {
+      "label": "Up",
+      "command": "up"
+    },
+    {
+      "label": "Down",
+      "command": "down"
+    },
+    {
+      "label": "In",
+      "command": "in"
+    },
+    {
+      "label": "Out",
+      "command": "out"
+    },
+    {
+      "label": "Look",
+      "command": "look"
+    },
+    {
+      "label": "Inv",
+      "command": "inventory"
+    },
+    {
+      "label": "Help",
+      "command": "help"
+    },
+    {
+      "label": "About",
+      "command": "about"
+    }
+  ]
+}

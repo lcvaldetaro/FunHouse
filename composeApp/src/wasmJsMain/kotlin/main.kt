@@ -66,6 +66,8 @@ fun main() {
                 "oz.json", "oz.md",
                 "gulliver.csv", "gulliverplaces.csv", "gulliverobjects.csv", "gullivergoals.csv",
                 "gulliver.json", "gulliver.md",
+                "alice.csv", "aliceplaces.csv", "aliceobjects.csv", "alicegoals.csv",
+                "alice.json", "alice.md",
                 "funhouse.json", "hangman.md", "mansion.html", "poker.md", "roulette.md", 
                 "secretforest.md", "slotmachine.md", "bsdlicense.txt", "themedata.thmx", 
                 "filelist.xml", "spacewars.md", "tetric.md", "wanderlibrary.json", 

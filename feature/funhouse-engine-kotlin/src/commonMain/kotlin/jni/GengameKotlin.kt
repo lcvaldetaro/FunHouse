@@ -488,6 +488,7 @@ class GengameKotlin : BaseKotlinGame() {
                 "nutcracker", "nutcrackersingle" -> "Nutcracker and the Mouse King\nVersion 1.0\nFrom the 1816 book by E. T. A. Hoffmann."
                 "oz", "ozsingle" -> "The Wonderful Wizard of Oz\nVersion 1.0\nFrom the 1900 book by L. Frank Baum."
                 "gulliver", "gulliversingle" -> "The Adventures of Gulliver\nVersion 1.0\nFrom the 1726 book by Jonathan Swift."
+                "alice", "alicesingle" -> "Alice's Adventures in Wonderland\nVersion 1.0\nFrom the books of 1865 and 1871 by Lewis Carroll."
                 else -> "Lost Island Adventure\nVersion 2.0\nFind the treasure and escape!"
             }
             myPrintf("%s\n", about)

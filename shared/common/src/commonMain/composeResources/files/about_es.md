@@ -19,7 +19,7 @@ Cualquier lenguaje utilizado en la aplicación, como *"ganancias,"* *"premios"* 
 
 ## Derechos de autor del juego y de los motores de juego
 
-* **Motor de juego Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver**
+* **Motor de juego Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Todos los derechos reservados.*
@@ -63,6 +63,10 @@ Cualquier lenguaje utilizado en la aplicación, como *"ganancias,"* *"premios"* 
 * **The Adventures of Gulliver**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Lemuel Gulliver y los demás personajes provienen del libro "Gulliver's Travels" (1726) de Jonathan Swift, que es de dominio público. El juego no usa ninguna película, dibujo animado, serie de televisión ni edición ilustrada. Este juego no ha sido creado, aprobado ni patrocinado por ninguna compañía de cine, televisión, animación o juguetes.*
+
+* **Alice's Adventures in Wonderland**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Alicia y los demás personajes provienen de los libros "Alice's Adventures in Wonderland" (1865) y "Through the Looking-Glass" (1871) de Lewis Carroll, que son de dominio público. El juego no usa ninguna película, dibujo animado, serie de televisión, videojuego, canción ni edición ilustrada. Este juego no ha sido creado, aprobado ni patrocinado por ninguna compañía de cine, televisión, animación, videojuegos o juguetes.*
 
 * **Lost Island**
   * *Dominio público.*

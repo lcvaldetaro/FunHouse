@@ -37,6 +37,7 @@ import com.funhouse.shared.common.generated.resources.willies_hunny
 import com.funhouse.shared.common.generated.resources.nutcracker_soldier
 import com.funhouse.shared.common.generated.resources.wizard_of_oz_tin_man
 import com.funhouse.shared.common.generated.resources.gulliver_boot
+import com.funhouse.shared.common.generated.resources.alice_white_rabbit
 import com.funhouse.shared.common.generated.resources.funhouseicon
 import com.funhouse.shared.common.generated.resources.wandera3
 import com.funhouse.shared.common.generated.resources.wandercastle
@@ -81,6 +82,7 @@ fun getGameIconResource(nickName: String): org.jetbrains.compose.resources.Drawa
         "nutcracker", "nutcrackersingle" -> Res.drawable.nutcracker_soldier
         "oz", "ozsingle" -> Res.drawable.wizard_of_oz_tin_man
         "gulliver", "gulliversingle" -> Res.drawable.gulliver_boot
+        "alice", "alicesingle" -> Res.drawable.alice_white_rabbit
         "gepetto" -> Res.drawable.funhouseicon
         "slotmachine" -> Res.drawable.slotmachine
         "wandera3" -> Res.drawable.wandera3

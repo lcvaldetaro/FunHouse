@@ -1,23 +1,22 @@
 # Alice's Adventures in Wonderland: a new FunHouse engine game (living plan)
 
-**Status (Rev 5, 2026-12-17):** Plan reviewed and synced at `5949567` (`HEAD` on `main` when Rev 5 was written; `5949567`
-committed Rev 4/4.1 of this plan, `shared/common/src/commonMain/composeResources/drawable/alice_white_rabbit.png` and
-the four `unused_drawables/alice_*.png` candidates, with no app code or doc change since `67a4dbe`). The owner confirmed
-the defaults D4-D9. Nothing in this plan is executed yet. All drafts in `.artifacts/alice_game/drafts` (including the
-Rev 5 Looking-Glass item placements, Place 43 `in` direction cue, and `alice_white_rabbit` icon line in
-`ALICE_GUIDE.md`) are verified on the live code (§8, Re-check 4): 22/22 Alice tests, 183/183 engine tests in 14 classes,
-and the Android, Desktop, WasmJs and iOS Simulator builds pass; `drafts/wiring.patch` applies cleanly at `5949567`.
-No Alice app file is changed yet.
-Next: Phase 0. The owner chose and committed the icon (D11), so all phases run in order; Phase 4 no longer waits.
+**Status (Rev 6, 2026-12-17):** Phases 0–6 executed on `37d4a82` (`HEAD` on `main`). All Alice data files (6), code
+wiring (5 files), unit tests (`AliceGameTest.kt`, 22 tests), icon mapping (`alice_white_rabbit` in `GameImageMapper.kt`),
+developer guide (`ALICE_GUIDE.md`), project docs, and six localized `about_*.md` credits are in place (unstaged, not
+committed). Verified: `14 classes, 183 tests, 0 failures` on `:feature:funhouse-engine-kotlin:desktopTest --rerun`,
+`:composeApp:assembleDebug`, `:composeApp:compileKotlinDesktop`, `:composeApp:compileKotlinWasmJs`, and
+`:composeApp:linkDebugFrameworkIosSimulatorArm64` (not `SKIPPED`, `composeApp.framework` exists on Apple Silicon).
+Step 6.4 (interactive desktop play) was moved to owner step 7.8 (no desktop GUI screenshot/click tool available).
+Next: Phase 7 (owner review and steps 7.3–7.8; 7.1 and 7.2 are done, 7.9 is not needed since 6.3 ran on Apple Silicon).
 
 **Decisions:** the owner first did not answer the six questions of the proposal, so the agent used its recommended
 answers (D4-D9). The owner then confirmed all of them ("Keep the defaults", Rev 2).
-**Icon:** committed in `5949567`: `shared/common/src/commonMain/composeResources/drawable/alice_white_rabbit.png` (D11).
-Until Phase 4 maps it, the game shows the default FunHouse icon (§3, fact 15).
+**Icon:** mapped in `GameImageMapper.kt` to `Res.drawable.alice_white_rabbit` (`alice_white_rabbit.png`, D11,
+committed in `5949567`).
 **Rights:** Lewis Carroll's two Alice books (1865, 1871) are in the public domain everywhere (§4). Later films, video
 games and series are not used. Trademark search before release (Q2).
-**Owner steps:** web tests, read the texts, trademark search, version bump, commit (Phase 7). The executing
-agent tests on desktop only.
+**Owner steps:** web tests, read the texts, trademark search, version bump, commit, iPhone check, and interactive desktop
+play check (Phase 7, steps 7.3–7.8).
 
 **Owner:** Luiz Valdetaro. **Rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 
@@ -632,11 +631,11 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date), `dictionary.txt`, `.artifa
 ## 7. Phases
 
 ### Phase 0: Baseline
-- [ ] 0.1 **The Gulliver plan must be done.** Check: the Phase 6 boxes of `.artifacts/GULLIVER_GAME_PLAN.md` are
+- [x] 0.1 **The Gulliver plan must be done.** Check: the Phase 6 boxes of `.artifacts/GULLIVER_GAME_PLAN.md` are
       ticked, and
       `grep -c defaultGulliverGame composeApp/src/commonMain/kotlin/com/gepetto/funhouse/models/DefaultGameList.kt`
       prints 2 (verified at `5949567`). If Gulliver is not done, stop and tell the owner (§3, fact 19).
-- [ ] 0.2 `git status --short` and `git diff --cached --name-status`. At `5949567`, the icon
+- [x] 0.2 `git status --short` and `git diff --cached --name-status`. At `5949567`, the icon
       `shared/common/src/commonMain/composeResources/drawable/alice_white_rabbit.png` and the four
       `unused_drawables/alice_*.png` candidates are already committed (D11), so the working tree is clean unless this
       plan or `.artifacts/alice_game/` was updated without a commit or the owner added new files. Record any
@@ -645,74 +644,74 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date), `dictionary.txt`, `.artifa
       `git diff --stat 67a4dbe HEAD -- . ':(exclude).artifacts' ':(exclude).agents' ':(exclude)shared/common/src/commonMain/composeResources/drawable' ':(exclude)unused_drawables' ':(exclude)store'`.
       Then run `git apply --check .artifacts/alice_game/drafts/wiring.patch`. If it fails, make the 5 changes of §6.2
       by hand and log it in §12.
-- [ ] 0.3 `python3 -B .artifacts/alice_game/tools/alice_design.py` prints
+- [x] 0.3 `python3 -B .artifacts/alice_game/tools/alice_design.py` prints
       `OK: 44 places, 80 objects, 15 goals; all routes and walkthroughs pass`.
       `python3 -B .artifacts/alice_game/tools/alice_content.py` prints `OK: … (7956 words)`, and
       `python3 -B .artifacts/alice_game/tools/alice_guide.py` prints `OK: wrote …/ALICE_GUIDE.md`. The tools may not
       change the drafts (compare `md5 -q .artifacts/alice_game/drafts/*` before and after). Make sure
       `tools/__pycache__` does not exist.
-- [ ] 0.4 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`. Verify
+- [x] 0.4 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`. Verify
       `13 classes, 161 tests, 0 failures` (the count after the Gulliver plan) from the JUnit XML files:
       `python3 -B -c "import glob,xml.etree.ElementTree as ET; xs=sorted(glob.glob('feature/funhouse-engine-kotlin/build/test-results/desktopTest/TEST-*.xml')); rs=[ET.parse(x).getroot().attrib for x in xs]; print(len(xs),'classes,',sum(int(r['tests']) for r in rs),'tests,',sum(int(r['failures'])+int(r['errors']) for r in rs),'failures')"`.
       Restore the `.sav.json` files (§3, fact 14). Do not run `:composeApp:desktopTest` (an unrelated old failure in
       `DesktopUpdaterTest`, see the Nutcracker plan, 0.3).
-- [ ] 0.5 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
+- [x] 0.5 Add the Active plan line to `.agents/AGENTS.md` (§6.5).
 
 ### Phase 1: Data files
-- [ ] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
+- [x] 1.1 Copy the six data drafts to `shared/common/src/commonMain/composeResources/files` (§6.1):
       `cp .artifacts/alice_game/drafts/alice*.csv .artifacts/alice_game/drafts/alice.json .artifacts/alice_game/drafts/alice.md shared/common/src/commonMain/composeResources/files/`
-- [ ] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/alice*` prints 0 for every file (exit code 1
+- [x] 1.2 `grep -c '%' shared/common/src/commonMain/composeResources/files/alice*` prints 0 for every file (exit code 1
       is normal when all counts are 0; do not chain with `&&`).
 
 ### Phase 2: Code wiring
-- [ ] 2.1 Apply `drafts/wiring.patch`
+- [x] 2.1 Apply `drafts/wiring.patch`
       (`git apply --check .artifacts/alice_game/drafts/wiring.patch && git apply .artifacts/alice_game/drafts/wiring.patch`),
       or make the 5 changes of §6.2 by hand.
-- [ ] 2.2 `git diff --stat` shows the 5 code files, plus the Phase 0.5 `.agents/AGENTS.md` line, this plan (because of
+- [x] 2.2 `git diff --stat` shows the 5 code files, plus the Phase 0.5 `.agents/AGENTS.md` line, this plan (because of
       the ticked boxes) and any baseline owner edits recorded in 0.2.
 
 ### Phase 3: Tests
-- [ ] 3.1 `cp .artifacts/alice_game/drafts/AliceGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/AliceGameTest.kt`
-- [ ] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --tests "com.funhouse.funhouse_engine.AliceGameTest" --console=plain`:
+- [x] 3.1 `cp .artifacts/alice_game/drafts/AliceGameTest.kt feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/AliceGameTest.kt`
+- [x] 3.2 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --tests "com.funhouse.funhouse_engine.AliceGameTest" --console=plain`:
       `1 classes, 22 tests, 0 failures` (XML check of 0.4).
-- [ ] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`:
+- [x] 3.3 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`:
       `14 classes, 183 tests, 0 failures` (XML check of 0.4).
-- [ ] 3.4 Restore the `.sav.json` files.
+- [x] 3.4 Restore the `.sav.json` files.
 
 ### Phase 4: Icon
 - [x] 4.0 Owner: put the icon in the drawable folder and name it (Q1). Done 2026-12-17: `alice_white_rabbit.png` (D11, committed in `5949567`).
-- [ ] 4.1 Check `alice_white_rabbit.png` (§6.3, step 1, with `python3 -B`).
-- [ ] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2). (`tools/alice_guide.py` and `drafts/ALICE_GUIDE.md` already name `alice_white_rabbit`.)
-- [ ] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
+- [x] 4.1 Check `alice_white_rabbit.png` (§6.3, step 1, with `python3 -B`).
+- [x] 4.2 Map it in `GameImageMapper.kt` (§6.3, step 2). (`tools/alice_guide.py` and `drafts/ALICE_GUIDE.md` already name `alice_white_rabbit`.)
+- [x] 4.3 `./gradlew :composeApp:compileKotlinDesktop` passes.
 
 ### Phase 5: Docs
-- [ ] 5.1 `cp .artifacts/alice_game/drafts/ALICE_GUIDE.md feature/funhouse-engine-kotlin/ALICE_GUIDE.md`
-- [ ] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet; line 29 while the 0.5 `Active plan:` block is present).
-- [ ] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
-- [ ] 5.4 `README.md`.
-- [ ] 5.5 The six `about_*.md` files (line 22 and the Alice block). Run
+- [x] 5.1 `cp .artifacts/alice_game/drafts/ALICE_GUIDE.md feature/funhouse-engine-kotlin/ALICE_GUIDE.md`
+- [x] 5.2 `.agents/AGENTS.md` (`- **FunHouse Engine**:` bullet; line 29 while the 0.5 `Active plan:` block is present).
+- [x] 5.3 `.docs/HOW_IT_WORKS.md` (lines 4, 16-17, 60, 114, 139). Count the games and `composeResources/files` again.
+- [x] 5.4 `README.md`.
+- [x] 5.5 The six `about_*.md` files (line 22 and the Alice block). Run
       `grep -c "Alice's Adventures in Wonderland" shared/common/src/commonMain/composeResources/files/about_*.md`: each
       of the 6 files prints 3 (line 22, the block heading, and the disclaimer, which quotes the book title).
-- [ ] 5.6 `.agents/TODO.txt` (keep every owner line; tick and move the Alice line).
-- [ ] 5.7 `.agents/GAME_IDEAS.md` (§6.5: update `updated` date on line 3, built-games sentence, normalize Gulliver plan paths to `.artifacts/GULLIVER_GAME_PLAN.md`, rights sentence, Alice row marked built).
-- [ ] 5.8 `git grep -n "The Adventures of Gulliver" -- '*.md' '*.txt'`: every doc line that lists the engine games also
+- [x] 5.6 `.agents/TODO.txt` (keep every owner line; tick and move the Alice line).
+- [x] 5.7 `.agents/GAME_IDEAS.md` (§6.5: update `updated` date on line 3, built-games sentence, normalize Gulliver plan paths to `.artifacts/GULLIVER_GAME_PLAN.md`, rights sentence, Alice row marked built).
+- [x] 5.8 `git grep -n "The Adventures of Gulliver" -- '*.md' '*.txt'`: every doc line that lists the engine games also
   lists Alice (short name `Alice` on `.docs/HOW_IT_WORKS.md` line 60; full title elsewhere) — except the Gulliver
   guide, `gulliver.md`, the Gulliver about blocks, the Gulliver plan, this plan, the plans in `.artifacts/`, the
   files in `store/` (owner, §6.5), and two lines about Gulliver only: the Gulliver line of `.agents/TODO.txt` (owner
   line, do not change it) and the Gulliver row of `.agents/GAME_IDEAS.md` (line 35).
 
 ### Phase 6: Desktop verification (agent)
-- [ ] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `14 classes, 183 tests, 0 failures`.
+- [x] 6.1 `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun --console=plain`: `14 classes, 183 tests, 0 failures`.
       Restore the `.sav.json` files.
-- [ ] 6.2 `./gradlew :composeApp:assembleDebug :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs --console=plain`
+- [x] 6.2 `./gradlew :composeApp:assembleDebug :composeApp:compileKotlinDesktop :composeApp:compileKotlinWasmJs --console=plain`
       passes (`assembleDebug` builds the Android debug APK, as the workspace rule "assemble all targets" asks; about
       5 minutes from a cold build). Never run plain `./gradlew assemble` (it also builds release versions).
-- [ ] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --console=plain`: verify that the task was **not**
+- [x] 6.3 `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 --console=plain`: verify that the task was **not**
       `SKIPPED` and that `composeApp/build/bin/iosSimulatorArm64/debugFramework/composeApp.framework` exists (§3, fact
       20). On an Intel Mac where Kotlin/Native marks the task `SKIPPED`, tick this box as
       `- [x] 6.3 → skipped on this Mac, moved to owner step 7.9 (...)`, record it in the status header and §11, and
       continue with 6.4.
-- [ ] 6.4 Play on desktop. This step needs a tool that can take screenshots and click and type in a window. Start the
+- [x] 6.4 → moved to owner step 7.8 (no desktop GUI screenshot/click tool available). Play on desktop. This step needs a tool that can take screenshots and click and type in a window. Start the
       app in the background with `./gradlew :composeApp:run` (window title "FunHouse"). **If you have no such tool,
       do not guess the results:** tick this box as `- [x] 6.4 → moved to owner step 7.8 (no desktop GUI screenshot/click
       tool available). ...`, move these checks to the owner as step 7.8, write this in the status header and in §11, and
@@ -737,11 +736,11 @@ Do not change `FUNHOUSEENGINE.md` (old, out of date), `dictionary.txt`, `.artifa
       - Multi player: **Host a new game** starts with `"Welcome to Alice's Adventures in Wonderland!"` and shows the
         `Hosting · <ip>:8082 · 1 player` subtitle.
       - Close the window, then restore the `.sav.json` files.
-- [ ] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
+- [x] 6.5 Remove the `Active plan:` line from `.agents/AGENTS.md` (§6.5). Restore the `.sav.json` files.
       `git status --short` shows only the modified and added app/doc files of §6, this plan, `.artifacts/alice_game/`
       if changed, and the baseline owner files recorded in 0.2. Nothing new is staged (`git diff --cached --name-status`
       is empty, or matches only the pre-staged owner changes recorded in 0.2).
-- [ ] 6.6 Update the status header and §11. Make sure every Phase 6 box is ticked (6.3 and 6.4 may say "moved to owner
+- [x] 6.6 Update the status header and §11. Make sure every Phase 6 box is ticked (6.3 and 6.4 may say "moved to owner
       step 7.x"). Tell the owner what is ready to review and which owner steps of Phase 7 are open.
 
 ### Phase 7: Owner steps
@@ -911,6 +910,7 @@ note it in §11.
 | 4 | 2026-12-17 | Owner asked for a review for completeness and accuracy. Reviewed at `3639422` (plan-only commit; no app change since `67a4dbe`) and verified again in a throwaway worktree (§8, Re-check 3). Fixed: step 5.5 expects 3 matches per about page, not 2; the §6.5 `GAME_IDEAS.md` line 4 replacement must include the space before `and`; step 5.8 now skips the Gulliver line of `TODO.txt` and the Gulliver row of `GAME_IDEAS.md`. Removed the "if not moved yet" case from step 0.1 (the Gulliver plan is in `.artifacts/`). Step 6.2 now uses `:composeApp:assembleDebug` instead of `compileDebugKotlinAndroid` (workspace rule "assemble all targets"; verified). Step 7.6 now says to update the two plan links if the owner moves this plan to `.artifacts/`. Status header updated. No design, text or draft changed. |
 | 4.1 | 2026-12-17 | The owner chose the icon `alice_white_rabbit.png` ("Yes, use it"): new D11, Q1 closed, 4.0 and 7.1 ticked. §6.3 and Phase 4 now name the file instead of `<icon>` (checked: `P (1024, 1024)`, about 73 KB, valid resource name, so no size reduction). Phase 4 no longer waits. Step 0.2 names the five untracked owner PNGs to preserve; step 6.4 expects the white-rabbit icon. Build with the icon mapped verified (§8, Re-check 3). The icon file and the four candidates in `unused_drawables/` were not changed. |
 | 5 | 2026-12-17 | Plan reviewed and synced at `5949567` (which committed Rev 4/4.1, `alice_white_rabbit.png` and the four `unused_drawables/alice_*.png` candidates). Synced status header, Attachments, D11, §3 fact 19, §6.2, §6.3, §6.5, `0.1`, `0.2`, `4.0`, `4.2`, `6.4` and `7.1` to `5949567`, and pre-updated `tools/alice_guide.py` and `drafts/ALICE_GUIDE.md` with `alice_white_rabbit` so `.artifacts/alice_game/` stays read-only during execution. Moved `shawl` (64, place 34 → 37) and `cake` (71, place 38 → 42) out of Looking-Glass mission rooms so `get` there does not print unrelated hints or auto-complete missions, added a `check_data()` guard in `tools/alice_design.py`, documented the two book-canonical Wonderland exceptions (`key` in 8, `thimble` in 10) in DD10 and the fifth item placement in DD16, updated walkthroughs 12 and 14 in `tools/alice_design.py`, `drafts/AliceGameTest.kt` and §5, added an explicit `leads in` cue to place 43 (`7956 words` in `0.3`, §8 and §9), and regenerated the CSV and guide drafts. Fixed the Play Store visible-game count in `7.5` (`34` → `36`, since `44a9510` did not bump line 1 for Gulliver), fixed the archive link count in `7.6` (`two` → `three`), and added line 3's `updated <date>.` edit for `GAME_IDEAS.md` in §6.5 / `5.7`. Verified 183/183 engine tests (22/22 Alice) and all four platform builds in a throwaway worktree (§8, Re-check 4). |
+| 6 | 2026-12-17 | Executed Phases 0–6 on `37d4a82`. Copied the 6 Alice data files (0 `%` chars), applied `drafts/wiring.patch` (5 code files), copied `AliceGameTest.kt` (22/22 pass; 183/183 in 14 classes), mapped `alice_white_rabbit` in `GameImageMapper.kt`, copied `ALICE_GUIDE.md`, and updated `.agents/AGENTS.md`, `.docs/HOW_IT_WORKS.md` (`49`/`48`, `twelve`, `150` files), `README.md`, all six `about_*.md` files (3 matches each), `.agents/TODO.txt` and `.agents/GAME_IDEAS.md`. Verified `:feature:funhouse-engine-kotlin:desktopTest --rerun` (`14 classes, 183 tests, 0 failures`), `:composeApp:assembleDebug`, `:composeApp:compileKotlinDesktop`, `:composeApp:compileKotlinWasmJs` and `:composeApp:linkDebugFrameworkIosSimulatorArm64` (not `SKIPPED`, `composeApp.framework` exists on Apple Silicon). Moved step 6.4 (desktop GUI play) to owner step 7.8 (no desktop GUI screenshot/click tool available). Restored `.sav.json` files and removed the `Active plan:` line from `.agents/AGENTS.md`. All changes left unstaged for owner review. |
 
 ---
 

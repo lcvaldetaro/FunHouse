@@ -1,0 +1,81 @@
+Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points taking,Status,Verbs,Text,Dependent,Incompatible,Description
+1,a candle in a brass candlestick,candle,6,1,0,0,5,off,"get,turn",,0,0,A white candle in a brass candlestick. Carry it into a dark place and turn it on to see. You wonder what the flame of a candle looks like after the candle is blown out.
+2,"your sister, reading a book",sister,1,0,0,0,0,,,,0,0,Your big sister. She is reading her book and does not look up. She has no idea that a White Rabbit just ran past.
+3,your sister's book,storybook,1,0,0,0,0,,read,"You read a few lines over your sister's shoulder. There are no pictures and no conversations, only long, long sentences about history. 'And what is the use of a book,' you think, 'without pictures or conversations?'",0,0,"A thick book with small print, and not a single picture."
+4,a large rabbit hole under the hedge,hole,2,0,0,0,0,,,,0,0,"A large rabbit hole under the hedge. It goes straight on like a tunnel, and then it dips suddenly down."
+5,"a ball of wool, all unwound",wool,3,1,0,0,10,,get,,0,0,"A ball of soft wool. Kitty has unwound most of it, and it is full of knots and tangles."
+6,a box of comfits,comfits,4,1,0,0,10,,get,,0,0,"A little box of comfits: small, round sweets. There are just enough for a crowd of hungry animals."
+7,the big armchair by the fire,armchair,5,0,0,0,0,,start,,0,0,"A big, comfortable armchair by the fire. It is the best place in the house to wind wool and to think."
+8,Dinah the cat and the white kitten Snowdrop,dinah,5,0,0,0,0,,,,0,0,"Dinah, your cat, washes the face of the white kitten Snowdrop with great care. Dinah is very good at catching mice, but you must never talk about her to a mouse."
+9,the looking-glass over the fireplace,mirror,5,0,0,0,0,,,,0,0,"A large looking-glass over the fireplace. The room in the glass looks just like this room, only the things go the other way."
+10,"Kitty, the black kitten",kitty,6,1,0,28,10,,"get,open",,0,0,"Kitty, the black kitten. She is full of mischief, but she is soft and warm, and she purrs when you pick her up."
+11,shelves with maps and pictures,shelves,7,0,0,0,0,,,,0,0,"Shelves and cupboards in the walls of the well, with maps and pictures hung on pegs."
+12,an empty jar of orange marmalade,marmalade,7,1,50,4,10,,get,,0,0,"An empty jar with the label ORANGE MARMALADE. You did not drop it, in case it fell on somebody underneath. It would look very nice on the hall table at home."
+13,the White Rabbit,rabbit,8,0,0,0,0,,start,,0,0,"The White Rabbit, in a fine waistcoat, with a watch on a chain. He hurries up and down and mutters, 'Oh! The Duchess, the Duchess! Won't she be savage if I've kept her waiting!'"
+14,a little glass table,table,8,0,0,0,0,,,,0,0,"A little three-legged table, made all of solid glass."
+15,a tiny key of gold,key,8,1,0,21,10,,"get,open",,0,0,"A tiny key of gold. It is much too small for the doors of the hall, but it fits the lock of the little door behind the curtain."
+16,a little bottle with a paper label,bottle,8,0,0,0,0,,read,"The paper label says DRINK ME, in large letters. You look carefully, and it is not marked poison. A sip of it will make you very small: just small enough for the little door.",0,0,A little bottle with a paper label tied round its neck.
+17,a little door behind a curtain,door,8,0,0,0,0,,,,0,0,"A little door about fifteen inches high, behind a low curtain. Through it you can see a lovely garden."
+18,"a Mouse, swimming",mouse,9,0,0,0,0,,,,0,0,"A Mouse, swimming in the pool of tears. He is very proud and very cross, and he does not like cats at all."
+19,the Dodo,dodo,10,0,0,0,0,,start,,0,0,"The Dodo, a large, solemn bird who likes long words. He sits with one finger pressed against his forehead while he thinks."
+20,"a Duck, a Lory, an Eaglet and other wet creatures",creatures,10,0,0,0,0,,,,0,0,"A Duck, a Lory, an Eaglet and other birds and animals, all as wet and cross as can be."
+21,a silver thimble,thimble,10,1,50,4,10,,get,,0,0,A small silver thimble from your pocket. The Dodo gave it back to you as your own prize in the Caucus-race. It would look nice on the hall table at home.
+22,a pair of white kid gloves,gloves,11,1,0,0,10,,get,,0,0,"A pair of white kid gloves, small and clean, with neat little buttons."
+23,a fan,fan,11,1,0,0,10,,get,,0,0,A small fan of paper and ivory. It is a very hot day.
+24,Bill the Lizard,bill,11,0,0,0,0,,,,0,0,"Bill the Lizard, small and nervous. Earlier today the White Rabbit sent him down the chimney, and he came out again much faster than he went in."
+25,an enormous puppy,puppy,12,0,0,0,0,,,,0,0,An enormous puppy with large round eyes. It wags its tail so hard that it nearly falls over.
+26,"the Caterpillar, sitting on top of the mushroom",caterpillar,13,0,0,0,0,,,,0,0,"A large blue Caterpillar. It sits on top of the mushroom with its arms folded and looks at you in silence. It is short-tempered, but it gives good advice: one side of the mushroom makes you grow taller, and the other side makes you grow shorter."
+27,a mushroom as tall as you,mushroom,13,0,0,0,0,,,,0,0,"A large mushroom with a flat top. You keep a piece of each side of it in your pockets, so that you can change your size when you need to."
+28,the Pigeon,pigeon,14,0,0,0,0,,,,0,0,A large Pigeon who guards her eggs. She is quite sure that you are a serpent.
+29,the Frog-Footman,footman,15,0,0,0,0,,,,0,0,"A footman in livery, with a round face and large eyes like a frog. His powdered hair curls all over his head."
+30,the Duchess,duchess,16,0,0,0,0,,,,0,0,"The Duchess, sitting on a three-legged stool in the middle of the kitchen, with the baby on her lap. She is in a very bad temper today. Later she will be very friendly, and she will find a moral in everything."
+31,"the Cook, stirring the soup",cook,16,0,0,0,0,,,,0,0,The Cook leans over the fire and stirs a large pot of soup. She shakes far too much pepper into it.
+32,"the baby, sneezing",baby,16,1,0,0,10,,get,,0,0,"A baby in long clothes, with a turned-up nose. It sneezes, howls and grunts. It is a very strange baby."
+33,a dish of the best butter,butter,16,1,0,0,10,,get,,0,0,A dish of butter. The March Hare would tell you that it is the best butter.
+34,a quiet place under the trees,clearing,17,0,0,0,0,,start,,0,0,"A soft, quiet place under the trees, with moss and ferns. It would be a good home for a small animal."
+35,"the Cheshire Cat, grinning",cat,18,0,0,0,0,,,,0,0,"The Cheshire Cat. It grins from ear to ear. 'We're all mad here,' it says. 'I'm mad. You're mad.' Then it vanishes quite slowly, beginning with the end of the tail and ending with the grin, which stays for some time after the rest of it has gone."
+36,the Hatter's watch,watch,18,1,0,0,10,,get,,0,0,"A small pocket watch. It tells the day of the month, but not the time. There are crumbs in the works."
+37,the March Hare,hare,19,0,0,0,0,,,,0,0,"The March Hare, with bits of straw in his ears. 'Have some wine,' he says politely, but there is only tea."
+38,the Hatter,hatter,19,0,0,0,0,,start,,0,0,"The Hatter, in a tall hat with a price ticket still in the band. He likes riddles: 'Why is a raven like a writing-desk?' Nobody knows the answer, and neither does he."
+39,"the Dormouse, asleep",dormouse,19,0,0,0,0,,,,0,0,"The Dormouse, fast asleep between the Hatter and the March Hare, who use it as a cushion. Now and then it wakes up and tells a story about three little sisters who lived at the bottom of a treacle-well."
+40,a big tree with a door in it,tree,20,0,0,0,0,,,,0,0,A big tree with a little door in its trunk. Through it you can see the long hall again.
+41,"a dish of tarts, hidden under a bush",tarts,21,1,0,0,20,,get,,0,0,"A dish of jam tarts, still warm. The Queen of Hearts made them, and the Knave of Hearts stole them. They must go back to the court."
+42,a pot of red paint,paint,21,1,0,0,10,,get,,0,0,"A big pot of red paint, full to the top."
+43,"Two, Five and Seven, the gardeners",gardeners,22,0,0,0,0,,start,,0,0,"Three gardeners, Two, Five and Seven. They are flat and oblong, like playing cards, with their hands and feet at the corners."
+44,a rose tree with white roses,roses,22,0,0,0,0,,,,0,0,"A large rose tree. Its roses are white, and that is a terrible mistake: the Queen wanted a red rose tree."
+45,the Queen of Hearts,queen,23,0,0,0,0,,start,,0,0,"The Queen of Hearts, in a furious temper. She has only one way of settling all difficulties, great or small: 'Off with his head!' But nobody is ever really hurt. The King pardons them all when she is not looking."
+46,a paint brush,paintbrush,24,1,0,0,10,,get,,0,0,A paint brush with red paint still on it.
+47,"a hedgehog, rolled up in a ball",hedgehog,24,1,0,0,10,,get,,0,0,"A hedgehog, rolled up in a tight ball. In this croquet game, the hedgehogs are the balls."
+48,"the King of Hearts, in his crown and wig",king,25,0,0,0,0,,start,,0,0,"The King of Hearts. He is the judge today, so he wears his crown on top of his great wig. He is kind, and much less fierce than the Queen."
+49,the jury: twelve little creatures with slates,jury,25,0,0,0,0,,,,0,0,"Twelve jurors, animals and birds, each with a slate and a pencil. They write down their names, in case they forget them before the end of the trial."
+50,the Knave of Hearts,knave,25,0,0,0,0,,,,0,0,"The Knave of Hearts, who stole the tarts. He stands before the King and looks rather sorry."
+51,"the Gryphon, asleep in the sun",gryphon,26,0,0,0,0,,,,0,0,"A Gryphon, with the head and wings of an eagle and the body of a lion. It wakes up, rubs its eyes and laughs at the Queen. 'They never executes nobody, you know,' it says."
+52,a flamingo,flamingo,26,1,0,0,10,,get,,0,0,"A pink flamingo with a very long neck. In this croquet game, the flamingos are the mallets."
+53,"the Mock Turtle, sighing",turtle,27,0,0,0,0,,,,0,0,"The Mock Turtle, with the head and the hind feet of a calf and the shell of a turtle. He sighs deeply and sobs. 'It's all his fancy,' says the Gryphon. 'He hasn't got no sorrow, you know.'"
+54,"the chessmen, walking about in the hearth",chessmen,28,0,0,0,0,,,,0,0,"The Red King and Red Queen, the White King and White Queen, and two Castles, all walking about among the cinders in the hearth. They are very small, and they cannot see you or hear you."
+55,a looking-glass book,poem,28,1,0,0,10,,"get,read","The words are all backwards! You hold the book up to the looking-glass, and the words go the right way again. JABBERWOCKY. 'Twas brillig, and the slithy toves / Did gyre and gimble in the wabe; / All mimsy were the borogoves, / And the mome raths outgrabe. It seems very pretty, but it is rather hard to understand.",0,0,"A book of poems. The words in it run backwards, so you can read them only in a looking-glass."
+56,a railway ticket,ticket,29,1,0,0,10,,get,,0,0,"A railway ticket, as long as your hand. Nobody seems to have lost it."
+57,"the Tiger-lily, the Rose and the Daisies",flowers,30,0,0,0,0,,,,0,0,"The Tiger-lily, the Rose and the Daisies. They can all talk, because the beds in this garden are hard, so they never fall asleep."
+58,the Red Queen,redqueen,31,0,0,0,0,,,,0,0,"The Red Queen, a chess Queen who is now taller than you. 'Faster! Faster!' she says, and you run with her until you cannot breathe, but you stay in the same place. 'Here, you see, it takes all the running you can do to keep in the same place.'"
+59,"the Guard, with an opera-glass",guard,32,0,0,0,0,,start,,0,0,"The Guard. He looks at you through a telescope, then through a microscope, and then through an opera-glass."
+60,a Gnat as big as a chicken,gnat,32,0,0,0,0,,,,0,0,"A Gnat about the size of a chicken. It sits on your thumb, sighs a great deal and makes sad little jokes."
+61,a Fawn,fawn,33,0,0,0,0,,,,0,0,"A Fawn with large, gentle eyes. In this wood it does not know that it is a fawn, so it is not afraid of you."
+62,a new rattle,rattle,33,1,0,0,10,,get,,0,0,"A new rattle, shiny and white. It is only a little bit broken."
+63,Tweedledum and Tweedledee,tweedles,34,0,0,0,0,,start,,0,0,"Tweedledum and Tweedledee, two fat little men, exactly alike. They stand with their arms round each other's necks and answer every question with a poem or a word of logic."
+64,"a shawl, blowing in the wind",shawl,37,1,0,0,10,,get,,0,0,"A white shawl, blown about by the wind."
+65,"the White Queen, very untidy",whitequeen,35,0,0,0,0,,start,,0,0,"The White Queen. Her shawl has blown away, and her hair is a terrible tangle. She lives backwards, so she remembers things before they happen."
+66,"the Sheep, knitting",sheep,36,0,0,0,0,,,,0,0,"An old Sheep in spectacles, knitting with fourteen pairs of needles at once."
+67,a hairbrush,hairbrush,36,1,0,0,10,,get,,0,0,"A hairbrush with soft bristles, very good for a tangle."
+68,a long knife,knife,36,1,0,0,10,,get,,0,0,A long knife for cutting cake.
+69,a little boat among the rushes,rushes,37,0,0,0,0,,,,0,0,A little boat among the scented rushes. The best rushes are always a little too far away to reach.
+70,"Humpty Dumpty, sitting on the wall",humpty,38,0,0,0,0,,start,,0,0,"Humpty Dumpty, a large egg with a face, sitting on the narrow top of a high wall. He is very proud of his cravat, or is it his belt? You cannot tell where his neck ends and his waist begins."
+71,a plum-cake on a dish,cake,42,1,0,0,10,,get,,0,0,A large plum-cake on a big dish. It is a Looking-glass cake.
+72,the Lion and the Unicorn,lion,39,0,0,0,0,,start,,0,0,"The Lion and the Unicorn, tired after their fight for the crown. The Unicorn thinks that you are a fabulous monster. 'Well, now that we have seen each other,' he says, 'if you'll believe in me, I'll believe in you.'"
+73,the White Knight,knight,40,0,0,0,0,,start,,0,0,"The White Knight, in tin armour, with a gentle face and large, mild eyes. His horse carries many strange things that he invented: a beehive, a mouse-trap and a bunch of carrots."
+74,the Red Knight,redknight,41,0,0,0,0,,,,0,0,"The Red Knight, in red armour, with a great club. He wanted to take you prisoner, but the White Knight said that you were his prisoner, so they had a battle about it."
+75,"a little wooden box, upside down",box,41,1,0,0,10,,get,,0,0,"A little box, made by the White Knight. He carries it upside down, so that the rain cannot get in."
+76,the last little brook,brook,42,0,0,0,0,,,,0,0,"The last little brook, narrow enough to jump over."
+77,a crown of gold,crown,43,1,0,44,20,,"get,open",,0,0,"A crown of gold, very heavy and very tight. It fits your head exactly."
+78,a big archway with words over it,archway,43,0,0,0,0,,read,"QUEEN ALICE. Under the words are two bell-handles: one is marked Visitors' Bell, and the other is marked Servants' Bell.",0,0,"A big archway with words carved over it, and a door underneath."
+79,"the Red Queen and the White Queen, at the table",queens,44,0,0,0,0,,start,,0,0,"The Red Queen and the White Queen, one on each side of the empty chair in the middle. They look at you as if you are late."
+80,a leg of mutton and a pudding,mutton,44,0,0,0,0,,,,0,0,"A leg of mutton and a large plum-pudding. In the Looking-glass world, it is not polite to cut anybody that you have been introduced to."

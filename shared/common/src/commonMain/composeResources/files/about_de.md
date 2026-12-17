@@ -19,7 +19,7 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 
 ## Urheberrechte für Spiel-Engines und Spiele
 
-* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz & The Adventures of Gulliver Game Engine**
+* **Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland Game Engine**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Alle Rechte vorbehalten.*
@@ -63,6 +63,10 @@ Jede in der App verwendete Sprache, wie z. B. *"Gewinne,"* *"Preise"* oder *"Bar
 * **Das Spiel "The Adventures of Gulliver"**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Lemuel Gulliver und die anderen Figuren stammen aus dem Buch "Gulliver's Travels" (1726) von Jonathan Swift, das gemeinfrei ist. Das Spiel verwendet keinen Film, keinen Zeichentrickfilm, keine Fernsehserie und keine illustrierte Ausgabe. Dieses Spiel wurde von keiner Film-, Fernseh-, Animations- oder Spielzeugfirma hergestellt, genehmigt oder gesponsert.*
+
+* **Das Spiel "Alice's Adventures in Wonderland"**
+  * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
+  * *Alice und die anderen Figuren stammen aus den Büchern "Alice's Adventures in Wonderland" (1865) und "Through the Looking-Glass" (1871) von Lewis Carroll, die gemeinfrei sind. Das Spiel verwendet keinen Film, keinen Zeichentrickfilm, keine Fernsehserie, kein Videospiel, kein Lied und keine illustrierte Ausgabe. Dieses Spiel wurde von keiner Film-, Fernseh-, Animations-, Spiele- oder Spielzeugfirma hergestellt, genehmigt oder gesponsert.*
 
 * **Das Spiel "Lost Island"**
   * *Gemeinfrei.*

@@ -104,6 +104,14 @@ fun installFiles() {
         installFile("gulliverplaces.csv")
         installFile("gulliver.md")
 
+        // alice
+        installFile("alice.json")
+        installFile("alice.csv")
+        installFile("alicegoals.csv")
+        installFile("aliceobjects.csv")
+        installFile("aliceplaces.csv")
+        installFile("alice.md")
+
     } catch (e: Exception) {
         e.printStackTrace()
     }
@@ -122,6 +130,7 @@ fun getGenreForNickname(nickname: String): GameGenre {
         "nutcracker", "nutcrackersingle" -> GameGenre.ADVENTURE
         "oz", "ozsingle" -> GameGenre.ADVENTURE
         "gulliver", "gulliversingle" -> GameGenre.ADVENTURE
+        "alice", "alicesingle" -> GameGenre.ADVENTURE
         else -> GameGenre.OTHER
     }
 }
@@ -753,6 +762,61 @@ val defaultGulliverGameSingle = Game(
     objectsFile = DownloadableFile("gulliverobjects.csv"),
     goalsFile = DownloadableFile("gullivergoals.csv"),
     helpFile = DownloadableFile("gulliver.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultAliceGame = Game(
+    gameName = "alice",
+    nickName = "alice",
+    multiPlayer = true,
+    gameType = GameType.MULTIPLAYER,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "alice",
+    title = "Alice's Adventures in Wonderland\nMulti Player",
+    menuTitle = "Alice",
+    greeting = "Curiouser and curiouser! A strange adventure is waiting!",
+    description = "From Lewis Carroll's books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole into Wonderland, and on another day she steps through the looking-glass into a country that is a great game of chess. Help the strange people that you meet, bring back the stolen tarts, and become a Queen.",
+    version = "1.0",
+    about = "Alice's Adventures in Wonderland\nFrom the books of 1865 and 1871 by Lewis Carroll.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 5, 13, 30),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("alice.csv"),
+    placesFile = DownloadableFile("aliceplaces.csv"),
+    objectsFile = DownloadableFile("aliceobjects.csv"),
+    goalsFile = DownloadableFile("alicegoals.csv"),
+    helpFile = DownloadableFile("alice.md"),
+    licenseFile = DownloadableFile("funhouselicense.txt"),
+    composableTextGame = true,
+    gameClass = GengameKotlin(),
+    localGame = null,
+)
+
+val defaultAliceGameSingle = Game(
+    gameName = "alicesingle",
+    nickName = "alicesingle",
+    multiPlayer = false,
+    gameGenre = GameGenre.ADVENTURE,
+    saveFilePrefix = "alicesingle",
+    title = "Alice's Adventures in Wonderland\nSingle Player",
+    menuTitle = "Alice",
+    greeting = "Curiouser and curiouser! A strange adventure is waiting!",
+    description = "From Lewis Carroll's books of 1865 and 1871: Alice follows the White Rabbit down the rabbit hole into Wonderland, and on another day she steps through the looking-glass into a country that is a great game of chess. Help the strange people that you meet, bring back the stolen tarts, and become a Queen.",
+    version = "1.0",
+    about = "Alice's Adventures in Wonderland\nFrom the books of 1865 and 1871 by Lewis Carroll.\nCreated in 2026.\n",
+    startPlaces = listOf(1, 5, 13, 30),
+    maxObjects = 5,
+    directions = defaultFunhouseDirections,
+    directionColumns = 6,
+    mainGameFile = DownloadableFile("alice.csv"),
+    placesFile = DownloadableFile("aliceplaces.csv"),
+    objectsFile = DownloadableFile("aliceobjects.csv"),
+    goalsFile = DownloadableFile("alicegoals.csv"),
+    helpFile = DownloadableFile("alice.md"),
     licenseFile = DownloadableFile("funhouselicense.txt"),
     composableTextGame = true,
     gameClass = GengameKotlin(),
