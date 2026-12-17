@@ -1,5 +1,5 @@
 ## Android Mobile Production
-175
+176
 ## Android Mobile Testing
 176
 ## iOS Mobile Production
@@ -9,8 +9,8 @@ Not released yet
 ## Desktop Mac Intel
 175
 ## Desktop Mac Apple Silicon
-175
+176
 ## Desktop Windows
-175
+176
 ## Web
-174
+176
