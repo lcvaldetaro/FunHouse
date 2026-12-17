@@ -18,5 +18,5 @@
 [x] Nutcracker and the Mouse King game
 [x]-new multiplayer icon that is more "happy"
 [x] The Wonderful Wizard of Oz game
-[x] The Adventures of Gulliver game (plan: .agents/GULLIVER_GAME_PLAN.md)
-[x] Alice's Adventures in Wonderland game (plan: .agents/ALICE_GAME_PLAN.md)
+[x] The Adventures of Gulliver game
+[x] Alice's Adventures in Wonderland game
