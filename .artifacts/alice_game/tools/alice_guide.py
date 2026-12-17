@@ -46,7 +46,7 @@ Data files (in `shared/common/src/commonMain/composeResources/files`):
 | `alice.md` | Player help |
 
 Nicknames: `alice` (multi player) and `alicesingle` (single player). The menu label (`menuTitle`) is "Alice".
-The owner makes the menu icon. Until it is mapped in `GameImageMapper.kt`, the game shows the default FunHouse icon.
+The menu icon is the `alice_white_rabbit` drawable (`alice_white_rabbit.png`).
 
 Tests: `src/desktopTest/kotlin/com/funhouse/funhouse_engine/AliceGameTest.kt` checks the data files, checks that no
 words from later versions are in the game, and plays every mission below from start to end.

@@ -31,7 +31,7 @@ Data files (in `shared/common/src/commonMain/composeResources/files`):
 | `alice.md` | Player help |
 
 Nicknames: `alice` (multi player) and `alicesingle` (single player). The menu label (`menuTitle`) is "Alice".
-The owner makes the menu icon. Until it is mapped in `GameImageMapper.kt`, the game shows the default FunHouse icon.
+The menu icon is the `alice_white_rabbit` drawable (`alice_white_rabbit.png`).
 
 Tests: `src/desktopTest/kotlin/com/funhouse/funhouse_engine/AliceGameTest.kt` checks the data files, checks that no
 words from later versions are in the game, and plays every mission below from start to end.
@@ -118,15 +118,15 @@ The game follows the design rules in [STEAMBOAT_WHISTLE_GUIDE.md](STEAMBOAT_WHIS
 | :- | :--- | :--- | :--- |
 | 32 | In the Railway Carriage | w 31, e 33 | Mission 10 |
 | 33 | In the Wood Where Things Have No Names | w 32, e 34 | Items: rattle |
-| 34 | In the Wood of Tweedledum and Tweedledee | w 33, e 35 | Items: shawl. Mission 11 |
+| 34 | In the Wood of Tweedledum and Tweedledee | w 33, e 35 | Mission 11 |
 | 35 | In the White Queen's Wood | w 34, in 36, e 37 | Mission 12 |
 | 36 | In the Sheep's Little Shop | out 35 | Dark (`candle`). Items: hairbrush, knife |
-| 37 | On the River of Rushes | w 35, e 38 |  |
-| 38 | At Humpty Dumpty's Wall | w 37, e 39 | Items: cake. Mission 13 |
+| 37 | On the River of Rushes | w 35, e 38 | Items: shawl |
+| 38 | At Humpty Dumpty's Wall | w 37, e 39 | Mission 13 |
 | 39 | In the Town of the Lion and the Unicorn | w 38, e 40 | Mission 14 |
 | 40 | In the White Knight's Wood | w 39, s 41, e 42 | Mission 15 |
 | 41 | In the Red Knight's Clearing | n 40 | Items: box |
-| 42 | At the Last Brook | w 40, e 43 |  |
+| 42 | At the Last Brook | w 40, e 43 | Items: cake |
 | 43 | On the Eighth Square | w 42, in 44 (locked) | Items: crown |
 | 44 | At Queen Alice's Feast | out 43 | Mission 2 |
 
@@ -173,9 +173,9 @@ All walkthroughs start on the Riverbank (place 1). The tests walk there first fr
 | 9 | n, down, down, get key, open door, e, n, n, get hedgehog, n, get flamingo, s, s, start queen |
 | 10 | e, n, w, get kitty, e, e, open mirror, in, down, get ticket, out, n, e, start guard |
 | 11 | e, n, w, get kitty, e, e, open mirror, in, down, out, n, e, e, get rattle, e, start tweedles |
-| 12 | e, n, w, get candle, get kitty, e, e, open mirror, in, down, out, n, e, e, e, get shawl, e, in, turn candle, get hairbrush, out, start whitequeen |
+| 12 | e, n, w, get candle, get kitty, e, e, open mirror, in, down, out, n, e, e, e, e, e, get shawl, w, in, turn candle, get hairbrush, out, start whitequeen |
 | 13 | e, n, w, get kitty, e, e, open mirror, in, get poem, down, out, n, e, e, e, e, e, e, start humpty |
-| 14 | e, n, w, get candle, get kitty, e, e, open mirror, in, down, out, n, e, e, e, e, in, turn candle, get knife, out, e, e, get cake, e, start lion |
+| 14 | e, n, w, get candle, get kitty, e, e, open mirror, in, down, out, n, e, e, e, e, in, turn candle, get knife, out, e, e, e, e, e, get cake, w, w, start lion |
 | 15 | e, n, w, get kitty, e, e, open mirror, in, down, out, n, e, e, e, e, e, e, e, e, s, get box, n, start knight |
 | Bonus: marmalade bonus | e, n, w, get candle, e, s, w, n, down, turn candle, get marmalade, up, s, e, n, drop marmalade |
 | Bonus: thimble bonus | n, down, down, w, s, get thimble, n, e, up, up, s, e, n, drop thimble |

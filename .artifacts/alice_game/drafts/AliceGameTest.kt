@@ -324,7 +324,7 @@ class AliceGameTest {
 
     @Test
     fun testMissionHelpTheWhiteQueen() = assertMission(
-        12, toGlassCandle + toTrain + listOf("e", "e", "get shawl", "e", "in", "turn candle", "get hairbrush", "out", "start whitequeen")
+        12, toGlassCandle + toTrain + listOf("e", "e", "e", "e", "get shawl", "w", "in", "turn candle", "get hairbrush", "out", "start whitequeen")
     )
 
     @Test
@@ -334,7 +334,7 @@ class AliceGameTest {
 
     @Test
     fun testMissionCutThePlumCake() = assertMission(
-        14, toGlassCandle + toTrain + listOf("e", "e", "e", "in", "turn candle", "get knife", "out", "e", "e", "get cake", "e", "start lion")
+        14, toGlassCandle + toTrain + listOf("e", "e", "e", "in", "turn candle", "get knife", "out", "e", "e", "e", "e", "e", "get cake", "w", "w", "start lion")
     )
 
     @Test

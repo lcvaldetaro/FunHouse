@@ -147,14 +147,14 @@ OBJECTS = {
     61: ("a Fawn", "fawn", 33, 0, 0, 0, 0, "", ""),
     62: ("a new rattle", "rattle", 33, 1, 0, 0, 10, "", "get"),
     63: ("Tweedledum and Tweedledee", "tweedles", 34, 0, 0, 0, 0, "", "start"),
-    64: ("a shawl, blowing in the wind", "shawl", 34, 1, 0, 0, 10, "", "get"),
+    64: ("a shawl, blowing in the wind", "shawl", 37, 1, 0, 0, 10, "", "get"),
     65: ("the White Queen, very untidy", "whitequeen", 35, 0, 0, 0, 0, "", "start"),
     66: ("the Sheep, knitting", "sheep", 36, 0, 0, 0, 0, "", ""),
     67: ("a hairbrush", "hairbrush", 36, 1, 0, 0, 10, "", "get"),
     68: ("a long knife", "knife", 36, 1, 0, 0, 10, "", "get"),
     69: ("a little boat among the rushes", "rushes", 37, 0, 0, 0, 0, "", ""),
     70: ("Humpty Dumpty, sitting on the wall", "humpty", 38, 0, 0, 0, 0, "", "start"),
-    71: ("a plum-cake on a dish", "cake", 38, 1, 0, 0, 10, "", "get"),
+    71: ("a plum-cake on a dish", "cake", 42, 1, 0, 0, 10, "", "get"),
     72: ("the Lion and the Unicorn", "lion", 39, 0, 0, 0, 0, "", "start"),
     73: ("the White Knight", "knight", 40, 0, 0, 0, 0, "", "start"),
     74: ("the Red Knight", "redknight", 41, 0, 0, 0, 0, "", ""),
@@ -234,11 +234,11 @@ WALKTHROUGHS = {
     9: TO_GARDEN + ["n", "n", "get hedgehog", "n", "get flamingo", "s", "s", "start queen"],
     10: TO_GLASS + ["down", "get ticket", "out", "n", "e", "start guard"],
     11: TO_GLASS + TO_TRAIN + ["e", "get rattle", "e", "start tweedles"],
-    12: TO_GLASS_CANDLE + TO_TRAIN + ["e", "e", "get shawl", "e", "in", "turn candle", "get hairbrush", "out",
-                                      "start whitequeen"],
+    12: TO_GLASS_CANDLE + TO_TRAIN + ["e", "e", "e", "e", "get shawl", "w", "in", "turn candle", "get hairbrush",
+                                      "out", "start whitequeen"],
     13: TO_GLASS + ["get poem"] + TO_TRAIN + ["e", "e", "e", "e", "e", "start humpty"],
-    14: TO_GLASS_CANDLE + TO_TRAIN + ["e", "e", "e", "in", "turn candle", "get knife", "out", "e", "e", "get cake",
-                                      "e", "start lion"],
+    14: TO_GLASS_CANDLE + TO_TRAIN + ["e", "e", "e", "in", "turn candle", "get knife", "out", "e", "e", "e", "e", "e",
+                                      "get cake", "w", "w", "start lion"],
     15: TO_GLASS + TO_TRAIN + ["e", "e", "e", "e", "e", "e", "e", "s", "get box", "n", "start knight"],
 }
 
@@ -384,6 +384,10 @@ def check_data():
     for n, o in OBJECTS.items():
         if o[4] and o[5] in rooms:
             errors.append(f"bonus drop of object {n} is in goal room {o[5]}")
+    # No moveable object in a goal room except key (15, room 8) and thimble (21, room 10) (DD10).
+    for n, o in OBJECTS.items():
+        if "get" in o[8] and o[2] in rooms and n not in (15, 21):
+            errors.append(f"moveable object {n} ({o[1]}) is in goal room {o[2]}")
     # reachability with all locks open
     for s in START_PLACES:
         seen, todo = {s}, [s]
