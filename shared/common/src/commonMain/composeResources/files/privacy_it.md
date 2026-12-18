@@ -16,4 +16,4 @@ Nella situazione sopra descritta, garantiamo che le tue PII saranno utilizzate s
 
 ## Pubblicità
 
-Sulle piattaforme mobili, questa app mostra annunci forniti da Google AdMob. In base alle tue preferenze di consenso, Google e i suoi partner pubblicitari possono raccogliere identificatori del dispositivo e dati di utilizzo per mostrare e misurare gli annunci. Puoi gestire le tue scelte di consenso nelle impostazioni dell'app o nelle impostazioni sulla privacy del dispositivo.
+Sulle piattaforme mobili, questa app mostra annunci forniti da Google AdMob. In base alle tue preferenze di consenso, Google e i suoi partner pubblicitari possono raccogliere identificatori del dispositivo e dati di utilizzo per mostrare e misurare gli annunci. Puoi gestire le tue scelte di consenso nelle impostazioni sulla privacy del dispositivo.

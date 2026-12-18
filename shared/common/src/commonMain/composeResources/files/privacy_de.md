@@ -16,4 +16,4 @@ In der oben genannten Situation garantieren wir, dass Ihre personenbezogenen Dat
 
 ## Werbung
 
-Auf mobilen Plattformen zeigt diese App Werbung von Google AdMob an. Vorbehaltlich Ihrer Einwilligungseinstellungen können Google und seine Werbepartner Gerätekennungen und Nutzungsdaten erfassen, um Anzeigen bereitzustellen und zu messen. Sie können Ihre Einwilligungsoptionen in den App-Einstellungen oder den Datenschutzeinstellungen Ihres Geräts verwalten.
+Auf mobilen Plattformen zeigt diese App Werbung von Google AdMob an. Vorbehaltlich Ihrer Einwilligungseinstellungen können Google und seine Werbepartner Gerätekennungen und Nutzungsdaten erfassen, um Anzeigen bereitzustellen und zu messen. Sie können Ihre Einwilligungsoptionen in den Datenschutzeinstellungen Ihres Geräts verwalten.

@@ -16,4 +16,4 @@ In the above situation, we guarantee that your PII will only be used for contact
 
 ## Advertising
 
-On mobile platforms, this app displays ads provided by Google AdMob. Subject to your consent preferences, Google and its advertising partners may collect device identifiers and usage data to serve and measure ads. You can manage your consent choices in the app settings or your device privacy settings.
+On mobile platforms, this app displays ads provided by Google AdMob. Subject to your consent preferences, Google and its advertising partners may collect device identifiers and usage data to serve and measure ads. You can manage your consent choices in your device privacy settings.
