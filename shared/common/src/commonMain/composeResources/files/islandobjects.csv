@@ -21,13 +21,13 @@ Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,P
 20,some Silver bars,silver,11,,100,17,10,,get,,,,Many bars of pure silver
 21,a lamp,lamp,7,,,,10,off,"get,turn",,,,"It is a gaz lamp, has a switch on the side that ignites it"
 22,a liquid Container,Container,10,,500,12,10,,get,,,,It is a 20 Gallon container
-23,Fuel,Fuel,9,,500,12,100,,get,,22,21,"Fuel - about 15 gallons, smells like querosene"
+23,Jet fuel,jetfuel,9,,500,12,100,,get,,22,21,"Fuel - about 15 gallons, smells like querosene"
 24,a bucket,bucket,1,,,,5,,get,,,,Just a plain bucket
 25,a Knife,Knife,3,1,,,50,,get,,,,A 5-inch sharp knife
 26,a Revolver,Revolver,10,2,,,50,,get,,,,A 32 Caliber Smith & Wesson revolver with one bullet only.
 27,a Gun,Gun,6,5,,,50,,get,,,,"A Walter PPK, magazine loaded."
 28,a Toolbox,toolbox,26,,,,10,,get,,,,"A toolbox, full of tools."
-29,a large house with 2 floors,large house,9,,,,,,,,,,a large house with 2 floors
+29,a large house with 2 floors,mansion,9,,,,,,,,,,a large house with 2 floors
 30,a Barrel ,Barrel,14,,,,,,get,,,,"a Golden Barrel, full of diamonds"
 31,some water,water,19,,,,10,,get,,,,Large bottle of drinkable water
 32,a message,message,16,,,,,,read,Beware of falling over the ledge!,,,A message engraved on the grave

@@ -1757,7 +1757,7 @@ class GengameKotlin : BaseKotlinGame() {
             return
         }
 
-        if (myPosition == 5 && gameNickName == "island") { // Forest (Lost Island key in forest path or Sandy Shore)
+        if (myPosition == 5 && gameNickName.startsWith("island")) { // Sandy Shore
             if (sand < 3) {
                 sand++
                 if (sand == 3) {
@@ -1770,7 +1770,7 @@ class GengameKotlin : BaseKotlinGame() {
             } else {
                 myPrintf("You can't dig more deep.\n")
             }
-        } else if (myPosition == 16 && gameNickName == "funhouse") {
+        } else if (myPosition == 16 && gameNickName.startsWith("island")) {
             myPrintf("As you approach to the grave to dig it, you can hear a demonic voice from the grave. You drop the shovel with fright.\n")
             objPosition[shovel] = myPosition
             numObjsCarried--

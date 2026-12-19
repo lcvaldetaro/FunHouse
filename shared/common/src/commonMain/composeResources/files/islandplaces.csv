@@ -7,13 +7,13 @@ Number,Place,South,North,West,East,SW,SE,NW,NE,Up,Down,In,Out,Points,Status,Obje
 6,In a boat.,,5,,,,,,,,,,5,,,,,,It is a small boat. You can see and hear a sea splashing off the shore.
 7,in a Forest path.,5,8,,,,,,,,,,,,,,,,"This is a small path in the wood that runs from north to south. To the south  sounds of sea can be heard, and you can see some buildings to the north. The wood is here less frequent."
 8,in a Forest path.,7,9,,,,,,,,,,,,,,,,"You are on a a small path in the wood that continues to the north and to the south. To the north you can see a small village, and to the south you can hear the sounds of sea."
-9,In a village.,8,11,15,-10,,,,20,,,-10,,,,,,,"This is a small village on the small clearing sorrounded by wood. Here, you can see some houses all made of bamboo wood, a large house with 2 floors to the northeast,  and an old house made of solid rock to the east. Yet, although village looks habitable, there is no body here. You can see a rocky ledge to the west, and a distant mountain to the north. There is a path running into the woods to the south. There is a fuel pump."
-10,In an old house.,,,9,,,,,,,,,9,50,dark,21,You cannot enter. The door is locked.,It is pitch dark,"From the ceiling, an oil lamp gives some light. The house contains only one room with no windows and one door to the west. The walls are old and rusty, and you can feel the moisture in the air."
+9,In a village.,8,11,15,-10,,,,20,,,-10,,,,,"You cannot go that way. The old house door opens with the golden key: carry the key, type open door, then go east or in.",,"This is a small village on the small clearing sorrounded by wood. Here, you can see some houses all made of bamboo wood, a large house with 2 floors to the northeast,  and an old house made of solid rock to the east. Yet, although village looks habitable, there is no body here. You can see a rocky ledge to the west, and a distant mountain to the north. There is a path running into the woods to the south. There is a fuel pump."
+10,In an old house.,,,9,,,,,,,,,9,50,dark,21,,It is pitch dark,"From the ceiling, an oil lamp gives some light. The house contains only one room with no windows and one door to the west. The walls are old and rusty, and you can feel the moisture in the air."
 11,at a Mountain side.,9,12,,,,,,,,,,,,,,,,You are on a path that runs up in mountain to the north. You can see a village surrounded by woods to the south.
 12,at a Mountain side.,11,13,,,,,,,,,,,,,,,,You are on a path that runs up in mountain to the north. You can see a village surrounded by woods to the south.
 13,at a Cave mouth.,12,14,,,,,,,,,14,,,,,,,You are in front of an entrance to the cave to the north. There is a path going down to the south.
 14,In a cave.,13,,,,,,,,,,,13,,,,,,You are in a cave. It is a small cave. 
-15,in a Cliff path.,,,16,9,,,,,,29,,,,,,,,This is a small rocky pathway that leads to the ledge on the west. You can see a village to the east and an exit leading south. You can hear drops of water from somewhere.
+15,in a Cliff path.,,,16,9,,,,,,29,,,,,,,,This is a small rocky pathway that leads to the ledge on the west. You can see a village to the east and a steep drop leading down. You can hear drops of water from somewhere.
 16,in a Rocky ledge.,,,,15,,,,,,,,,,,,,,"You are on top of the rocky ledge. Here you can see a grave that speaks : '....Here lies CyberDaemon....', followed by a message. Looking around you can see woods far below, and a small village to the east. To the north you can see a distant huge mountain. There is a chasm all around you except the small path to the east."
 17,in a Dead end.,,1,,,,,,,,,,,,,,,,This is just a dead end with nothing to it.
 18,in a Dark pit.,,,,,,,,,1,,,,-255,,,,,You fell on a dark pit to your death and died! Game over.
@@ -26,5 +26,5 @@ Number,Place,South,North,West,East,SW,SE,NW,NE,Up,Down,In,Out,Points,Status,Obje
 25,in the Den of the second floor of a house.,,27,,26,,,28,,,20,,,,,,,,There are stairs here.
 26,in The master bedroom of a house.,,,25,,,,,,,,,,,,,,,in The master bedroom of a house.
 27,in the guest bedroom of a house.,25,,,,,,,,,,,,,,,,,in the guest bedroom of a house.
-28,int a small bedroom of a house.,,,,,,25,,,,,,,,,,,,int a small bedroom of a house.
+28,in a small bedroom of a house.,,,,,,25,,,,,,,,,,,,in a small bedroom of a house.
 29,in the bottom of a rocky ledge,,,,,,,,,1,,,,-255,,,,,"You have obviously not read the sign, so you slip off the ledge and  fell to your death and died!  Game over."
