@@ -9,8 +9,8 @@ Not released yet
 ## Desktop Mac Intel
 177
 ## Desktop Mac Apple Silicon
-176
+177
 ## Desktop Windows
-176
+177
 ## Web
 176
