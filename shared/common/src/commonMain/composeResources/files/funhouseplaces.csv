@@ -1,23 +1,23 @@
 Number,Place,South,North,West,East,SW,SE,NW,NE,Up,Down,In,Out,Points,Status,Object dependency,Message,Alternate description,Description
-1, Hall of Optical Illusions,-21,3,12,2,,,,,,,,,,10,,,,,A grand hall lined with warping mirrors and optical illusions. Exits lead North East West and South.
-2,Makeshift Klown Kart Racing Chamber,,,1,,,,,,,,,,,,,,,Makeshift Klown Kart Racing Chamber with a couple of rusted karts on tracks. Exits lead West.
-3,Hall of Ghostly Frivolity and Art,1,5,4,13,,,,,,,,,10,dark,6,,This room is dark,A dimly lit gallery of haunted clown paintings. Exits lead South North West and East.
-4,Rickety Stairs to the Basement,,,,3,,,,,,,18,,,,,,,Rickety Stairs to the Basement leading down. Exits lead East and Down.
-5,Blood-shock Hall of Doom 1,3,6,7,-8,,,,,,,,,,,,You cannot enter. The door is locked.,,Blood-shock Hall of Doom 1
-6,Blood-shock Hall of Doom 2,5,9,10,11,,,,,,,,,,,,,,,Blood-shock Hall of Doom 2
-7,The Bemusing Musical Room of Merry Amusement,,,,5,,,,,,,,,,,,,,,The Bemusing Musical Room of Merry Amusement
-8,The Hellhound's Enclosure,,,5,16,,,,,,,,,,,,,,,The Hellhound's Enclosure. An iron gate leads East.
-9,Upstairs to second floor,6,,20,19,,,,,,15,,,,,,,,Upstairs landing to the second floor. Exits lead South East West and Down.
-10,Conspicious Trap Door,,,,6,,,,,,,18,,,,,,,Conspicious Trap Door leading down. Exits lead East and Down.
-11,The Scorching Cell,,,6,,,,,,,,,,,,,,,,The Scorching Cell
-12,Mirror Maze of Infinite Reflections,12,12,12,1,,,,,,,,,,,,,,An labyrinth of mirrors reflecting your image infinitely. Directions loop unless you head South.
-13,Chamber of Creepy Puppets,,,3,,,,,,,,,,,,,,,,A chilling chamber filled with hanging puppets and marionettes. Exits lead West.
-14,The Old Control Room,,,,18,,,,,,,,,,,,,,A dusty mechanical room containing generator switchboards. Exits lead East.
-15,The Spiral Giant Slide,,,,,,,,,,,4,,,,,,,A polished wooden spiral slide leading down. Exits lead Down.
-16,Haunted Carousel Clearing,8,,,-22,,,,,,,,,,10,,You cannot enter. The exit gate is locked.,,An open clearing featuring a silent dark carousel. The heavy exit gate lies to the East.
-17,Mystic Fortune Teller's Booth,,12,,,,,,,,,,,,,,,,A small booth housing the mechanical fortune teller Zoltar. Exits lead North.
-18,The Secret Mechanical Shaft,,,14,,,,,,10,4,,,,,,,,A tight mechanical shaft connecting parts of the funhouse. Exits lead West Up and Down.
-19,Ringmaster's Private Den,,,9,,,,,,,,,,,,,,,,The Ringmaster's private office decorated with old circus posters. Exits lead West.
-20,The Hall of Vertigo,,,,9,,,,,,,,,,,,,,,A rotating tunnel chamber that causes extreme disorientation. Exits lead East.
-21,Abandoned Ticket Booth,,1,,,,,,,,,,,,,,10,,,,,,The entrance ticket booth outside the Fun House. Exits lead North.
-22,The Funhouse Exit Gate,,,,,,,,,,,,,,,,,,,The heavy iron gate leading out to safety.
+1,in the Hall of Optical Illusions,21,3,12,2,0,0,0,0,0,0,0,21,10,,0,,,"A grand hall lined with warping mirrors and optical illusions. Exits lead North, East, West, and South (or Out) to the ticket booth."
+2,in the Makeshift Klown Kart Racing Chamber,0,0,1,0,0,0,0,0,0,0,0,0,10,,0,,,Makeshift Klown Kart Racing Chamber with a couple of rusted karts on tracks. Exits lead West.
+3,in the Hall of Ghostly Frivolity and Art,1,5,4,13,0,0,0,0,0,0,0,0,10,dark,6,,"This gallery is pitch dark. Carry the lamp and type turn lamp to see. Faint drafts lead South, North, West, and East.","A dimly lit gallery of haunted clown paintings. Exits lead South, North, West, and East."
+4,on the Rickety Stairs to the Basement,0,0,0,3,0,0,0,0,0,18,0,0,10,,0,,,Rickety Stairs to the Basement leading down. Exits lead East and Down.
+5,in the Blood-shock Hall of Doom 1,3,6,7,-8,0,0,0,0,0,0,-8,0,10,,0,"You cannot go that way. The iron door to the east opens with the golden key: carry the key, type open door, then go east or in.",,"Blood-shock Hall of Doom 1. A heavy iron door stands to the East. Exits lead South, North, West, and East (or In)."
+6,in the Blood-shock Hall of Doom 2,5,9,10,11,0,0,0,0,0,0,0,0,10,,0,,,"Blood-shock Hall of Doom 2, a central junction. Stairs lead North to the second floor. Exits lead South, North, West, and East."
+7,in the Bemusing Musical Room of Merry Amusement,0,0,0,5,0,0,0,0,0,0,0,0,10,,0,,,The Bemusing Musical Room of Merry Amusement. Out-of-tune calliope pipes line the walls. Exits lead East.
+8,in the Hellhound's Enclosure,0,0,5,16,0,0,0,0,0,0,0,5,10,,0,,,The Hellhound's Enclosure. An archway leads East toward a clearing and the iron doorway leads West (or Out).
+9,on the Upstairs Landing to the Second Floor,6,0,20,19,0,0,0,0,0,15,0,0,10,,0,,,"Upstairs landing on the second floor. A polished wooden slide drops downward. Exits lead South, East, West, and Down."
+10,at the Conspicuous Trap Door,0,0,0,6,0,0,0,0,0,18,0,0,10,,0,,,Conspicuous Trap Door in the floorboards leading down. Exits lead East and Down.
+11,in the Scorching Cell,0,0,6,0,0,0,0,0,0,0,0,0,10,,0,,,The Scorching Cell. Heat lamps radiate from the ceiling. Exits lead West.
+12,in the Mirror Maze of Infinite Reflections,17,12,12,1,0,0,0,0,0,0,0,0,10,,0,,,A labyrinth of mirrors reflecting your image infinitely. Passages loop unless you head South toward a booth or East to the main hall.
+13,in the Chamber of Creepy Puppets,0,0,3,0,0,0,0,0,0,0,0,0,10,,0,,,A chilling chamber filled with hanging puppets and marionettes. Exits lead West.
+14,in the Old Control Room,0,0,0,18,0,0,0,0,0,0,0,0,10,,0,,,A dusty mechanical room containing the generator switchboard. Exits lead East.
+15,on the Spiral Giant Slide,0,0,0,0,0,0,0,0,0,4,0,0,10,,0,,,A polished wooden spiral slide curving steeply down. Exits lead Down.
+16,in the Haunted Carousel Clearing,0,0,8,-22,0,0,0,0,0,0,-22,-22,10,,0,"You cannot go that way. The exit gate to the east opens with the ringmaster passkey: carry the passkey, type open gate, then go east or out. Or type start gate to escape at once.",,"An open clearing featuring a silent dark carousel. The heavy exit gate lies to the East, and an archway leads West. Exits lead West and East (or Out)."
+17,in the Mystic Fortune Teller's Booth,0,12,0,0,0,0,0,0,0,0,0,0,10,,0,,,A small velvet-draped booth housing the mechanical fortune teller Zoltar. Exits lead North.
+18,in the Secret Mechanical Shaft,0,0,14,0,0,0,0,0,10,4,0,0,10,,0,,,"A tight mechanical shaft connecting parts of the funhouse. Exits lead West, Up, and Down."
+19,in the Ringmaster's Private Den,0,0,9,0,0,0,0,0,0,0,0,0,10,,0,,,The Ringmaster's private office decorated with faded circus posters. Exits lead West.
+20,in the Hall of Vertigo,0,0,0,9,0,0,0,0,0,0,0,0,10,,0,,,A rotating tunnel chamber that causes extreme disorientation. Exits lead East.
+21,at the Abandoned Ticket Booth,0,-1,0,0,0,0,0,0,0,0,-1,0,10,,0,"You cannot go that way. The Fun House entrance door to the north opens with the ticket: carry the ticket, type open door, then go north or in.",,"The entrance ticket booth outside the Fun House. A boarded doorway leads North into the building. Exits lead North (or In)."
+22,at the Funhouse Exit Gate,0,0,16,0,0,0,0,0,0,0,16,0,20,,0,,,"The heavy iron exit gate stands open to safety! Push through the exit turnstile (type start turnstile) to escape, or go West (or In) back to the clearing."

@@ -8,7 +8,7 @@
   "about": "(c) Copyright 2018-2025 Valdetaro Consulting, LLC.",
   "version": "2.0",
   "maxObjects": 5,
-  "startPlaces": [1],
+  "startPlaces": [21],
   "saveFilePrefix": "funhouse",
   "mainGameFile": {"fileName": "funhouse.csv"},
   "placesFile": {"fileName": "funhouseplaces.csv"},

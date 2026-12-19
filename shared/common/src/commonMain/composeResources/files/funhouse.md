@@ -1,66 +1,62 @@
 # Fun House Escape
 
-            
-
 ### Version 2.0 - Find the Exit!
 
-        
-        
-        
-
 ---
 
-        
+You are at the Abandoned Ticket Booth outside a strange and mysterious Fun House. Move through the hall of mirrors, light the dark gallery, solve the puzzles, unlock the passages, and complete your mission to escape alive.
 
-You find yourself trapped inside a strange and mysterious Fun House. Move through the hall of mirrors, climb ladders, dig up hidden areas, unlock secret passages using keys, and complete your assigned goal!
+At the start, the game gives you a secret mission. Type **goal** to see your mission again. Some missions end the game. Other missions give you points, and the game continues.
 
-        
+**Tips:**
 
-**💡 Tip:** Some objects have unexpected, undesirable, or magical effects. If you get stuck, try using different action verbs or manipulating objects in different rooms.
-
-        
+* Read the sign at the ticket booth (**read sign**).
+* Carry the lamp and type **turn lamp** to switch it on or off. It works in any room. The Hall of Ghostly Frivolity and Art is dark without it.
+* Three doorways open only when you carry the correct item and open them:
+  * At the ticket booth, carry the `ticket`, type **open door**, and go **north** or **in**.
+  * In Blood-shock Hall of Doom 1, carry the golden `key`, type **open door**, and go **east** or **in**.
+  * In the Haunted Carousel Clearing, carry the ringmaster `passkey`, type **open gate**, and go **east** or **out** (or type **start gate**).
+* Use **start** *OBJECT* to operate machines, safes, and exit mechanisms (for example: **start teller**, **start switch**, **start safe**, **start gate**, **start turnstile**).
+* You can carry at most 5 items at a time. Drop items that you no longer need.
 
 ---
-
-        
 
 ## Game Commands
 
-Interact with the world using simple 1 or 2 word commands:
+Type commands of 1 or 2 words.
 
 ### Movement
-Move between locations using cardinal directions:
 * **north** (**n**), **south** (**s**), **east** (**e**), **west** (**w**)
 * **northeast** (**ne**), **northwest** (**nw**), **southeast** (**se**), **southwest** (**sw**)
-* **up**, **down**, **in**, **out**, **inside**, **outside**, **enter**, **move**, **go**
+* **up**, **down**, **in**, **out**
+* **enter**, **inside** (same as **in**), **outside** (same as **out**)
+* **go** *DIRECTION* - for example, **go north**.
 
 ### Observation
-* **look** (or **?**) - Re-describe the current room, showing exits and visible items.
-* **where** - Find out where other players are.
+* **look** - Show the description of the current room again.
+* **look** *OBJECT* - Show the description of an object.
+* **places** - Show the list of all locations in the game.
 
 ### Item Management
-* **get** / **take** / **grab** *<item>* - Pick up an item.
-* **drop** / **leave** *<item>* - Drop an item in the room.
+* **get** / **take** / **grab** *ITEM* - Pick up an item.
+* **drop** *ITEM* - Put down an item in the current room.
+* **inventory** - Show the items that you carry.
 
 ### Interactions
-* **open** / **unlock** *<door>* - Open a closed door or container.
-* **close** *<door>* - Close a container.
-* **start** *<console>* - Start/activate machinery.
-* **dig** - Search the ground (requires a shovel).
-* **read** *<object>* - Read signs, instructions, or plaques.
-* **ask** *<character>* - Talk to characters you encounter.
+* **open** / **unlock** *OBJECT* - Open a locked doorway or gate while you carry the correct item (for example, **open door** or **open gate**).
+* **turn** *lamp* (or **turn on** *lamp* / **turn off** *lamp*) - Switch the lamp on or off while you carry it.
+* **read** *ITEM* - Read a sign or other text.
+* **start** *OBJECT* - Operate a machine, safe, gate, or turnstile.
 
 ### System
-* **inventory** (or **i**) - View the list of items in your carrying slots.
-* **score** - Show your current achievements and points.
-* **goal** (or **goals**) - Display your active mission goal.
-* **players** - List all the current players in the game.
-* **places** - List all the available locations in the game.
-* **save** - Save your progress.
-* **restore** / **load** - Reload your last saved game state.
-* **newhandle** *<nickname>* - Change player name and randomize character roles.
-* **help** - Display this command helper window.
-* **quit** - Exit the game.
+* **score** - Show your current points.
+* **goal** / **goals** - Show your active mission.
+* **players** - Show the list of current players.
+* **save** (or **save** *NAME*) - Save your progress.
+* **restore** (or **restore** *NAME*) - Reload a saved game.
+* **newhandle** *NAME* - Change your player name.
+* **help** (or **?**) - Show the list of commands.
+* **about** - Show information about the game.
 
 ---
 
@@ -76,4 +72,3 @@ This section applies to the multi-player version of this game.
 * On Windows and macOS, allow FunHouse when the firewall asks, or other players cannot join.
 
 ---
-

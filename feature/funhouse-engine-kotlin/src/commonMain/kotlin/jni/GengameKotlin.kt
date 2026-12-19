@@ -103,6 +103,7 @@ class GengameKotlin : BaseKotlinGame() {
 
     // Database Collections
     private val places = mutableMapOf<Int, Place>()
+    private val initialPlacesM = mutableMapOf<Int, IntArray>()
     private val objects = mutableMapOf<Int, GameObject>()
     private val goals = mutableListOf<Goal>()
 
@@ -479,7 +480,7 @@ class GengameKotlin : BaseKotlinGame() {
     override fun sendCommand(command: String): Int {
         if (command.trim().equals("about", ignoreCase = true)) {
             val about = when (gameNickName) {
-                "funhouse" -> "Fun House Adventure\nVersion 2.0\nEscape if you can!"
+                "funhouse", "funhousesingle" -> "Fun House Adventure\nVersion 2.0\nEscape if you can!"
                 "steamboat", "steamboatsingle" -> "Steam Boat\nVersion 1.0\nA 1928 river adventure!"
                 "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
                 "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."
@@ -904,9 +905,13 @@ class GengameKotlin : BaseKotlinGame() {
         autoRestore = if (settings.autoRestore) 1 else 0
 
         places.clear()
+        initialPlacesM.clear()
         val placesPath = if (currentBaseFolder.isNotEmpty()) "$currentBaseFolder/$placeFile.csv" else "$placeFile.csv"
         val placesContent = com.funhouse.shared.common.utils.readAssetFile(placesPath) ?: ""
-        DatabaseLoader.loadPlaces(placesContent).forEach { places[it.num] = it }
+        DatabaseLoader.loadPlaces(placesContent).forEach {
+            places[it.num] = it
+            initialPlacesM[it.num] = it.m.copyOf()
+        }
 
         objects.clear()
         val objsPath = if (currentBaseFolder.isNotEmpty()) "$currentBaseFolder/$objsFile.csv" else "$objsFile.csv"
@@ -1096,7 +1101,7 @@ class GengameKotlin : BaseKotlinGame() {
                 }
             }
 
-            if (autoSave == 1 && iverb != 19) {
+            if (autoSave == 1 && iverb != 14 && iverb != 19) {
                 saveGame(silent = true)
             }
         }
@@ -1841,7 +1846,17 @@ class GengameKotlin : BaseKotlinGame() {
     }
 
     private fun turnAction() {
-        val o = places[myPosition]?.obj_dep ?: 0
+        if (iobj != 0 && objects[iobj]?.turnable != true) {
+            myPrintf("I can't quite do this.\n")
+            return
+        }
+        val namedTurnable = when {
+            iobj != 0 -> iobj
+            else -> argv.drop(1).firstNotNullOfOrNull { word ->
+                objects.values.firstOrNull { it.turnable && it.nickname.equals(word, ignoreCase = true) }?.num
+            }
+        }
+        val o = namedTurnable ?: (places[myPosition]?.obj_dep ?: 0)
         if (o == 0 || objects[o]?.turnable != true) {
             myPrintf("I can't quite do this.\n")
             return
@@ -1852,25 +1867,15 @@ class GengameKotlin : BaseKotlinGame() {
             return
         }
 
-        var turnOn = true
-        if (argc >= 3) {
-            val op = argv[1].lowercase()
-            val op2 = argv[2].lowercase()
-            if (op == "off" || op2 == "off") turnOn = false
-        } else {
-            // Toggle or default ON
-            if (objStatus[o] == 0) turnOn = false // If ON, turn OFF
+        val turnOn = when {
+            argv.drop(1).any { it.equals("off", ignoreCase = true) } -> false
+            argv.drop(1).any { it.equals("on", ignoreCase = true) } -> true
+            else -> objStatus[o] != 0
         }
 
-        if (turnOn) {
-            objStatus[o] = 0 // ON
-            myPrintf("OK.\n")
-            describeRoom()
-        } else {
-            objStatus[o] = 1 // OFF
-            myPrintf("OK.\n")
-            describeRoom()
-        }
+        objStatus[o] = if (turnOn) 0 else 1
+        myPrintf("OK.\n")
+        describeRoom()
     }
 
     private fun getGoalType(goal: Goal): Int {
@@ -2072,6 +2077,13 @@ class GengameKotlin : BaseKotlinGame() {
             objOwner[it.num] = -1
             objTaken[it.num] = 0
         }
+        places.values.forEach { p ->
+            initialPlacesM[p.num]?.copyInto(p.m)
+            p.disc = 0
+        }
+        if (autoSave == 1) {
+            saveGame(silent = true)
+        }
 
         myPrintf("\nNew game started!\n")
         describeRoom()
@@ -2079,7 +2091,8 @@ class GengameKotlin : BaseKotlinGame() {
 
     private fun saveGame(silent: Boolean = false) {
         val modeSuffix = if (isMultiplayer) "_multi" else "_single"
-        val filename = if (argv.size > 1) "${saveFile}${modeSuffix}_${argv[1]}.sav.json" else "${saveFile}${modeSuffix}.sav.json"
+        val slotSuffix = if (!silent && argv.size > 1) "_${argv[1]}" else ""
+        val filename = "${saveFile}${modeSuffix}${slotSuffix}.sav.json"
         try {
             val state = GameSaveState(
                 objPosition = objPosition.toList(),
@@ -2105,26 +2118,28 @@ class GengameKotlin : BaseKotlinGame() {
 
     private fun restoreGame(silent: Boolean = false): Boolean {
         val modeSuffix = if (isMultiplayer) "_multi" else "_single"
-        val filename = if (argv.size > 1) "${saveFile}${modeSuffix}_${argv[1]}.sav.json" else "${saveFile}${modeSuffix}.sav.json"
+        val slotSuffix = if (!silent && argv.size > 1) "_${argv[1]}" else ""
+        val filename = "${saveFile}${modeSuffix}${slotSuffix}.sav.json"
         var savedText = com.funhouse.shared.common.utils.readTextFromFile("$gameFolder/$filename")
+            ?.takeIf { it.isNotBlank() }
         if (savedText == null) {
-            val oldFilename = if (argv.size > 1) "${saveFile}${modeSuffix}_${argv[1]}.json" else "${saveFile}${modeSuffix}.json"
+            val oldFilename = "${saveFile}${modeSuffix}${slotSuffix}.json"
             val oldText = com.funhouse.shared.common.utils.readTextFromFile("$gameFolder/$oldFilename")
             if (oldText != null && oldText.trim().startsWith("{\"objPosition\"")) {
                 savedText = oldText
             }
         }
         if (savedText == null) {
-            val fallbackFilename = if (argv.size > 1) "${saveFile}_${argv[1]}.json" else "${saveFile}.json"
+            val fallbackFilename = "${saveFile}${slotSuffix}.json"
             val fallbackText = com.funhouse.shared.common.utils.readTextFromFile("$gameFolder/$fallbackFilename")
             if (fallbackText != null && fallbackText.trim().startsWith("{\"objPosition\"")) {
                 savedText = fallbackText
             }
         }
         if (savedText == null) {
-            val legacyFilename = if (argv.size > 1) "${saveFile}_${argv[1]}.gameengsav" else "${saveFile}.gameengsav"
+            val legacyFilename = "${saveFile}${slotSuffix}.gameengsav"
             val legacyText = com.funhouse.shared.common.utils.readTextFromFile("$gameFolder/$legacyFilename")
-            if (legacyText != null) {
+            if (!legacyText.isNullOrBlank()) {
                 return restoreLegacyGame(legacyText, silent)
             }
             if (!silent) {
@@ -2136,19 +2151,33 @@ class GengameKotlin : BaseKotlinGame() {
 
         try {
             val state = Json.decodeFromString<GameSaveState>(savedText)
-            for (i in 0 until minOf(state.objPosition.size, objPosition.size)) {
-                objPosition[i] = state.objPosition[i]
-                objOwner[i] = state.objOwner[i]
-                objStatus[i] = state.objStatus[i]
-                objTaken[i] = state.objTaken[i]
+            objects.values.forEach {
+                objPosition[it.num] = it.location
+                objStatus[it.num] = it.status
+                objOwner[it.num] = -1
+                objTaken[it.num] = 0
+            }
+            for (i in 1 until minOf(state.objPosition.size, objPosition.size)) {
+                if (state.objPosition[i] != 0 || state.objOwner[i] != -1) {
+                    objPosition[i] = state.objPosition[i]
+                    objOwner[i] = state.objOwner[i]
+                    objStatus[i] = state.objStatus[i]
+                    objTaken[i] = state.objTaken[i]
+                }
             }
             state.placesStatus.forEach { (num, status) -> places[num]?.status = status }
             state.placesDisc.forEach { (num, disc) -> places[num]?.disc = disc }
+            places.values.forEach { p ->
+                initialPlacesM[p.num]?.copyInto(p.m)
+            }
             state.placesM.forEach { (num, exits) ->
                 val p = places[num]
                 if (p != null) {
-                    for (d in 0 until minOf(exits.size, p.m.size)) {
-                        p.m[d] = exits[d]
+                    val unlockedDests = exits.filter { it > 0 }.toSet()
+                    for (d in p.m.indices) {
+                        if (p.m[d] < 0 && (-p.m[d]) in unlockedDests) {
+                            p.m[d] = -p.m[d]
+                        }
                     }
                 }
             }
@@ -2190,6 +2219,13 @@ class GengameKotlin : BaseKotlinGame() {
 
     private fun restoreLegacyGame(content: String, silent: Boolean): Boolean {
         try {
+            places.values.forEach { p -> initialPlacesM[p.num]?.copyInto(p.m) }
+            objects.values.forEach {
+                objPosition[it.num] = it.location
+                objStatus[it.num] = it.status
+                objOwner[it.num] = -1
+                objTaken[it.num] = 0
+            }
             content.replace("\r\n", "\n").split("\n").forEach { line ->
                 val tokens = line.split("=")
                 if (tokens.size >= 2) {
@@ -2245,11 +2281,12 @@ class GengameKotlin : BaseKotlinGame() {
                             val parts = valStr.split(" ")
                             if (parts.size >= 3) {
                                 val idx = parts[0].toIntOrNull() ?: 0
-                                val dir = parts[1].toIntOrNull() ?: 0
                                 val dest = parts[2].toIntOrNull() ?: 0
                                 val p = places[idx]
-                                if (p != null && dir in 0 until 12) {
-                                    p.m[dir] = dest
+                                if (p != null && dest > 0) {
+                                    for (d in p.m.indices) {
+                                        if (p.m[d] == -dest) p.m[d] = dest
+                                    }
                                 }
                             }
                         }
