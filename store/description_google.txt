@@ -12,10 +12,10 @@ Quick, retro-inspired fun whenever you want a break:
 • Pinball, Alien Invaders, Paddle Ball, and Retro Circuit.
 
 GAMES OF SKILL & STRATEGY
-• Chess, Blackjack, Poker, Hangman, and Space Wars.
+• Chess, Hangman, and Space Wars.
 
 GAMES OF CHANCE
-• Roulette, Slot Machine, and Craps.
+• Blackjack, Poker, Roulette, Slot Machine, and Craps.
 
 HISTORIC CHATBOTS & PUZZLES
 • Eliza (the famous 1966 conversational chatbot—and rumor has it, she might even know a secret or two) and Logical Bit Operations.

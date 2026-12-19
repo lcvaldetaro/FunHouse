@@ -45,7 +45,7 @@ val defaultGame: Game
         title = "Blackjack",
         menuTitle = "Blackjack",
         version = "1.0",
-        gameType = GameType.SKILL,
+        gameType = GameType.LUCK,
         helpFile = DownloadableFile("blackjack.md"),
         useBackgroundBitmap = true,
         forceLight = true,

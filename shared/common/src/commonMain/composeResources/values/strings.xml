@@ -90,7 +90,7 @@
     <string name="lines">Lines</string>
     <string name="liras">Liras</string>
     <string name="loading_games">Loading games…</string>
-    <string name="luck_banner_content">There&#x27;s a Slot machine and a Roulette (icons on the top left).\n\nGood Luck!</string>
+    <string name="luck_banner_content">There&#x27;s Blackjack, Poker, Craps, a Slot machine and a Roulette (icons on the top left).\n\nGood Luck!</string>
     <string name="luck_title">Games of Chance</string>
     <string name="main_banner_content">Gepetto loves games. In this modern age, he likes computer games too! Since he is a bit old, he prefers classic games and games that require thinking.\n\nHe selected a bunch of classic games, plus some newer ones. There&#x27;s a few categories: Chatbots, Skill games, Luck games, Arcade game, Adventure games, plus multi-player games that can be played over wifi with others. You can pick the category bellow.\n\nThe icons bellow select the game categories. Enjoy!</string>
     <string name="meaning_not_found">Meaning of the word not found.\n</string>
@@ -157,7 +157,7 @@
     <string name="score_label">Score: %1$d</string>
     <string name="select_difficulty">Select Difficulty</string>
     <string name="show_cards">Show cards</string>
-    <string name="skill_banner_content">There&#x27;s some card games, some known games like &quot;Hangman&quot; and the one every engineering student played in college (Space Wars).\n\nThe icons on the top left start the different games. Since some of those games are text-based, you can activate their voice feature by tapping on the speaker icon.\n\nEnjoy!</string>
+    <string name="skill_banner_content">There&#x27;s Chess, some known games like &quot;Hangman&quot; and the one every engineering student played in college (Space Wars).\n\nThe icons on the top left start the different games. Since some of those games are text-based, you can activate their voice feature by tapping on the speaker icon.\n\nEnjoy!</string>
     <string name="skill_title">Games of Skill</string>
     <string name="slot_all_elizas">All eliza</string>
     <string name="slot_all_funhouse">All funhouses</string>

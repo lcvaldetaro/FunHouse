@@ -37,7 +37,7 @@ class NavigationButtons (
         add(GcNavButton(label = chatbotsLabel, navChoice = choice, resourceResIcon = Res.drawable.eliza, vector = false,
             onClick = { choice = chatbotsLabel; onCategoryChosen(choice, GameType.OTHER) }
         ))
-        add(GcNavButton(label = skillsLabel, navChoice = choice, resourceResIcon = Res.drawable.blackjack, vector = false,
+        add(GcNavButton(label = skillsLabel, navChoice = choice, resourceResIcon = Res.drawable.horse, vector = false,
             onClick = { choice = skillsLabel; onCategoryChosen(choice, GameType.SKILL) }
         ))
         add(GcNavButton(label = arcadeLabel, navChoice = choice, resourceResIcon = Res.drawable.arcade, vector = false,
