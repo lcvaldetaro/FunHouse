@@ -10,7 +10,7 @@ Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,P
 9,a bio-toxin canister,canister,51,3,100,26,30,,"get,drop",,0,0,A biological canister containing highly infectious mutagenic toxins.
 10,a water purifier,purifier,28,4,0,0,0,,,,0,0,The main water purification unit for the station's life support systems.
 11,a filter cartridge,cartridge,27,2,0,0,0,,get,,0,0,A carbon filter cartridge for the air circulation vault.
-12,a decryption disk,disk,102,1,50,102,30,closed,"get,open,drop",,0,0,A data drive containing the decryption algorithm for the ML mainframe. It opens the Mainframe Hub (Room 102).
+12,a decryption disk,disk,101,1,50,102,30,closed,"get,open,drop",,0,0,A data drive containing the decryption algorithm for the ML mainframe. It opens the Mainframe Hub (Room 102).
 13,a queen egg,egg,92,6,0,0,50,,get,,0,0,"A pulsing, organic egg from the Xenophage Hive Queen. Very heavy."
 14,an ai drive,drive,104,1,0,0,40,,get,,0,0,A data stick containing the uploaded AI virus payload designed to neutralize the mainframe.
 15,some launch codes,codes,8,1,0,0,10,,"get,read",THE ESCAPE POD LAUNCH SEQUENCE CODE IS: 7042,0,0,A printed slip of paper showing the emergency pod launch codes.

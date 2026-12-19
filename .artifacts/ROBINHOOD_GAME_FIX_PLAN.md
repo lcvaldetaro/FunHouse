@@ -1,13 +1,13 @@
 # Robin Hood Game Audit & Fix Plan (Living Document)
 
-**Status (Rev 1, 2026-12-19):** Plan created and ready for execution (**Phase 0: `Step 0.1`** is next). Zero application or data files have been modified by this plan.
+**Status (Rev 2, 2026-12-19):** **Step 1.1 executed.** Neutralized Room 24 `Message` in `robinhoodplaces.csv`. Gradle verification pending outside sandbox.
 - **Baseline commit:** `5821066` (`HEAD` on `main`, after executed Fun House fix commit `090d3e0` and build `5821066`).
 - **Completed:** In-depth audit of `robinhood.csv`, `robinhood.json`, `robinhoodplaces.csv` (40 places), `robinhoodobjects.csv` (73 objects), `robinhoodgoals.csv` (9 goals), `robinhood.md`, `ROBIN_HOOD_GUIDE.md`, `Utils.kt`, and `RobinHoodGameTest.kt` (328 lines). **All core invariants PASS** (UTF-8, exact column counts, gapless `1..N`, 100% reachability from all 4 start places `[1, 14, 21, 28]`, zero one-way exits, unique non-reserved nicknames, zero `%` specifiers, valid `about`, full walkthrough test suite).
 - **Remaining:** Phases 0–4 (polish 1 message finding in **§8 (`BUG-001`)** and verify tests).
 - **Active blocker / handoff note:** None. Severity: **LOW (Polish)**.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -38,10 +38,10 @@ Single minor finding identified:
 
 | Path | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
-| `shared/common/src/commonMain/composeResources/files/robinhoodplaces.csv` | 41 | Neutralize Room 24 `Message` (**D-1**). |
+| `../shared/common/src/commonMain/composeResources/files/robinhoodplaces.csv` | 41 | Neutralize Room 24 `Message` (**D-1**). |
 | `robinhood.csv` / `.json` / `objects.csv` / `goals.csv` / `.md` / `ROBIN_HOOD_GUIDE.md` | 9 / 112 / 74 / 10 / 88 / 142 | Verified clean — **no change required**. |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/RobinHoodGameTest.kt` | 328 | Re-run unchanged. |
-| `.agents/ROBINHOOD_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/RobinHoodGameTest.kt` | 328 | Re-run unchanged. |
+| `ROBINHOOD_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
 
 ---
 
@@ -51,8 +51,8 @@ No exit changes planned; existing saves remain 100% compatible.
 ---
 
 ## 5. Step-by-Step Execution Checklist
-- [ ] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
-- [ ] **Step 1.1:** Update Room 24 `Message` in `robinhoodplaces.csv` (**D-1**).
+- [x] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
+- [x] **Step 1.1:** Update Room 24 `Message` in `robinhoodplaces.csv` (**D-1**).
 - [ ] **Step 2.1:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.RobinHoodGameTest" --rerun` and verify 0 failures.
 - [ ] **Step 3.1:** Revert `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/` if dirtied.
 - [ ] **Step 4.1:** Owner sign-off.
@@ -69,10 +69,11 @@ No exit changes planned; existing saves remain 100% compatible.
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
 | **Rev 1** | 2026-12-19 | Antigravity | Initial living audit & polish plan created at commit `5821066`. |
+| **Rev 2** | 2026-12-19 | Antigravity | Executed Step 1.1 in `robinhoodplaces.csv` (Room 24 `Message`). Gradle `desktopTest` pending (sandbox blocks `~/.gradle` lock). |
 
 ---
 
 ## 8. Bug & Issue Tracker
 | ID | Phase / Step | Symptom | Root Cause | Fix / Mitigation | Files Affected | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-001** | Plan Audit | Room 24 (`Castle Yard`) `Message` says *"the gaol is locked"* even on walls or after unlocking, and omits *"You can't go that way."* | Static wording (`cantGo()` reuses `Message`). | Neutralize Room 24 `Message` (**D-1**). | `robinhoodplaces.csv` | Planned (Step 1.1) |
+| **BUG-001** | Plan Audit | Room 24 (`Castle Yard`) `Message` says *"the gaol is locked"* even on walls or after unlocking, and omits *"You can't go that way."* | Static wording (`cantGo()` reuses `Message`). | Neutralize Room 24 `Message` (**D-1**). | `robinhoodplaces.csv` | Executed (pending Gradle) 1.1) |

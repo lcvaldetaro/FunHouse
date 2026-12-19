@@ -1,13 +1,13 @@
 # The Adventures of Gulliver Game Audit & Fix Plan (Living Document)
 
-**Status (Rev 1, 2026-12-19):** Plan created and ready for execution (**Phase 0: `Step 0.1`** is next). Zero application or data files have been modified by this plan.
+**Status (Rev 2, 2026-12-19):** **Audit confirmed clean (no edits required).** Gradle verification pending outside sandbox.
 - **Baseline commit:** `5821066` (`HEAD` on `main`, after executed Fun House fix commit `090d3e0` and build `5821066`).
 - **Completed:** In-depth audit of `gulliver.csv`, `gulliver.json`, `gulliverplaces.csv` (56 places), `gulliverobjects.csv` (91 objects), `gullivergoals.csv` (14 goals), `gulliver.md`, `GULLIVER_GUIDE.md`, `Utils.kt`, and `GulliverGameTest.kt` (387 lines). **All core invariants PASS** (UTF-8, exact column counts, gapless `1..N`, 100% reachability from all 4 start places `[1, 2, 23, 36]`, unique non-reserved nicknames, zero `%` specifiers, valid `about`, full walkthrough test suite).
 - **Remaining:** Verification check only (**§5**).
 - **Active blocker / handoff note:** None. Severity: **CLEAN / REVIEW ONLY**.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -40,8 +40,8 @@ Reviewed notes (both intentional):
 | Path | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
 | `gulliver.csv` / `.json` / `places.csv` / `objects.csv` / `goals.csv` / `.md` / `GULLIVER_GUIDE.md` | 9 / 112 / 57 / 92 / 15 / 101 / 186 | Verified clean — **no change required**. |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt` | 387 | Re-run unchanged. |
-| `.agents/GULLIVER_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/GulliverGameTest.kt` | 387 | Re-run unchanged. |
+| `GULLIVER_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
 
 ---
 
@@ -51,7 +51,7 @@ No changes planned; existing saves remain 100% compatible.
 ---
 
 ## 5. Step-by-Step Execution Checklist
-- [ ] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
+- [x] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
 - [ ] **Step 1.1:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.GulliverGameTest" --rerun` and verify 0 failures.
 - [ ] **Step 2.1:** Revert `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/` if dirtied.
 - [ ] **Step 3.1:** Owner sign-off.
@@ -68,6 +68,7 @@ No changes planned; existing saves remain 100% compatible.
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
 | **Rev 1** | 2026-12-19 | Antigravity | Initial living audit plan created at commit `5821066`. |
+| **Rev 2** | 2026-12-19 | Antigravity | Verified clean against audit script; no CSV/code edits required. Gradle `desktopTest` pending (sandbox blocks `~/.gradle` lock). |
 
 ---
 

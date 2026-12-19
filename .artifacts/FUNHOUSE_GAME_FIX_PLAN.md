@@ -10,7 +10,7 @@
 - **Active blocker / handoff note:** None. All changes are unstaged for owner review.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths in this document are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all shell and `./gradlew` commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -35,7 +35,7 @@ Every agent working on this task **must** treat this file as a live state machin
 
 ## 1. Context, Audited Problems & Goal
 
-The **Fun House** text adventure (`funhouse` multiplayer / `funhousesingle` single-player, powered by `feature/funhouse-engine-kotlin`) has severe data and engine inconsistencies introduced when its 11-room `.oldversion` stub was expanded to the 22-room Version 2.0 layout without an automated walkthrough test:
+The **Fun House** text adventure (`funhouse` multiplayer / `funhousesingle` single-player, powered by `../feature/funhouse-engine-kotlin`) has severe data and engine inconsistencies introduced when its 11-room `.oldversion` stub was expanded to the 22-room Version 2.0 layout without an automated walkthrough test:
 
 1. **Opening a door, then commanding `in` fails (*"You cannot go in that direction"*):**
    - Room 5 (`Blood-shock Hall of Doom 1`, containing `an iron door`) defines its locked exit `-8` only in column 5 (`East`), leaving column 12 (`In`) as `0`, and its stub description gives no hint that the door leads East (`BUG-001`). The entrance door (Room 21 ↔ Room 1) and exit gate (Room 16 ↔ Room 22) similarly lack `In`/`Out` pathways.
@@ -59,27 +59,27 @@ Fix all Fun House CSV definitions, help/guide documentation, and the targeted `G
 
 ### Out of Scope
 - Modifying any of the other 11 games powered by `funhouse-engine-kotlin` (*Lost Island*, *Space Station Aegis*, *Steam Boat*, *Pinocchio*, *Peter*, *Robin Hood*, *Winnie's Hunny*, *Nutcracker*, *Oz*, *Gulliver*, *Alice*) or breaking any of their existing tests. The shared engine changes in **§5.5.B** (`turnAction()`, `restoreGame()`, `restoreLegacyGame()`, `startNewGame()`) do reach those games; **D-8** and **D-9** say exactly how, and **Step 6.2** smoke-checks the two games that have no tests.
-- Modifying UI screens, `GepettoLabs` libraries, or `gradle/libs.versions.toml` version numbers (owner bumps versions at release time).
+- Modifying UI screens, `GepettoLabs` libraries, or `../gradle/libs.versions.toml` version numbers (owner bumps versions at release time).
 - Known issues found during the Rev 2 review that belong to other work (do **not** fix them here; mention them to the owner):
   - `dig()` Room 16 grave scene is gated on `"funhouse"` instead of Lost Island (`GengameKotlin.kt` line 1768). Restoring it changes Lost Island gameplay, and Lost Island has no tests.
   - `sendCommand("about")` has no `"aegisquest", "aegisquestsingle"` entry, so Space Station Aegis also prints the Lost Island text.
-  - `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` fails because `website/version.json` was renamed to `website/versions.json` (`BUG-013`); the workspace `~/valdetaro/.agents/AGENTS.md` §13a table still names `FunHouse/website/version.json`.
+  - `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` fails because `website/version.json` was renamed to `../website/versions.json` (`BUG-013`); the workspace `~/valdetaro/.agents/AGENTS.md` §13a table still names `FunHouse/website/version.json`.
 
 ---
 
 ## 2. Hard Rules & Design Decisions
 
-### 2.1 Hard Rules (from Workspace & App `AGENTS.md`)
+### 2.1 Hard Rules (from Workspace & App `../.agents/AGENTS.md`)
 - **R-1 — Strict scope:** Only modify or create the files listed in **§4 (File Map)**. Do not add unrequested features or refactor unrelated modules.
 - **R-2 — Never commit, stage, or push:** Never run `git add`, `git commit`, or `git push`. Leave all edits unstaged in the working tree for owner review.
 - **R-3 — Logging via `GcLog` only:** Use `club.gepetto.GcLog` (`GcLog.d`, `GcLog.e`) in Kotlin code; never use `println` or `android.util.Log` in production code.
 - **R-4 — Preserve existing tests (Rule 0 & Rule 15):** If any pre-existing test in `:feature:funhouse-engine-kotlin:desktopTest` or `:composeApp:desktopTest` fails after an edit, assume the new edit caused the regression first. Do not weaken or alter existing tests (`FunHouseEngineTest`, `AliceGameTest`, `OzGameTest`, etc.).
-- **R-5 — Revert test-dirtied save fixtures:** Running `:feature:funhouse-engine-kotlin:desktopTest` (`FunHouseEngineTest`) rewrites tracked files `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_single.sav.json` and `funhouse_multi.sav.json`. Always revert them with `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/` after running engine tests.
+- **R-5 — Revert test-dirtied save fixtures:** Running `:feature:funhouse-engine-kotlin:desktopTest` (`FunHouseEngineTest`) rewrites tracked files `../feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_single.sav.json` and `funhouse_multi.sav.json`. Always revert them with `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/` after running engine tests.
 - **R-6 — Build commands:** Always use `./gradlew`. Never run plain `./gradlew assemble` (avoids building release variants) and never run `globalsdkgradlew`.
 - **R-7 — No `%` specifiers in game data:** `myPrintf` formats strings C-style; no text in any Fun House CSV file may contain `%`.
 - **R-8 — Technical writing (ASD-STE100, no LaTeX):** Write `funhouse.md`, `FUNHOUSE_GUIDE.md`, and any documentation updates in clear ASD-STE100 Simplified Technical English without LaTeX/KaTeX syntax (`\rightarrow`, `$...$`, `\le`, etc.).
 - **R-9 — Game help is English-only:** Text-adventure help files (`alice.md`, `oz.md`, `island.md`, `funhouse.md`, …) have no translated copies; there is no `funhouse_de.md` etc. Do **not** create translations of `funhouse.md`. The six-language rule applies to app documents such as `about_*.md` and `privacy_*.md`, which this plan does not touch.
-- **R-10 — Tests isolate save files under `build/testfiles`:** Every test that starts an engine session or runs `save`/`restore` must set `AppData.packageFolder` to a fresh temporary directory under `File("build/testfiles")` (workspace rule 15 `'testfiles'` subdirectory, gitignored under `build/`) and restore `AppData.packageFolder` and delete that directory in `finally` (workspace rule 5). Fold this into `withTestSettings` so no test can skip it. `FunHouseEngineTest` sets `AppData.packageFolder` to the repository path in `@BeforeTest` and never resets it, so an unisolated test would write into the tracked fixtures (or `/funhouse/` when `""`), depending on test order.
+- **R-10 — Tests isolate save files under `build/testfiles`:** Every test that starts an engine session or runs `save`/`restore` must set `AppData.packageFolder` to a fresh temporary directory under `File("build/testfiles")` (workspace rule 15 `'testfiles'` subdirectory, gitignored under `../build`) and restore `AppData.packageFolder` and delete that directory in `finally` (workspace rule 5). Fold this into `withTestSettings` so no test can skip it. `FunHouseEngineTest` sets `AppData.packageFolder` to the repository path in `@BeforeTest` and never resets it, so an unisolated test would write into the tracked fixtures (or `/funhouse/` when `""`), depending on test order.
 - **R-11 — Check the running app on desktop:** For manual checks, run the desktop app (`./gradlew :composeApp:run`), not the web dev server (owner preference).
 
 ### 2.2 Design Decisions
@@ -134,7 +134,7 @@ Fix all Fun House CSV definitions, help/guide documentation, and the targeted `G
 12. **Settings and paths in desktop tests:**
     - `Settings()` defaults to `autoSave = true` and `autoRestore = true`. Wrap new tests in a `withTestSettings` helper (as in `AliceGameTest.kt`) that sets both to `false` and sets `currentGame = defaultFunhouseGameSingle`.
     - Saves are named from the master CSV `savefile` value (`funhouse`), **not** from the game nickname or `Game.saveFilePrefix` (`"funhousesingle"` is never used): the single-player file is `"$gameFolder/funhouse_single.sav.json"`, the multiplayer file `"$gameFolder/funhouse_multi.sav.json"`. `saveTextToFile()` / `readTextFromFile()` resolve that path against `AppData.packageFolder`, and `AppData.gameFolder` is `"funhouse"` in tests. So the single-player save is `<packageFolder>/funhouse/funhouse_single.sav.json`.
-    - `FunHouseEngineTest` (in `commonTest`, run by `desktopTest`) uses the default settings, so it auto-restores the tracked pre-fix fixture `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_single.sav.json` and auto-saves over it (**R-5**). Keep those fixtures at their committed (pre-fix) content: restoring them on every run is a free regression check of **D-8**.
+    - `FunHouseEngineTest` (in `commonTest`, run by `desktopTest`) uses the default settings, so it auto-restores the tracked pre-fix fixture `../feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_single.sav.json` and auto-saves over it (**R-5**). Keep those fixtures at their committed (pre-fix) content: restoring them on every run is a free regression check of **D-8**.
 13. **The help text of the engine is not the truth; the parser is:**
     - Verified behavior of the words a player might try: `?` prints the instructions (not `look`); `i` is a noun → `"Please be more specific."`; `ask`, `load` and `leave` → `"Command not implemented yet."`; `quit` alone → `"Please be more specific."` and `quit game` only prints the score; `close <x>` → `"How can you close that ?"`; `where` only describes the room again (use `players` to list players); `go` and `move` need a direction (`go north`); `dig <x>` in Fun House always prints the sand-castle message. Working words: the 12 directions and `northeast` etc., `enter`/`inside` (= `in`), `outside` (= `out`), `look`, `look <x>`, `get`/`take`/`grab`, `drop`, `open`/`unlock`, `read`, `start`, `turn` (also `turn on <x>` / `turn <x> off`), `inventory`, `score`, `goal`/`goals`, `players`, `places`, `save`/`restore` (optionally with a name), `help`, `newhandle <name>`, `about`.
 14. **Item limit:**
@@ -146,19 +146,19 @@ Fix all Fun House CSV definitions, help/guide documentation, and the targeted `G
 
 | Path (relative to `~/valdetaro/FunHouse`) | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
-| `shared/common/src/commonMain/composeResources/files/funhouse.csv` | 10 | Move `Greeting` text into column 1; set `Start Places` to `"21"` (**§5.1**). |
-| `shared/common/src/commonMain/composeResources/files/funhouse.json` | 40 | Update `"startPlaces"` from `[1]` to `[21]` (**§5.1**). |
-| `shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` | 23 | Fix all 22 room rows to exact 20-column schema, add prepositions, fix `Down`/`In`/`Out`/`West`/`South` exits, unlock Room 1 → 21, add Room 22 return exits, and complete descriptions/messages (**§5.2**). |
-| `shared/common/src/commonMain/composeResources/files/funhouseobjects.csv` | 19 | Fix all object rows to exact 14-column schema, rename Object 16 to `a ringmaster passkey` (`passkey`), add `start` verbs to goal objects, set `Dependent` on `coin`/`passkey`, set weights, and add Object 19 `turnstile` in Room 22 (**§5.3**). |
-| `shared/common/src/commonMain/composeResources/files/funhousegoals.csv` | 4 | Fix all goals to exact 15-column schema with narrative text in `Non owner text` (col 13) and `Description` (col 14), and add Goal 5 for Object 19 (`turnstile`) in Room 22 (**§5.4**). |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt` | 824 | Update `startPlaces = listOf(21)` and fix `"Escaped if you can!"` → `"Escape if you can!"` on `defaultFunhouseGame` and `defaultFunhouseGameSingle` (**§5.5.A**). |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2269 | (1) Store `initialPlacesM` in `loadDatabase()`; (2) add `"funhousesingle"` to `about`; (3) allow `turnAction()` to toggle a carried `turnable` light in any room; (4) fix `!silent && argv.size > 1` auto-save/restore slot resolution and blank `.gameengsav`/JSON guards; (5) save-compatible `restoreGame()` / `restoreLegacyGame()` and exit reset (+ auto-save refresh) in `startNewGame()`, with the `objPosition` guard for new objects (**§5.5.B**). **No `dig()` change.** |
-| `shared/common/src/commonMain/composeResources/files/funhouse.md` | 79 | Rewrite Fun House player help in ASD-STE100 Simplified Technical English with accurate commands (including `turn`), `*ITEM*`/`*OBJECT*` placeholders (no raw `<...>` HTML tags), and gameplay tips (**§5.6**). English only (**R-9**). |
-| `feature/funhouse-engine-kotlin/FUNHOUSE_GUIDE.md` | 117 | Update developer map, item table, and walkthrough to match the fixed game, using the **§5.8** commands word for word; replace the broken absolute links (**§5.6**). |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/FunHouseGameTest.kt` | **New file** | Data-consistency test including `funhouse.json` (written first, Step 1.5), then config/help, walkthrough, regression, `startNewGame()` door re-lock, auto-save 2-word command, empty `.gameengsav` fallback, and pre-fix `.sav.json` save-restore tests (Step 4.1, **§5.7**). |
-| `.agents/FUNHOUSE_GAME_FIX_PLAN.md` | **This file** | Living execution checklist (**§6**), change log (**§7**), and bug tracker (**§8**). |
+| `../shared/common/src/commonMain/composeResources/files/funhouse.csv` | 10 | Move `Greeting` text into column 1; set `Start Places` to `"21"` (**§5.1**). |
+| `../shared/common/src/commonMain/composeResources/files/funhouse.json` | 40 | Update `"startPlaces"` from `[1]` to `[21]` (**§5.1**). |
+| `../shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` | 23 | Fix all 22 room rows to exact 20-column schema, add prepositions, fix `Down`/`In`/`Out`/`West`/`South` exits, unlock Room 1 → 21, add Room 22 return exits, and complete descriptions/messages (**§5.2**). |
+| `../shared/common/src/commonMain/composeResources/files/funhouseobjects.csv` | 19 | Fix all object rows to exact 14-column schema, rename Object 16 to `a ringmaster passkey` (`passkey`), add `start` verbs to goal objects, set `Dependent` on `coin`/`passkey`, set weights, and add Object 19 `turnstile` in Room 22 (**§5.3**). |
+| `../shared/common/src/commonMain/composeResources/files/funhousegoals.csv` | 4 | Fix all goals to exact 15-column schema with narrative text in `Non owner text` (col 13) and `Description` (col 14), and add Goal 5 for Object 19 (`turnstile`) in Room 22 (**§5.4**). |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt` | 824 | Update `startPlaces = listOf(21)` and fix `"Escaped if you can!"` → `"Escape if you can!"` on `defaultFunhouseGame` and `defaultFunhouseGameSingle` (**§5.5.A**). |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2269 | (1) Store `initialPlacesM` in `loadDatabase()`; (2) add `"funhousesingle"` to `about`; (3) allow `turnAction()` to toggle a carried `turnable` light in any room; (4) fix `!silent && argv.size > 1` auto-save/restore slot resolution and blank `.gameengsav`/JSON guards; (5) save-compatible `restoreGame()` / `restoreLegacyGame()` and exit reset (+ auto-save refresh) in `startNewGame()`, with the `objPosition` guard for new objects (**§5.5.B**). **No `dig()` change.** |
+| `../shared/common/src/commonMain/composeResources/files/funhouse.md` | 79 | Rewrite Fun House player help in ASD-STE100 Simplified Technical English with accurate commands (including `turn`), `*ITEM*`/`*OBJECT*` placeholders (no raw `<...>` HTML tags), and gameplay tips (**§5.6**). English only (**R-9**). |
+| `../feature/funhouse-engine-kotlin/FUNHOUSE_GUIDE.md` | 117 | Update developer map, item table, and walkthrough to match the fixed game, using the **§5.8** commands word for word; replace the broken absolute links (**§5.6**). |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/FunHouseGameTest.kt` | **New file** | Data-consistency test including `funhouse.json` (written first, Step 1.5), then config/help, walkthrough, regression, `startNewGame()` door re-lock, auto-save 2-word command, empty `.gameengsav` fallback, and pre-fix `.sav.json` save-restore tests (Step 4.1, **§5.7**). |
+| `FUNHOUSE_GAME_FIX_PLAN.md` | **This file** | Living execution checklist (**§6**), change log (**§7**), and bug tracker (**§8**). |
 
-*Files that tests touch but that must end up unchanged:* `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_single.sav.json` and `funhouse_multi.sav.json` (rewritten by `FunHouseEngineTest`; revert per **R-5**).
+*Files that tests touch but that must end up unchanged:* `../feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_single.sav.json` and `funhouse_multi.sav.json` (rewritten by `FunHouseEngineTest`; revert per **R-5**).
 
 ---
 
@@ -166,7 +166,7 @@ Fix all Fun House CSV definitions, help/guide documentation, and the targeted `G
 
 ### 5.1 Master Config (`funhouse.csv` and `funhouse.json`)
 
-Replace `shared/common/src/commonMain/composeResources/files/funhouse.csv` with:
+Replace `../shared/common/src/commonMain/composeResources/files/funhouse.csv` with:
 
 ```csv
 Title,Fun House adventure,This is the title of the adventure
@@ -181,7 +181,7 @@ helpfile,funhouse.md,This is the filename of the markdown help file
 Start Places,"21","These are possible starting locations, randomly selected"
 ```
 
-In `shared/common/src/commonMain/composeResources/files/funhouse.json`, change line 11 from:
+In `../shared/common/src/commonMain/composeResources/files/funhouse.json`, change line 11 from:
 ```json
   "startPlaces": [1],
 ```
@@ -194,7 +194,7 @@ to:
 
 ### 5.2 Places Table (`funhouseplaces.csv` — 20 Columns per Row)
 
-Replace `shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` with the exact 23 lines below (every row has 20 columns `0..19`). The `Message` texts of Rooms 5, 16 and 21 follow **D-10** (true whether the exit is locked or open). Note that Room 4 `Down = 18` and Room 18 `Down = 4` form a loop; this is the original layout, keep it.
+Replace `../shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` with the exact 23 lines below (every row has 20 columns `0..19`). The `Message` texts of Rooms 5, 16 and 21 follow **D-10** (true whether the exit is locked or open). Note that Room 4 `Down = 18` and Room 18 `Down = 4` form a loop; this is the original layout, keep it.
 
 ```csv
 Number,Place,South,North,West,East,SW,SE,NW,NE,Up,Down,In,Out,Points,Status,Object dependency,Message,Alternate description,Description
@@ -226,7 +226,7 @@ Number,Place,South,North,West,East,SW,SE,NW,NE,Up,Down,In,Out,Points,Status,Obje
 
 ### 5.3 Objects Table (`funhouseobjects.csv` — 14 Columns per Row)
 
-Replace `shared/common/src/commonMain/composeResources/files/funhouseobjects.csv` with the exact 20 lines below (every row has 14 columns `0..13`; IDs `1..18` keep their original starting rooms so existing saves remain valid, and Object `19` is added in Room 22). The `Status` column only matters for the lamp (`off`); `locked` on `box`, `safe` and `gate` has no engine effect. Descriptions of the door and gate do not say "locked" (**D-10**: `look door` must stay true after the door is open):
+Replace `../shared/common/src/commonMain/composeResources/files/funhouseobjects.csv` with the exact 20 lines below (every row has 14 columns `0..13`; IDs `1..18` keep their original starting rooms so existing saves remain valid, and Object `19` is added in Room 22). The `Status` column only matters for the lamp (`off`); `locked` on `box`, `safe` and `gate` has no engine effect. Descriptions of the door and gate do not say "locked" (**D-10**: `look door` must stay true after the door is open):
 
 ```csv
 Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,Points Taking,Status,Verbs,Text,Dependent,Incompatible,Description
@@ -255,7 +255,7 @@ Number,Object Name,Nickname,Location,Weight,Points dropping,Place to drop/open,P
 
 ### 5.4 Goals Table (`funhousegoals.csv` — 15 Columns per Row)
 
-Replace `shared/common/src/commonMain/composeResources/files/funhousegoals.csv` with the exact 6 lines below (every row has 15 columns `0..14`, narrative completion text placed in both `13:Non owner text` and `14:Description`):
+Replace `../shared/common/src/commonMain/composeResources/files/funhousegoals.csv` with the exact 6 lines below (every row has 15 columns `0..14`, narrative completion text placed in both `13:Non owner text` and `14:Description`):
 
 ```csv
 Number,Obectivename,Finish Game,Points Awarded to owner,Ponts awared to non-owner,Verbs,Location,Object,text,Loc Dep,Obj Dependency,Obj Incompatible,Error text,Non owner text,Description
@@ -270,14 +270,14 @@ Number,Obectivename,Finish Game,Points Awarded to owner,Ponts awared to non-owne
 
 ### 5.5 Kotlin Engine & Game Config Changes (`Utils.kt` and `GengameKotlin.kt`)
 
-#### A. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt`
+#### A. `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt`
 In `defaultFunhouseGame` (lines 172–173) and `defaultFunhouseGameSingle` (lines 200–201), update `about` and `startPlaces`:
 ```kotlin
     about = "Fun House Adventure\nEscape if you can!\nConverted to Kotlin in 2026.\n",
     startPlaces = listOf(21),
 ```
 
-#### B. `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt`
+#### B. `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt`
 Apply these 5 targeted updates. Line numbers refer to the unmodified file (`afa8357`) and shift as soon as you edit, so find each spot by its code. Do **not** touch `dig()` (out of scope, see **§1**).
 
 1. **Store initial CSV exits (`initialPlacesM`) on `loadDatabase()`:**
@@ -468,7 +468,7 @@ Apply these 5 targeted updates. Line numbers refer to the unmodified file (`afa8
 
 ### 5.6 Player Help (`funhouse.md`) & Developer Walkthrough (`FUNHOUSE_GUIDE.md`)
 
-1. **`shared/common/src/commonMain/composeResources/files/funhouse.md`** (ASD-STE100 Simplified Technical English, no LaTeX, English only per **R-9**). Rewrite the whole file cleanly (the current file has many blank lines made of spaces):
+1. **`../shared/common/src/commonMain/composeResources/files/funhouse.md`** (ASD-STE100 Simplified Technical English, no LaTeX, English only per **R-9**). Rewrite the whole file cleanly (the current file has many blank lines made of spaces):
    - **Placeholder formatting (critical for `GcMarkdown`):** `GameHelp.kt` renders markdown via `GcMarkdown` (`com.mikepenz.markdown` / CommonMark), which parses unquoted angle-bracket tokens like `*<item>*`, `<object>`, `<direction>`, `<name>` as raw inline HTML tags and renders them **blank**. Follow `alice.md` and `gulliver.md`: write uppercase italic placeholders `*ITEM*`, `*OBJECT*`, `*DIRECTION*`, `*NAME*` with **zero raw `<...>` angle brackets** anywhere in `funhouse.md`.
    - Explain the premise and goal clearly. Remove claims that the game does not support (the current intro says "climb ladders" and "dig up hidden areas").
    - Include practical **Tips** modeled on `alice.md`:
@@ -491,7 +491,7 @@ Apply these 5 targeted updates. Line numbers refer to the unmodified file (`afa8
      - `move`, `go` → show them only as **go** *DIRECTION* (for example **go north**).
      - **help**, **score**, **goal** / **goals**, **players**, **places**, **save**, **newhandle** *NAME*, **enter** / **inside** / **outside**, **about** → keep.
    - Keep the **Playing with other players** section unchanged.
-2. **`feature/funhouse-engine-kotlin/FUNHOUSE_GUIDE.md`** (developer guide):
+2. **`../feature/funhouse-engine-kotlin/FUNHOUSE_GUIDE.md`** (developer guide):
    - Replace the two broken absolute links (`file:///Users/luizvaldetaro/valdetaro/FunHouse/feature/funhouse-engine/src/main/assets/…`) with relative links: `../../shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` and `../../shared/common/src/commonMain/composeResources/files/funhouseobjects.csv`. Add `funhousegoals.csv` the same way.
    - Update the item table to the 19 items of **§5.3** (`passkey` nickname for Object 16, `turnstile` for Object 19, `start` verbs, a `Dependent` column).
    - Update the 22-room exit table to **§5.2**, with `In`, `Out`, `Up` and `Down` columns, locked exits marked, and the start room (21) marked. Remove "Starts here" from Room 1.
@@ -501,12 +501,12 @@ Apply these 5 targeted updates. Line numbers refer to the unmodified file (`afa8
 
 ### 5.7 Automated Test Suite (`FunHouseGameTest.kt`)
 
-Create `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/FunHouseGameTest.kt`. Write test 1 in **Step 1.5** (right after the data changes) and the rest in **Step 4.1**.
+Create `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/FunHouseGameTest.kt`. Write test 1 in **Step 1.5** (right after the data changes) and the rest in **Step 4.1**.
 
 **Helpers** (copy the shape of `AliceGameTest.kt`; test names follow workspace rule 5):
 - `loadText(name)`, the `Session` class (start it with `engine.start("funhousesingle", isMultiplayer = false)`), and the same `parserErrors` list as `AliceGameTest.kt`.
   - **Important fix in `Session.send(command)`:** check `output.substring(from).contains("Would you like to start a new game?")` inside `waitFor` (do **not** use `output.contains(...)` on the full cumulative buffer as `AliceGameTest.kt` does, or commands sent *after* winning — such as `"yes"` to test `startNewGame()` — return immediately before the engine processes them).
-- `withTestSettings(block: (File) -> T): T`: create a fresh directory under `File("build/testfiles").apply { mkdirs() }` via `java.nio.file.Files.createTempDirectory(File("build/testfiles").apply { mkdirs() }.toPath(), "funhouse_game_test_").toFile()` (workspace rule 15 `'testfiles'` subdirectory, gitignored under `build/`), and in `try`/`finally` save and restore `AppData.packageFolder`, `currentSettings.autoSave` (`false`), `currentSettings.autoRestore` (`false`), and `currentSettings.currentGame` (`defaultFunhouseGameSingle`, imported from `com.funhouse.feature.funhouseenginekotlin.utils`), deleting the temp directory in `finally` (**R-10**, **§3.12**). Passing `dir` to `block` ensures every gameplay and save/restore test is automatically isolated.
+- `withTestSettings(block: (File) -> T): T`: create a fresh directory under `File("build/testfiles").apply { mkdirs() }` via `java.nio.file.Files.createTempDirectory(File("build/testfiles").apply { mkdirs() }.toPath(), "funhouse_game_test_").toFile()` (workspace rule 15 `'testfiles'` subdirectory, gitignored under `../build`), and in `try`/`finally` save and restore `AppData.packageFolder`, `currentSettings.autoSave` (`false`), `currentSettings.autoRestore` (`false`), and `currentSettings.currentGame` (`defaultFunhouseGameSingle`, imported from `com.funhouse.feature.funhouseenginekotlin.utils`), deleting the temp directory in `finally` (**R-10**, **§3.12**). Passing `dir` to `block` ensures every gameplay and save/restore test is automatically isolated.
 - `play(commands)`: inside `withTestSettings`, start a session, assert the opening text contains `"You are at the Abandoned Ticket Booth"` (the only start place), send the commands, return the transcript (`">" + command + output` per command, as in Alice).
 - `assertMission(goalNum, commands): String`: calls `play(commands)`, asserts no `parserErrors` in the transcript, one `"Ok. You got it."` per `get` command, and that the transcript contains the goal's `descr` **or** `noOwnerText` (the player's own goal is random, **§3.6**), and **returns `transcript`** so callers can assert additional details without re-running the walkthrough.
 - Constants for the routes of **§5.8**: `entry`, `walkthrough`, `endingA`, `endingB`.
@@ -678,19 +678,19 @@ start turnstile
     ```
 
 ### Phase 1 — Fun House CSV & JSON Data Fixes (`:shared:common`)
-- [x] **Step 1.1:** Update `shared/common/src/commonMain/composeResources/files/funhouse.csv` and `shared/common/src/commonMain/composeResources/files/funhouse.json` per **§5.1**.
-- [x] **Step 1.2:** Replace `shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` with the 20-column, 22-place table in **§5.2**.
-- [x] **Step 1.3:** Replace `shared/common/src/commonMain/composeResources/files/funhouseobjects.csv` with the 14-column, 19-object table in **§5.3**.
-- [x] **Step 1.4:** Replace `shared/common/src/commonMain/composeResources/files/funhousegoals.csv` with the 15-column, 5-goal table in **§5.4**.
-- [x] **Step 1.5 (data check):** Create `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/FunHouseGameTest.kt` with the helpers and `testFunHouseDataFilesAreConsistent` from **§5.7** (test 1 only), then run it:
+- [x] **Step 1.1:** Update `../shared/common/src/commonMain/composeResources/files/funhouse.csv` and `shared/common/src/commonMain/composeResources/files/funhouse.json` per **§5.1**.
+- [x] **Step 1.2:** Replace `../shared/common/src/commonMain/composeResources/files/funhouseplaces.csv` with the 20-column, 22-place table in **§5.2**.
+- [x] **Step 1.3:** Replace `../shared/common/src/commonMain/composeResources/files/funhouseobjects.csv` with the 14-column, 19-object table in **§5.3**.
+- [x] **Step 1.4:** Replace `../shared/common/src/commonMain/composeResources/files/funhousegoals.csv` with the 15-column, 5-goal table in **§5.4**.
+- [x] **Step 1.5 (data check):** Create `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/FunHouseGameTest.kt` with the helpers and `testFunHouseDataFilesAreConsistent` from **§5.7** (test 1 only), then run it:
   ```bash
   ./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.FunHouseGameTest"
   ```
   It must pass before Phase 2. A failure here means a table was copied wrong (check column counts first, **§3.1**).
 
 ### Phase 2 — Engine & Game Config Fixes (`:feature:funhouse-engine-kotlin`)
-- [x] **Step 2.1:** Update `defaultFunhouseGame` and `defaultFunhouseGameSingle` (`startPlaces = listOf(21)` and `"Escape if you can!"`) in `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt` per **§5.5.A**.
-- [x] **Step 2.2:** Apply the 5 targeted updates (`initialPlacesM`, `"funhousesingle"` `about`, `turnAction()` carried-light resolution, `!silent && argv.size > 1` auto-save slot & blank `.gameengsav`/JSON guards, and save-compatible `restoreGame()` / `restoreLegacyGame()` / `startNewGame()` without clearing the JSON save) in `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` per **§5.5.B**. Do **not** change `dig()`.
+- [x] **Step 2.1:** Update `defaultFunhouseGame` and `defaultFunhouseGameSingle` (`startPlaces = listOf(21)` and `"Escape if you can!"`) in `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt` per **§5.5.A**.
+- [x] **Step 2.2:** Apply the 5 targeted updates (`initialPlacesM`, `"funhousesingle"` `about`, `turnAction()` carried-light resolution, `!silent && argv.size > 1` auto-save slot & blank `.gameengsav`/JSON guards, and save-compatible `restoreGame()` / `restoreLegacyGame()` / `startNewGame()` without clearing the JSON save) in `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` per **§5.5.B**. Do **not** change `dig()`.
 - [x] **Step 2.3 (engine check):** Run the existing engine test (it auto-restores the tracked **pre-fix** fixture, so it also exercises the new restore merge) and the data test, then revert the fixtures (**R-5**):
   ```bash
   ./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.FunHouseEngineTest" --tests "com.funhouse.funhouse_engine.FunHouseGameTest"
@@ -700,8 +700,8 @@ start turnstile
   ```
 
 ### Phase 3 — Player Help & Developer Guide
-- [x] **Step 3.1:** Update `shared/common/src/commonMain/composeResources/files/funhouse.md` per **§5.6.1** (ASD-STE100, no LaTeX, English only, accurate commands including `turn`, `*ITEM*`/`*OBJECT*` placeholders with **no raw `<...>` HTML tags**, and Fun House tips). Check: no word from the "remove" list of **§5.6.1** is offered as a command, no raw `<tag>` exists, and no LaTeX (`\rightarrow`, `$…$`, `\le`, `\ge`).
-- [x] **Step 3.2:** Update `feature/funhouse-engine-kotlin/FUNHOUSE_GUIDE.md` per **§5.6.2**. Check: the walkthrough commands are exactly the **§5.8** list, and all three relative links (`funhouseplaces.csv`, `funhouseobjects.csv`, `funhousegoals.csv`) resolve (`ls` them from `feature/funhouse-engine-kotlin/`).
+- [x] **Step 3.1:** Update `../shared/common/src/commonMain/composeResources/files/funhouse.md` per **§5.6.1** (ASD-STE100, no LaTeX, English only, accurate commands including `turn`, `*ITEM*`/`*OBJECT*` placeholders with **no raw `<...>` HTML tags**, and Fun House tips). Check: no word from the "remove" list of **§5.6.1** is offered as a command, no raw `<tag>` exists, and no LaTeX (`\rightarrow`, `$…$`, `\le`, `\ge`).
+- [x] **Step 3.2:** Update `../feature/funhouse-engine-kotlin/FUNHOUSE_GUIDE.md` per **§5.6.2**. Check: the walkthrough commands are exactly the **§5.8** list, and all three relative links (`funhouseplaces.csv`, `funhouseobjects.csv`, `funhousegoals.csv`) resolve (`ls` them from `feature/funhouse-engine-kotlin/`).
 
 ### Phase 4 — Automated Walkthrough & Save-Restore Tests
 - [x] **Step 4.1:** Add the remaining tests of **§5.7** (config & help markdown, walkthrough & missions + `startNewGame()` door re-lock, regressions, save-restore, auto-save 2-word command & empty `.gameengsav` fallback) to `FunHouseGameTest.kt`.
@@ -727,7 +727,7 @@ start turnstile
   ```bash
   ./gradlew :composeApp:desktopTest
   ```
-  **Expected pre-existing failure (not caused by this plan, do not fix here):** `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema`, because it looks for `website/version.json` and the file is now `website/versions.json` (`BUG-013`). Any other failure is new: investigate it per **R-4**.
+  **Expected pre-existing failure (not caused by this plan, do not fix here):** `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema`, because it looks for `website/version.json` and the file is now `../website/versions.json` (`BUG-013`). Any other failure is new: investigate it per **R-4**.
 - [x] **Step 5.3:** Run `git status --short` and `git diff --stat`: confirm `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_*.sav.json` are clean, no transient files exist (no temporary save folders), nothing is staged, and only files listed in **§4** are modified/untracked. Update the **Status** header and **§7** of this living document.
 
 ### Phase 6 — Manual Smoke Check & Owner Sign-Off (desktop app, **R-11**)
@@ -751,7 +751,7 @@ Append a row here whenever this plan is revised or a phase is executed, and bump
 
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
-| **Rev 1** | 2026-12-19 | Antigravity | Initial living execution plan created in `.agents/FUNHOUSE_GAME_FIX_PLAN.md` following full codebase and CSV audit of **Fun House** (`afa8357`), including full replacement CSV tables, save-compatible `restoreGame()` design, and `FunHouseGameTest` specification. |
+| **Rev 1** | 2026-12-19 | Antigravity | Initial living execution plan created in `FUNHOUSE_GAME_FIX_PLAN.md` following full codebase and CSV audit of **Fun House** (`afa8357`), including full replacement CSV tables, save-compatible `restoreGame()` design, and `FunHouseGameTest` specification. |
 | **Rev 2** | 2026-12-19 | Claude (Opus 5.5), review requested by owner | Reviewed the plan against the code (unchanged since `afa8357`; plan committed in `13d832e`). Verified the audit (BUG-001…009, 011, 012), the replacement tables, all routes and the restore merge (Python copy of `DatabaseLoader` plus a model of the engine logic; no Gradle run). Changes: **(1)** fixed the save-restore test spec (file is `<packageFolder>/funhouse/funhouse_single.sav.json`, not `funhousesingle_single.sav.json`; temporary `packageFolder` for every saving test, **R-10**; old save built in Kotlin with exact pre-fix exits and required player fields). **(2)** Step 0.1 checks the §4 files with `git diff afa8357 HEAD` instead of expecting `HEAD == afa8357`. **(3)** Removed the `dig()` change (no effect in Fun House, changes Lost Island; moved to Out of Scope). **(4)** Removed clearing the JSON save in `startNewGame()` (harmful in all 12 games); kept the exit reset. **(5)** Completed the list of wrong help commands (§3.13, §5.6.1). **(6)** Named the pre-existing `DesktopUpdaterTest` failure (`BUG-013`). **(7)** D-9 now states the engine-wide effect of `turnAction()`; D-8 states why restore is unchanged for unchanged CSVs. **(8)** Added §3.9–§3.14 (no `+X`/`-X` in one room, get/drop re-runs goals, `descr` printing, `about`, test settings and save paths, verified commands, item limit). **(9)** Added **D-10** and reworded the locked-exit messages of Rooms 5, 16, 21 and the door/gate descriptions so they stay true after opening. **(10)** Corrected the `open box` expectation (BUG-008). **(11)** Added §5.8 canonical walkthrough used by the guide and tests; fixed the guide's broken links. **(12)** Added R-9 (help is English-only) and R-11 (check on desktop). **(13)** Added Step 1.5 and Step 2.3 test gates, exact `restoreLegacyGame()` code, a desktop smoke check for Lost Island and Space Station Aegis (Step 6.2), and an old-save recipe (Step 6.1). |
 | **Rev 3** | 2026-12-19 | Antigravity (Carbon High), review requested by owner | Re-reviewed Rev 2 (`f0568a3`) against `FunHouse`, `FunHouseLegacy/…/gengame.c`, `GepettoLabs/gepetto-utils` (`GcMarkdown`, `getAppDataDir`), and all 12 games' CSVs and tests. Changes: **(1)** Fixed C-port auto-save regression (`BUG-014`): `saveGame(silent = true)` checked `argv.size > 1` without `!silent`, writing bogus `funhouse_single_<word>.sav.json` files on every 2+ word command instead of updating `funhouse_single.sav.json`; guarded `slotSuffix = if (!silent && argv.size > 1) "_${argv[1]}" else ""` in `saveGame()`/`restoreGame()` and skipped redundant auto-save on `iverb == 14`. **(2)** Fixed phantom legacy restore into void Room `0` (`BUG-015`): `startNewGame()` writes `""` to `funhouse.gameengsav`, which `restoreGame()` treated as non-null when no `.sav.json` existed; required `!legacyText.isNullOrBlank()` and non-blank `savedText`, added CSV object reset to `restoreLegacyGame()`, and added `if (autoSave == 1) saveGame(silent = true)` at the end of `startNewGame()`. **(3)** Fixed two `turnAction()` edge cases (§5.5.B.3): rejected explicitly named non-`turnable` objects (`iobj != 0`) before `obj_dep` fallback, and replaced `argc >= 3` with `"off"`/`"on"` token detection across `argv.drop(1)`. **(4)** Prevented `GcMarkdown` from swallowing `<item>`/`<object>` as raw HTML tags in `funhouse.md` (§5.6.1): mandated `*ITEM*`/`*OBJECT*`/`*DIRECTION*`/`*NAME*` placeholders (matching `alice.md`) and explicitly added `turn` to Commands. **(5)** Hardened `FunHouseGameTest.kt` (§2.1 R-10, §5.7): moved temp save dirs under `build/testfiles` inside `withTestSettings` (Workspace Rule 15), fixed `Session.send()` cumulative-buffer wait (`output.substring(from)`), returned `transcript` from `assertMission`, set realistic `goal = 4` on the pre-fix save fixture, and added automated assertions for `funhouse.json`, `Utils.kt`, `funhouse.md`, `startNewGame()` door re-locking, 2-word auto-save, and empty `.gameengsav` fallback. **(6)** Clarified Step 0.1 (`DatabaseLoader.kt` 253 lines), Step 3.2 (3 links), and Step 6.1 smoke-check ordering/route. |
 | **Rev 4** | 2026-12-19 | Antigravity | Executed **Phases 0–5** (`Step 0.1` through `Step 5.3`). Applied all CSV/JSON fixes (`funhouse.csv`, `funhouse.json`, `funhouseplaces.csv`, `funhouseobjects.csv`, `funhousegoals.csv`), `Utils.kt` and `GengameKotlin.kt` fixes, rewrote `funhouse.md` and `FUNHOUSE_GUIDE.md`, and created `FunHouseGameTest.kt` (14 test methods). Verified `:feature:funhouse-engine-kotlin:desktopTest --rerun` (0 failures across all game/engine/multiplayer tests), multiplatform compile + `:composeApp:assembleDebug` (BUILD SUCCESSFUL; iOS Kotlin/Native targets disabled on `macos-x86_64`), and `:composeApp:desktopTest` (17/18 passed; only pre-existing `BUG-013` failed). Reverted tracked save fixtures (**R-5**) and verified clean unstaged diff matching **§4**. Handed off **Phase 6** to owner. |
@@ -776,6 +776,6 @@ Log every bug discovered during the audit and review (`BUG-001` … `BUG-015`) *
 | **BUG-010** | Plan Audit | Typing `about` in Fun House Single Player prints `"Lost Island Adventure…"`; `dig()` in Room 16 checks `gameNickName == "funhouse"` for Lost Island's grave. | `sendCommand("about")` matched `"funhouse"` without `"funhousesingle"`; `dig()` misattributed Lost Island's Room 16 grave to `"funhouse"` (the original C code had no game check). | Add `"funhousesingle"` to `about` (`D-9`). *Rev 2:* the `dig()` part is **not** fixed here: in Fun House object 5 is the uncarriable sign, so `dig` always prints the sand-castle message and never reaches the grave branch; changing it would only alter Lost Island, which has no tests (Out of Scope, **§1**). | `GengameKotlin.kt` | `about`: Fixed (Step 2.2, verified). `dig()`: Out of scope |
 | **BUG-011** | Plan Audit | Typing `turn lamp` in Room 1 right after picking up the lamp fails with `"I can't quite do this."` | `turnAction()` only checked `places[myPosition]?.obj_dep` (which is `0` outside dark rooms) instead of checking `iobj` / `argv` for a carried `turnable` item. | Resolve carried `turnable` object from `iobj` / `argv` before falling back to `places[myPosition]?.obj_dep` (`D-9`). | `GengameKotlin.kt` | Fixed (Step 2.2, verified) |
 | **BUG-012** | Plan Audit | Restoring an in-progress `*.sav.json` game overwrites fixed CSV room exits (`in`, `down`, Mirror Maze `South = 17`, Room 22 exits) with old broken `placesM` arrays and zeroes new Object 19 (`objPosition[19] = 0`). | `restoreGame()` blindly copied all 12 exit integers from `state.placesM` and all 2048 slots of `state.objPosition` over freshly loaded CSV data; `startNewGame()` also never reset `places` exits. | Track `initialPlacesM` from CSVs; on restore, start from `initialPlacesM` and unlock negative exits whose positive target was unlocked in `state.placesM`, and skip empty (`pos == 0 && owner == -1`) object slots; reset exits in `startNewGame()` (`D-8`). *Rev 2:* `startNewGame()` must **not** clear the JSON save. | `GengameKotlin.kt` | Fixed (Step 2.2, verified) |
-| **BUG-013** | Rev 2 Review (pre-existing, not caused by this plan) | `./gradlew :composeApp:desktopTest` fails in `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` with *"Expected website/version.json to exist"*. | The test looks for `website/version.json`, `../website/version.json` or `FunHouse/website/version.json`; the file was renamed to `website/versions.json`. The workspace `~/valdetaro/.agents/AGENTS.md` §13a table also still names `FunHouse/website/version.json`. | None in this plan (out of scope). Record it as expected in Step 5.2; the owner decides separately whether to fix the test or the file name. | `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/updater/DesktopUpdaterTest.kt` (not changed) | Pre-existing, out of scope |
+| **BUG-013** | Rev 2 Review (pre-existing, not caused by this plan) | `./gradlew :composeApp:desktopTest` fails in `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` with *"Expected website/version.json to exist"*. | The test looks for `website/version.json`, `../website/version.json` or `FunHouse/website/version.json`; the file was renamed to `../website/versions.json`. The workspace `~/valdetaro/.agents/AGENTS.md` §13a table also still names `FunHouse/website/version.json`. | None in this plan (out of scope). Record it as expected in Step 5.2; the owner decides separately whether to fix the test or the file name. | `../composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/updater/DesktopUpdaterTest.kt` (not changed) | Pre-existing, out of scope |
 | **BUG-014** | Rev 3 Review | With `autoSave = true` (default), every 2+ word command (`get ticket`, `open door`, `turn lamp`, `get passkey`, `turn on lamp`) fails to update `funhouse_single.sav.json` and instead writes bogus `funhouse_single_<word>.sav.json` files; closing the app after a 2-word action loses that turn's progress. | Original C `save_game(ins, o)` set `if (o) is[ins].argc = 1;` so auto-save never treated `argv[1]` as a save-slot name. `GengameKotlin.saveGame(silent)` checked `if (argv.size > 1)` without `!silent`. | Compute `val slotSuffix = if (!silent && argv.size > 1) "_${argv[1]}" else ""` in `saveGame()` and `restoreGame()`, and skip redundant auto-save when `iverb == 14` (`D-8`, **§5.5.B.4**). | `GengameKotlin.kt` | Fixed (Step 2.2, verified) |
 | **BUG-015** | Rev 3 Review | After `startNewGame()` writes `""` to `funhouse.gameengsav`, starting or restoring when no `.sav.json` exists (e.g. first Multiplayer host after winning Single Player, deleting `.sav.json` in Step 6.1, or `restore` with `autoSave = false`) restores 0 fields and traps the player in non-existent Room `0` with `goalIndex = 0`; exiting right after answering `yes` to a new game with `autoSave = true` also leaves the old `gameover = 1` JSON save on disk. | `restoreGame()` checked `if (legacyText != null)` instead of `if (!legacyText.isNullOrBlank())` (and did not ignore blank `savedText`), and `startNewGame()` did not refresh the auto-save file when `autoSave == 1`. | Require `!legacyText.isNullOrBlank()` and non-blank `savedText` in `restoreGame()`, reset objects to CSV defaults in `restoreLegacyGame()`, and call `if (autoSave == 1) saveGame(silent = true)` at the end of `startNewGame()` (`D-8`, **§5.5.B.4–5**). | `GengameKotlin.kt` | Fixed (Step 2.2, verified) |

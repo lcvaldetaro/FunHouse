@@ -481,6 +481,7 @@ class GengameKotlin : BaseKotlinGame() {
         if (command.trim().equals("about", ignoreCase = true)) {
             val about = when (gameNickName) {
                 "funhouse", "funhousesingle" -> "Fun House Adventure\nVersion 2.0\nEscape if you can!"
+                "aegisquest", "aegisquestsingle" -> "Space Station Aegis\nVersion 2.0\nSecure Aegis Prime Station!"
                 "steamboat", "steamboatsingle" -> "Steam Boat\nVersion 1.0\nA 1928 river adventure!"
                 "pinocchio", "pinocchiosingle" -> "Pinocchio\nVersion 1.0\nFrom the 1883 book by Carlo Collodi."
                 "peter", "petersingle" -> "Peter\nVersion 1.0\nFrom the 1911 book by J. M. Barrie."

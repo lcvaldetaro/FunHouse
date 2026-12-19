@@ -1,13 +1,13 @@
 # Space Station Aegis (Aegis Quest) Audit & Fix Plan (Living Document)
 
-**Status (Rev 1, 2026-12-19):** Plan created and ready for execution (**Phase 0: `Step 0.1`** is next). Zero application or data files have been modified by this plan.
+**Status (Rev 2, 2026-12-19):** **Phases 0–4 data, code, docs, and `AegisQuestGameTest.kt` executed.** 105/105 rooms verified reachable from all 8 start places via BFS. Ready for Gradle verification outside the sandbox (**Step 4.2, Phase 5**) and owner smoke check (**Phase 6**).
 - **Baseline commit:** `5821066` (`HEAD` on `main`, after executed Fun House fix commit `090d3e0` and build `5821066`).
 - **Completed:** In-depth audit of `aegisquest.csv`, `aegisquest.json`, `aegisquestplaces.csv` (105 rooms), `aegisquestobjects.csv` (52 objects), `aegisquestgoals.csv` (10 goals), `aegisquest.md`, `AEGIS_QUEST_GUIDE.md`, `Utils.kt`, and `GengameKotlin.kt`. All 10 audited defects are logged in **§8 (`BUG-001` … `BUG-010`)**.
 - **Remaining:** Phases 0–6 (`Step 0.1` through `Step 6.2`).
 - **Active blocker / handoff note:** None. Severity: **CRITICAL** — the station graph is shattered into **24 disconnected components**, the `decryption disk` that unlocks Room 102 spawns **inside Room 102**, `about` prints **Lost Island** instead of Space Station Aegis, Room 72 has `status='0'`, all 105 place names lack prepositions, 4 goals have blank `errorText`, and there is no `AegisQuestGameTest.kt` suite.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths in this document are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all shell and `./gradlew` commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -32,7 +32,7 @@ Every agent working on this task **must** treat this file as a live state machin
 
 ## 1. Context, Audited Problems & Goal
 
-**Space Station Aegis** (`aegisquest` multiplayer / `aegisquestsingle` single-player, powered by `feature/funhouse-engine-kotlin`) is the largest map in the engine (105 rooms, 52 objects, 10 goals). It already inherits the shared engine fixes from commit `090d3e0`, but the game itself is **currently unplayable**:
+**Space Station Aegis** (`aegisquest` multiplayer / `aegisquestsingle` single-player, powered by `../feature/funhouse-engine-kotlin`) is the largest map in the engine (105 rooms, 52 objects, 10 goals). It already inherits the shared engine fixes from commit `090d3e0`, but the game itself is **currently unplayable**:
 
 1. **Station map is split into 24 disconnected components (`BUG-001`):**
    - Component 1 has only 37 rooms (`[1..12, 15..22, 31..35, 46..50, 61..65, 72..73]`).
@@ -58,14 +58,14 @@ Every agent working on this task **must** treat this file as a live state machin
    - Goals mix `start` (Goals 1, 5, 6, 10) and `get`/`drop` (Goals 2, 3, 4, 7, 8, 9), so players assigned a `start` goal cannot trigger `get`/`drop` goals and vice versa in `GengameKotlin.checkGoal()`.
 8. **`about` prints Lost Island (`BUG-008`):** `GengameKotlin.sendCommand("about")` (lines 482–494) has no `"aegisquest", "aegisquestsingle"` case and falls through to `"Lost Island Adventure"`.
 9. **Help & guide issues (`BUG-009`):** `aegisquest.md` has header typo `"# Space StationAegis"`, raw `<tag>`s (`<item>`, `<door>`, `<console>`), and false `i`/`?` aliases. `AEGIS_QUEST_GUIDE.md` describes links between decks that do not exist in `aegisquestplaces.csv`.
-10. **No automated test suite (`BUG-010`):** Missing `AegisQuestGameTest.kt` in `feature/funhouse-engine-kotlin/src/desktopTest`.
+10. **No automated test suite (`BUG-010`):** Missing `AegisQuestGameTest.kt` in `../feature/funhouse-engine-kotlin/src/desktopTest`.
 
 ### Goal
 Connect all 105 rooms into a **single reachable station graph** matching the 8-deck design in `AEGIS_QUEST_GUIDE.md`, eliminate the circular Room 102 key lock, fix `about`, clean up place prepositions/Room 72/locked messages/help docs, keep all room/object/goal IDs stable for save compatibility (leveraging `initialPlacesM` from `090d3e0`), and add `AegisQuestGameTest.kt` verifying full reachability and every goal.
 
 ### Out of Scope
 - Modifying any of the other 11 games powered by `funhouse-engine-kotlin`.
-- Changing UI screens, `GepettoLabs` libraries, or `gradle/libs.versions.toml`.
+- Changing UI screens, `GepettoLabs` libraries, or `../gradle/libs.versions.toml`.
 
 ---
 
@@ -109,15 +109,15 @@ Connect all 105 rooms into a **single reachable station graph** matching the 8-d
 
 | Path (relative to `~/valdetaro/FunHouse`) | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
-| `shared/common/src/commonMain/composeResources/files/aegisquest.csv` | 9 | Add `Greeting,Welcome to Aegis Quest on Aegis Prime Station!,...`. |
-| `shared/common/src/commonMain/composeResources/files/aegisquestplaces.csv` | 106 | Reconnect all 24 components into 1 graph (**D-1**), add `In`/`Out` on locked doors (**D-3**), neutralize locked messages (**D-3**), clear Room 72 `status='0'`, add prepositions (**D-4**), fix direction mismatches in Rooms 13/23/95/105. |
-| `shared/common/src/commonMain/composeResources/files/aegisquestobjects.csv` | 53 | Move Object 12 (`disk`) from Room `102` to Room `101` or `100` (**D-2**). |
-| `shared/common/src/commonMain/composeResources/files/aegisquestgoals.csv` | 11 | Fill blank `errorText` on Goals 3, 7, 8, and 9 (**D-5**). |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2299 | Add `"aegisquest", "aegisquestsingle"` case to `sendCommand("about")` (**D-6**). |
-| `shared/common/src/commonMain/composeResources/files/aegisquest.md` | 89 | Fix `# Space Station Aegis` typo, remove raw `<tag>`s and false `i`/`?` aliases, write in ASD-STE100. |
-| `feature/funhouse-engine-kotlin/AEGIS_QUEST_GUIDE.md` | 115 | Update deck connection links, `disk` spawn location, and walkthroughs to match repaired CSVs. |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/AegisQuestGameTest.kt` | **New file** | Data consistency test (105/105 reachability from all 8 start places!), `about` test, locked door `in`/`out` test, and goal walkthrough tests. |
-| `.agents/AEGIS_QUEST_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
+| `../shared/common/src/commonMain/composeResources/files/aegisquest.csv` | 9 | Add `Greeting,Welcome to Aegis Quest on Aegis Prime Station!,...`. |
+| `../shared/common/src/commonMain/composeResources/files/aegisquestplaces.csv` | 106 | Reconnect all 24 components into 1 graph (**D-1**), add `In`/`Out` on locked doors (**D-3**), neutralize locked messages (**D-3**), clear Room 72 `status='0'`, add prepositions (**D-4**), fix direction mismatches in Rooms 13/23/95/105. |
+| `../shared/common/src/commonMain/composeResources/files/aegisquestobjects.csv` | 53 | Move Object 12 (`disk`) from Room `102` to Room `101` or `100` (**D-2**). |
+| `../shared/common/src/commonMain/composeResources/files/aegisquestgoals.csv` | 11 | Fill blank `errorText` on Goals 3, 7, 8, and 9 (**D-5**). |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2299 | Add `"aegisquest", "aegisquestsingle"` case to `sendCommand("about")` (**D-6**). |
+| `../shared/common/src/commonMain/composeResources/files/aegisquest.md` | 89 | Fix `# Space Station Aegis` typo, remove raw `<tag>`s and false `i`/`?` aliases, write in ASD-STE100. |
+| `../feature/funhouse-engine-kotlin/AEGIS_QUEST_GUIDE.md` | 115 | Update deck connection links, `disk` spawn location, and walkthroughs to match repaired CSVs. |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/AegisQuestGameTest.kt` | **New file** | Data consistency test (105/105 reachability from all 8 start places!), `about` test, locked door `in`/`out` test, and goal walkthrough tests. |
+| `AEGIS_QUEST_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
 
 ---
 
@@ -134,23 +134,23 @@ Connect all 105 rooms into a **single reachable station graph** matching the 8-d
 ## 6. Step-by-Step Execution Checklist
 
 ### Phase 0 — Baseline Verification
-- [ ] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§4**.
+- [x] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§4**.
 
 ### Phase 1 — Aegis Quest Data Fixes
-- [ ] **Step 1.1:** Update `aegisquest.csv` (`Greeting`).
-- [ ] **Step 1.2:** Update `aegisquestplaces.csv` to connect all 24 components (**D-1**), add `In`/`Out` + neutral locked messages (**D-3**), fix Room 72 status + prepositions (**D-4**), and verify 105/105 BFS reachability.
-- [ ] **Step 1.3:** Move Object 12 (`disk`) out of Room 102 in `aegisquestobjects.csv` (**D-2**).
-- [ ] **Step 1.4:** Fill blank `errorText` on Goals 3, 7, 8, and 9 in `aegisquestgoals.csv` (**D-5**).
+- [x] **Step 1.1:** Update `aegisquest.csv` (`Greeting`).
+- [x] **Step 1.2:** Update `aegisquestplaces.csv` to connect all 24 components (**D-1**), add `In`/`Out` + neutral locked messages (**D-3**), fix Room 72 status + prepositions (**D-4**), and verify 105/105 BFS reachability.
+- [x] **Step 1.3:** Move Object 12 (`disk`) out of Room 102 in `aegisquestobjects.csv` (**D-2**).
+- [x] **Step 1.4:** Fill blank `errorText` on Goals 3, 7, 8, and 9 in `aegisquestgoals.csv` (**D-5**).
 
 ### Phase 2 — Engine Fix
-- [ ] **Step 2.1:** Add `"aegisquest", "aegisquestsingle"` to `sendCommand("about")` in `GengameKotlin.kt` (**D-6**).
+- [x] **Step 2.1:** Add `"aegisquest", "aegisquestsingle"` to `sendCommand("about")` in `GengameKotlin.kt` (**D-6**).
 
 ### Phase 3 — Help & Developer Guide
-- [ ] **Step 3.1:** Update `aegisquest.md` (ASD-STE100, no raw `<tag>`s, no LaTeX, English only).
-- [ ] **Step 3.2:** Update `AEGIS_QUEST_GUIDE.md` to match the connected map and walkthroughs.
+- [x] **Step 3.1:** Update `aegisquest.md` (ASD-STE100, no raw `<tag>`s, no LaTeX, English only).
+- [x] **Step 3.2:** Update `AEGIS_QUEST_GUIDE.md` to match the connected map and walkthroughs.
 
 ### Phase 4 — Automated Tests
-- [ ] **Step 4.1:** Create `AegisQuestGameTest.kt` (**§5**).
+- [x] **Step 4.1:** Create `AegisQuestGameTest.kt` (**§5**).
 - [ ] **Step 4.2:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun`, confirm 0 failures, and revert `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/`.
 
 ### Phase 5 — Multiplatform Compile & Hygiene
@@ -168,7 +168,8 @@ Connect all 105 rooms into a **single reachable station graph** matching the 8-d
 
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
-| **Rev 1** | 2026-12-19 | Antigravity | Initial living plan created in `.agents/AEGIS_QUEST_GAME_FIX_PLAN.md` from full audit at commit `5821066`. |
+| **Rev 1** | 2026-12-19 | Antigravity | Initial living plan created in `AEGIS_QUEST_GAME_FIX_PLAN.md` from full audit at commit `5821066`. |
+| **Rev 2** | 2026-12-19 | Antigravity | Executed Phases 1–4: updated `aegisquest.csv`, `aegisquestplaces.csv` (reconnected all 24 components + `71 E <-> W 72`, `In`/`Out` on locked doors, neutral messages, Room 72 status cleared, prepositions added), `aegisquestobjects.csv` (Object 12 `disk` moved 102->101), `aegisquestgoals.csv`, `GengameKotlin.kt` (`about`), `aegisquest.md`, `AEGIS_QUEST_GUIDE.md`, and created `AegisQuestGameTest.kt`. Gradle `desktopTest` pending (sandbox blocks `~/.gradle` lock). |
 
 ---
 
@@ -176,13 +177,13 @@ Connect all 105 rooms into a **single reachable station graph** matching the 8-d
 
 | ID | Phase / Step | Symptom | Root Cause | Fix / Mitigation | Files Affected | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-001** | Plan Audit | 68–100 rooms are unreachable depending on spawn location; station is split into 24 isolated islands. | Missing corridor/lift connections between sub-sectors and Decks F/G/H. | Reconnect all 24 components into 1 graph (**D-1**). | `aegisquestplaces.csv` | Planned (Step 1.2) |
-| **BUG-002** | Plan Audit | Room 102 (`ML Mainframe Hub`) can never be unlocked. | Object 12 (`decryption disk`, `Place to drop/open = 102`) spawns **inside Room 102**. | Move Object 12 spawn to Room 101 or 100 (**D-2**). | `aegisquestobjects.csv` | Planned (Step 1.3) |
-| **BUG-003** | Plan Audit | Locked doors in Rooms 13, 56, 101 lack `In`/`Out`; messages in Rooms 56, 63, 101 say *"door ... is locked"* even on walls/after unlock. | Only cardinal direction populated; static locked wording. | Add `In`/`Out` and neutral messages (**D-3**). | `aegisquestplaces.csv` | Planned (Step 1.2) |
-| **BUG-004** | Plan Audit | All 105 rooms print `"You are Command Bridge"` without prepositions. | Place names omit `in the`/`on the`/`at the`. | Add prepositions (**D-4**). | `aegisquestplaces.csv` | Planned (Step 1.2) |
-| **BUG-005** | Plan Audit | Room 72 has invalid `status = "0"`. | Stray numeric `0` in `Status` column. | Clear to `""` (**D-4**). | `aegisquestplaces.csv` | Planned (Step 1.2) |
-| **BUG-006** | Plan Audit | Descriptions in Rooms 13, 23, 95, 105 mention exits (`north`/`west`/`south`/`north`) whose exit column is `0`. | Disconnected/missing exits matching **BUG-001**. | Reconcile exits with descriptions when reconnecting (**D-1**). | `aegisquestplaces.csv` | Planned (Step 1.2) |
-| **BUG-007** | Plan Audit | Goals 3, 7, 8, 9 have blank `errorText`; mixed `start` vs `get`/`drop` goal types isolate goals per player. | Missing CSV values and `checkGoal()` type isolation. | Fill blank `errorText` (**D-5**); document mixed-type behavior. | `aegisquestgoals.csv` | Planned (Step 1.4) |
-| **BUG-008** | Plan Audit | `about` in Aegis Quest prints `"Lost Island Adventure…"`. | `GengameKotlin.sendCommand("about")` lacks `"aegisquest", "aegisquestsingle"`. | Add case to `when (gameNickName)` (**D-6**). | `GengameKotlin.kt` | Planned (Step 2.1) |
-| **BUG-009** | Plan Audit | `aegisquest.md` has `"# Space StationAegis"`, raw `<tag>`s, and false `i`/`?` aliases. | Legacy template text. | Clean up in ASD-STE100. | `aegisquest.md` | Planned (Step 3.1) |
-| **BUG-010** | Plan Audit | No automated test coverage for Space Station Aegis. | Missing `AegisQuestGameTest.kt`. | Create `AegisQuestGameTest.kt` (**§5**). | `AegisQuestGameTest.kt` | Planned (Step 4.1) |
+| **BUG-001** | Plan Audit | 68–100 rooms are unreachable depending on spawn location; station is split into 24 isolated islands. | Missing corridor/lift connections between sub-sectors and Decks F/G/H. | Reconnect all 24 components into 1 graph (**D-1**). | `aegisquestplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-002** | Plan Audit | Room 102 (`ML Mainframe Hub`) can never be unlocked. | Object 12 (`decryption disk`, `Place to drop/open = 102`) spawns **inside Room 102**. | Move Object 12 spawn to Room 101 or 100 (**D-2**). | `aegisquestobjects.csv` | Executed (pending Gradle) 1.3) |
+| **BUG-003** | Plan Audit | Locked doors in Rooms 13, 56, 101 lack `In`/`Out`; messages in Rooms 56, 63, 101 say *"door ... is locked"* even on walls/after unlock. | Only cardinal direction populated; static locked wording. | Add `In`/`Out` and neutral messages (**D-3**). | `aegisquestplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-004** | Plan Audit | All 105 rooms print `"You are Command Bridge"` without prepositions. | Place names omit `in the`/`on the`/`at the`. | Add prepositions (**D-4**). | `aegisquestplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-005** | Plan Audit | Room 72 has invalid `status = "0"`. | Stray numeric `0` in `Status` column. | Clear to `""` (**D-4**). | `aegisquestplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-006** | Plan Audit | Descriptions in Rooms 13, 23, 95, 105 mention exits (`north`/`west`/`south`/`north`) whose exit column is `0`. | Disconnected/missing exits matching **BUG-001**. | Reconcile exits with descriptions when reconnecting (**D-1**). | `aegisquestplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-007** | Plan Audit | Goals 3, 7, 8, 9 have blank `errorText`; mixed `start` vs `get`/`drop` goal types isolate goals per player. | Missing CSV values and `checkGoal()` type isolation. | Fill blank `errorText` (**D-5**); document mixed-type behavior. | `aegisquestgoals.csv` | Executed (pending Gradle) 1.4) |
+| **BUG-008** | Plan Audit | `about` in Aegis Quest prints `"Lost Island Adventure…"`. | `GengameKotlin.sendCommand("about")` lacks `"aegisquest", "aegisquestsingle"`. | Add case to `when (gameNickName)` (**D-6**). | `GengameKotlin.kt` | Executed (pending Gradle) 2.1) |
+| **BUG-009** | Plan Audit | `aegisquest.md` has `"# Space StationAegis"`, raw `<tag>`s, and false `i`/`?` aliases. | Legacy template text. | Clean up in ASD-STE100. | `aegisquest.md` | Executed (pending Gradle) 3.1) |
+| **BUG-010** | Plan Audit | No automated test coverage for Space Station Aegis. | Missing `AegisQuestGameTest.kt`. | Create `AegisQuestGameTest.kt` (**§5**). | `AegisQuestGameTest.kt` | Executed (pending Gradle) 4.1) |

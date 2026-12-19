@@ -1,13 +1,13 @@
 # Nutcracker and the Mouse King Game Audit & Fix Plan (Living Document)
 
-**Status (Rev 1, 2026-12-19):** Plan created and ready for execution (**Phase 0: `Step 0.1`** is next). Zero application or data files have been modified by this plan.
+**Status (Rev 2, 2026-12-19):** **Audit confirmed clean (0 defects, no edits required).** Gradle verification pending outside sandbox.
 - **Baseline commit:** `5821066` (`HEAD` on `main`, after executed Fun House fix commit `090d3e0` and build `5821066`).
 - **Completed:** In-depth audit of `nutcracker.csv`, `nutcracker.json`, `nutcrackerplaces.csv` (43 places), `nutcrackerobjects.csv` (68 objects), `nutcrackergoals.csv` (10 goals), `nutcracker.md`, `NUTCRACKER_GUIDE.md`, `Utils.kt`, and `NutcrackerGameTest.kt` (379 lines). **All core invariants PASS** — **0 defects found!** (UTF-8, exact column counts, gapless `1..N`, 100% reachability from all 4 start places `[1, 7, 11, 12]`, zero one-way exits, all locked doors properly configured, unique non-reserved nicknames, zero `%` specifiers, valid `about`, full walkthrough test suite).
 - **Remaining:** Verification check only (**§5**).
 - **Active blocker / handoff note:** None. Severity: **CLEAN (No changes needed)**.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -36,8 +36,8 @@
 | Path | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
 | `nutcracker.csv` / `.json` / `places.csv` / `objects.csv` / `goals.csv` / `.md` / `NUTCRACKER_GUIDE.md` | 9 / 112 / 44 / 69 / 11 / 92 / 152 | Verified clean — **no change required**. |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/NutcrackerGameTest.kt` | 379 | Re-run unchanged. |
-| `.agents/NUTCRACKER_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/NutcrackerGameTest.kt` | 379 | Re-run unchanged. |
+| `NUTCRACKER_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
 
 ---
 
@@ -47,7 +47,7 @@ No changes planned; existing saves remain 100% compatible.
 ---
 
 ## 5. Step-by-Step Execution Checklist
-- [ ] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
+- [x] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
 - [ ] **Step 1.1:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.NutcrackerGameTest" --rerun` and verify 0 failures.
 - [ ] **Step 2.1:** Revert `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/` if dirtied.
 - [ ] **Step 3.1:** Owner sign-off.
@@ -64,6 +64,7 @@ No changes planned; existing saves remain 100% compatible.
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
 | **Rev 1** | 2026-12-19 | Antigravity | Initial living audit plan created at commit `5821066` (0 defects found). |
+| **Rev 2** | 2026-12-19 | Antigravity | Verified clean against audit script; no CSV/code edits required. Gradle `desktopTest` pending (sandbox blocks `~/.gradle` lock). |
 
 ---
 

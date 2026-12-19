@@ -28,7 +28,7 @@ Here is a list of key items you can find throughout Aegis Prime:
 | **8** | nanite paste | `paste` | Room 48 | `get` | Carbon-repair paste. Required to decontaminate Life Support. |
 | **9** | bio-toxin canister| `canister`| Room 51 | `"get,drop"` | Bio-hazard flask. Target for Xenophage water infection goal. |
 | **11**| filter cartridge | `cartridge`| Room 27 | `get` | Air filtration filter. Required to decontaminate Life Support. |
-| **12**| decryption disk | `disk` | Room 102 | `"get,open,drop"`| Droid decryption algorithms. Opens ML Mainframe (Room 102). |
+| **12**| decryption disk | `disk` | Room 101 | `"get,open,drop"`| Droid decryption algorithms. Opens ML Mainframe (Room 102). |
 | **13**| queen egg | `egg` | Room 92 | `get` | Pulsing heavy alien egg. |
 | **14**| ai drive | `drive` | Room 104 | `get` | Data stick loaded with the mainframe virus payload. |
 | **15**| launch codes | `codes` | Room 8 | `"get,read"` | Emergency pod launch codes: `"7042"`. |
@@ -88,6 +88,16 @@ Aegis Prime contains 105 rooms across 8 sectors. You can move between Decks usin
 *   **Room 105 (ML Core)**: Contains the Mainframe Core (50).
 
 ---
+
+## Reconnected Station Links (All 105 Rooms Reachable)
+* **Deck A:** `1 NE <-> SW 15`, `10 S <-> N 13`, `13 S/In <-> N/Out 14` (locked by `key`).
+* **Deck B:** `20 E <-> W 23`, `21 S <-> N 26`, `22 W <-> E 29`.
+* **Deck C:** `34 E <-> W 36`, `36 E <-> W 38`, `35 S <-> N 40`, `34 S <-> N 42`, `42 E <-> W 44`.
+* **Deck D:** `49 S <-> N 51`, `50 W <-> E 53`, `50 S <-> N 56`, `56 W/In <-> E/Out 55` (locked by `cryokey`), `49 W <-> E 57`, `57 S <-> N 59`.
+* **Deck E:** `64 S <-> N 66`, `66 E <-> W 68`, `64 E <-> W 70`, `70 S <-> N 74`, `71 E <-> W 72`.
+* **Deck F (SV):** `64 W <-> S 76`, `80 S <-> N 81`, `80 E <-> W 83`.
+* **Deck G (Swarm):** `65 E <-> W 86`.
+* **Deck H (ML):** `73 E <-> W 96`, `101 W/In <-> E/Out 102` (locked by `disk`, spawned in Room `101`).
 
 ## Faction Victory Walkthroughs
 

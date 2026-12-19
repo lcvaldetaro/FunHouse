@@ -1,13 +1,13 @@
 # Lost Island Game Audit & Fix Plan (Living Document)
 
-**Status (Rev 1, 2026-12-19):** Plan created and ready for execution (**Phase 0: `Step 0.1`** is next). Zero application or data files have been modified by this plan.
+**Status (Rev 2, 2026-12-19):** **Phases 0–4 data, code, docs, and `IslandGameTest.kt` executed.** Ready for Gradle verification outside the sandbox (**Phase 4 Step 4.2, Phase 5** — sandbox blocked `/Users/luiz/.gradle` wrapper lock file) and owner smoke check (**Phase 6**).
 - **Baseline commit:** `5821066` (`HEAD` on `main`, after executed Fun House fix commit `090d3e0` and build `5821066`).
 - **Completed:** In-depth audit of `island.csv`, `island.json`, `islandplaces.csv`, `islandobjects.csv`, `islandgoals.csv`, `island.md`, `LOST_ISLAND_GUIDE.md`, `Utils.kt`, and `GengameKotlin.kt`. All 12 audited defects are logged in **§8 (`BUG-001` … `BUG-012`)**.
 - **Remaining:** Phases 0–6 (`Step 0.1` through `Step 6.2`).
 - **Active blocker / handoff note:** None. Severity: **CRITICAL** — all 3 goals are currently broken or malformed, `islandgoals.csv` is non-UTF-8 (Windows-1252), `fuel` has a duplicate nickname, `large house` has a multi-word nickname, Room 9 has no locked-door message, `dig()` Room 16 is gated on `"funhouse"`, and there is no `IslandGameTest.kt` suite.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths in this document are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all shell and `./gradlew` commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -32,7 +32,7 @@ Every agent working on this task **must** treat this file as a live state machin
 
 ## 1. Context, Audited Problems & Goal
 
-**Lost Island** (`island` multiplayer / `islandsingle` single-player, powered by `feature/funhouse-engine-kotlin`) is one of the original legacy CSV games. While it already benefits from the shared engine fixes landed in commit `090d3e0` (`initialPlacesM` save-compatible exit merge, `objPosition` restore guard, auto-save slot fix, blank `.gameengsav` guard, and `turnAction()` carried-light support), its own data files and `dig()` hook have severe bugs:
+**Lost Island** (`island` multiplayer / `islandsingle` single-player, powered by `../feature/funhouse-engine-kotlin`) is one of the original legacy CSV games. While it already benefits from the shared engine fixes landed in commit `090d3e0` (`initialPlacesM` save-compatible exit merge, `objPosition` restore guard, auto-save slot fix, blank `.gameengsav` guard, and `turnAction()` carried-light support), its own data files and `dig()` hook have severe bugs:
 
 1. **Non-UTF-8 & malformed `islandgoals.csv` (`BUG-001`):** Contains Windows-1252 byte `0x85` (ellipsis `…`) at position 419, and all 4 lines have **17 columns** instead of the 15-column schema.
 2. **All 3 goals are broken or misaligned (`BUG-002`):**
@@ -59,21 +59,21 @@ Every agent working on this task **must** treat this file as a live state machin
 8. **Help & guide inaccuracies (`BUG-010`, `BUG-011`):**
    - `island.md` contains raw `<item>`, `<door>`, `<engine>`, `<object>`, `<character>`, `<nickname>` tags and falsely claims `i` is an alias for `inventory` and `?` is an alias for `look`.
    - `LOST_ISLAND_GUIDE.md` links to legacy `feature/funhouse-engine/src/main/assets/...` paths instead of `shared/common/src/commonMain/composeResources/files/...`, lists `20` instead of `25` in spawn locations, and describes commands that fail (`open` without noun, `take gold`).
-9. **No automated test suite (`BUG-012`):** Unlike the 9 story games and Fun House, Lost Island has no `IslandGameTest.kt` in `feature/funhouse-engine-kotlin/src/desktopTest`.
+9. **No automated test suite (`BUG-012`):** Unlike the 9 story games and Fun House, Lost Island has no `IslandGameTest.kt` in `../feature/funhouse-engine-kotlin/src/desktopTest`.
 
 ### Goal
 Bring **Lost Island** to exact CSV compliance, UTF-8 encoding, unique single-word nicknames, working goals and `dig()`, accurate help/guide docs, save-compatible restore compatibility (already provided by `GengameKotlin.kt` from `090d3e0`), and full automated walkthrough coverage in `IslandGameTest.kt`.
 
 ### Out of Scope
 - Modifying any of the other 11 games powered by `funhouse-engine-kotlin`.
-- Changing UI screens, `GepettoLabs` libraries, or `gradle/libs.versions.toml` version numbers.
-- Pre-existing `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` failure (`website/versions.json` vs `version.json`).
+- Changing UI screens, `GepettoLabs` libraries, or `../gradle/libs.versions.toml` version numbers.
+- Pre-existing `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` failure (`../website/versions.json` vs `version.json`).
 
 ---
 
 ## 2. Hard Rules & Design Decisions
 
-### 2.1 Hard Rules (from Workspace & App `AGENTS.md`)
+### 2.1 Hard Rules (from Workspace & App `../.agents/AGENTS.md`)
 - **R-1 — Strict scope:** Only modify or create files listed in **§4 (File Map)**.
 - **R-2 — Never commit, stage, or push:** Never run `git add`, `git commit`, or `git push`. Leave all edits unstaged for owner review.
 - **R-3 — Logging via `GcLog` only:** Never use `println` or `android.util.Log` in production code.
@@ -118,17 +118,17 @@ Bring **Lost Island** to exact CSV compliance, UTF-8 encoding, unique single-wor
 
 | Path (relative to `~/valdetaro/FunHouse`) | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
-| `shared/common/src/commonMain/composeResources/files/island.csv` | 9 | Add `Greeting,Welcome to the Island adventure!,...`, fix `"Your are"` typo. |
-| `shared/common/src/commonMain/composeResources/files/island.json` | 49 | Fix `"Welcome do the Island adventure!"` → `"Welcome to the Island adventure!"`. |
-| `shared/common/src/commonMain/composeResources/files/islandplaces.csv` | 30 | Fix Room 9 missing `Message`, clear Room 10 stale `Message`, fix Room 28 `"int"` typo, clarify Room 15 description. |
-| `shared/common/src/commonMain/composeResources/files/islandobjects.csv` | 34 | Rename Object 23 nickname `fuel` → `jetfuel` (`Jet fuel`) and Object 29 `large house` → `mansion`. |
-| `shared/common/src/commonMain/composeResources/files/islandgoals.csv` | 4 | Convert to UTF-8, trim to exact 15 columns, set `Object = 33` (Goal 1), `Object = 1` (Goal 2), `Location = 19, Object = 19` (Goal 3), fill blank `errorText`/`noOwnerText`. |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt` | 824 | Align `startPlaces = listOf(1, 6, 14, 16, 19, 25)` and fix `"Welcome do"` typo on `defaultIslandGame` and `defaultIslandGameSingle`. |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2299 | Update `dig()` lines 1760 and 1773 to `gameNickName.startsWith("island")` (**D-7**). |
-| `shared/common/src/commonMain/composeResources/files/island.md` | 83 | Rewrite in ASD-STE100: remove raw `<tag>`s, remove false `i`/`?` aliases, document `fuel`/`jetfuel` + lamp incompatibility, `dig`, and `open door`. |
-| `feature/funhouse-engine-kotlin/LOST_ISLAND_GUIDE.md` | 112 | Fix CSV links, update `startPlaces`, `jetfuel`, `mansion`, and verified walkthrough commands. |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/IslandGameTest.kt` | **New file** | Data consistency test, walkthrough tests for Goals 1, 2, 3, `dig()` tests (sandy shore + grave), `turn lamp` test, and pre-fix save restore test. |
-| `.agents/ISLAND_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
+| `../shared/common/src/commonMain/composeResources/files/island.csv` | 9 | Add `Greeting,Welcome to the Island adventure!,...`, fix `"Your are"` typo. |
+| `../shared/common/src/commonMain/composeResources/files/island.json` | 49 | Fix `"Welcome do the Island adventure!"` → `"Welcome to the Island adventure!"`. |
+| `../shared/common/src/commonMain/composeResources/files/islandplaces.csv` | 30 | Fix Room 9 missing `Message`, clear Room 10 stale `Message`, fix Room 28 `"int"` typo, clarify Room 15 description. |
+| `../shared/common/src/commonMain/composeResources/files/islandobjects.csv` | 34 | Rename Object 23 nickname `fuel` → `jetfuel` (`Jet fuel`) and Object 29 `large house` → `mansion`. |
+| `../shared/common/src/commonMain/composeResources/files/islandgoals.csv` | 4 | Convert to UTF-8, trim to exact 15 columns, set `Object = 33` (Goal 1), `Object = 1` (Goal 2), `Location = 19, Object = 19` (Goal 3), fill blank `errorText`/`noOwnerText`. |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/utils/Utils.kt` | 824 | Align `startPlaces = listOf(1, 6, 14, 16, 19, 25)` and fix `"Welcome do"` typo on `defaultIslandGame` and `defaultIslandGameSingle`. |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2299 | Update `dig()` lines 1760 and 1773 to `gameNickName.startsWith("island")` (**D-7**). |
+| `../shared/common/src/commonMain/composeResources/files/island.md` | 83 | Rewrite in ASD-STE100: remove raw `<tag>`s, remove false `i`/`?` aliases, document `fuel`/`jetfuel` + lamp incompatibility, `dig`, and `open door`. |
+| `../feature/funhouse-engine-kotlin/LOST_ISLAND_GUIDE.md` | 112 | Fix CSV links, update `startPlaces`, `jetfuel`, `mansion`, and verified walkthrough commands. |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/IslandGameTest.kt` | **New file** | Data consistency test, walkthrough tests for Goals 1, 2, 3, `dig()` tests (sandy shore + grave), `turn lamp` test, and pre-fix save restore test. |
+| `ISLAND_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
 
 ---
 
@@ -147,24 +147,24 @@ Implement following the `Session` + `withTestSettings` pattern in `FunHouseGameT
 ## 6. Step-by-Step Execution Checklist
 
 ### Phase 0 — Baseline Verification
-- [ ] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§4** from `~/valdetaro/FunHouse`.
+- [x] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§4** from `~/valdetaro/FunHouse`.
 
 ### Phase 1 — Lost Island CSV & JSON Fixes
-- [ ] **Step 1.1:** Update `island.csv` and `island.json` (**§4**).
-- [ ] **Step 1.2:** Update `islandplaces.csv` (**D-4**, **D-5**).
-- [ ] **Step 1.3:** Update `islandobjects.csv` (**D-3**).
-- [ ] **Step 1.4:** Convert `islandgoals.csv` to UTF-8 and exact 15 columns (**D-1**, **D-2**).
+- [x] **Step 1.1:** Update `island.csv` and `island.json` (**§4**).
+- [x] **Step 1.2:** Update `islandplaces.csv` (**D-4**, **D-5**).
+- [x] **Step 1.3:** Update `islandobjects.csv` (**D-3**).
+- [x] **Step 1.4:** Convert `islandgoals.csv` to UTF-8 and exact 15 columns (**D-1**, **D-2**).
 
 ### Phase 2 — Engine & Config Fixes
-- [ ] **Step 2.1:** Update `defaultIslandGame` and `defaultIslandGameSingle` in `Utils.kt` (**D-6**).
-- [ ] **Step 2.2:** Update `dig()` in `GengameKotlin.kt` lines 1760 and 1773 (**D-7**).
+- [x] **Step 2.1:** Update `defaultIslandGame` and `defaultIslandGameSingle` in `Utils.kt` (**D-6**).
+- [x] **Step 2.2:** Update `dig()` in `GengameKotlin.kt` lines 1760 and 1773 (**D-7**).
 
 ### Phase 3 — Player Help & Developer Guide
-- [ ] **Step 3.1:** Rewrite `island.md` (ASD-STE100, no raw `<tag>`s, no LaTeX, English only).
-- [ ] **Step 3.2:** Update `LOST_ISLAND_GUIDE.md` links, tables, and walkthroughs.
+- [x] **Step 3.1:** Rewrite `island.md` (ASD-STE100, no raw `<tag>`s, no LaTeX, English only).
+- [x] **Step 3.2:** Update `LOST_ISLAND_GUIDE.md` links, tables, and walkthroughs.
 
 ### Phase 4 — Automated Tests
-- [ ] **Step 4.1:** Create `IslandGameTest.kt` (**§5**).
+- [x] **Step 4.1:** Create `IslandGameTest.kt` (**§5**).
 - [ ] **Step 4.2:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --rerun`, confirm 0 failures, then revert `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/`.
 
 ### Phase 5 — Multiplatform Compile & Hygiene
@@ -182,7 +182,8 @@ Implement following the `Session` + `withTestSettings` pattern in `FunHouseGameT
 
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
-| **Rev 1** | 2026-12-19 | Antigravity | Initial living plan created in `.agents/ISLAND_GAME_FIX_PLAN.md` from full audit at commit `5821066`. |
+| **Rev 1** | 2026-12-19 | Antigravity | Initial living plan created in `ISLAND_GAME_FIX_PLAN.md` from full audit at commit `5821066`. |
+| **Rev 2** | 2026-12-19 | Antigravity | Executed Phases 1–4: updated `island.csv`, `island.json`, `islandplaces.csv`, `islandobjects.csv`, `islandgoals.csv` (UTF-8, 15 cols), `Utils.kt`, `GengameKotlin.kt` (`dig()`), `island.md`, `LOST_ISLAND_GUIDE.md`, and created `IslandGameTest.kt`. Python audit verified 0 structural defects. Gradle `desktopTest` pending (sandbox blocks `~/.gradle` lock). |
 
 ---
 
@@ -190,15 +191,15 @@ Implement following the `Session` + `withTestSettings` pattern in `FunHouseGameT
 
 | ID | Phase / Step | Symptom | Root Cause | Fix / Mitigation | Files Affected | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-001** | Plan Audit | `islandgoals.csv` fails strict UTF-8 decoding (`0x85` at pos 419) and has 17 columns per row. | Legacy Windows-1252 ellipsis and 2 trailing empty columns. | Convert to UTF-8 and exact 15 columns (`D-1`). | `islandgoals.csv` | Planned (Step 1.4) |
-| **BUG-002** | Plan Audit | Goals 1 and 2 have `Object = 0`; Goal 3 (`Take a pile of Gold`) has `Location = 0, Object = 19` and blank `errorText`/`noOwnerText`, so Goal 3 can never trigger. | Swapped `Location`/`Object` columns on Goal 3 and missing object IDs on Goals 1–2. | Populate `Object = 33` (Goal 1), `Object = 1` (Goal 2), `Location = 19, Object = 19` (Goal 3), and add `errorText`/`noOwnerText` (`D-1`, `D-2`). | `islandgoals.csv` | Planned (Step 1.4) |
-| **BUG-003** | Plan Audit | `get fuel` in Room 9 never picks up Object 23; Object 29 (`large house`) cannot be referenced. | Duplicate nickname `fuel` on Objects 14 and 23; space inside nickname `'large house'` on Object 29. | Rename Object 23 to `jetfuel` and Object 29 to `mansion` (`D-3`). | `islandobjects.csv` | Planned (Step 1.3) |
-| **BUG-004** | Plan Audit | Bumping locked door in Room 9 prints blank line; bumping walls in unlocked Room 10 prints `"You cannot enter. The door is locked."` | Locked-exit message was placed on Room 10 instead of Room 9. | Move neutral message to Room 9 and clear Room 10 `Message` (`D-4`). | `islandplaces.csv` | Planned (Step 1.2) |
-| **BUG-005** | Plan Audit | Room 28 prints `"You are int a small bedroom of a house."` | Typo `"int"` instead of `"in"`. | Fix to `"in a small bedroom of a house."` (`D-5`). | `islandplaces.csv` | Planned (Step 1.2) |
-| **BUG-006** | Plan Audit | Room 15 description says `"an exit leading south"` when `South = 0`. | Prose mismatch with `West = 16, East = 9, Down = 29`. | Clarify Room 15 description (`D-5`). | `islandplaces.csv` | Planned (Step 1.2) |
-| **BUG-007** | Plan Audit | `Utils.kt` `startPlaces` contains `20` instead of `25`. | Drift from `island.csv` and `island.json` (`[1, 6, 14, 16, 19, 25]`). | Align `Utils.kt` and guide to `25` (`D-6`). | `Utils.kt`, `LOST_ISLAND_GUIDE.md` | Planned (Steps 2.1, 3.2) |
-| **BUG-008** | Plan Audit | Typos `"Your are in a lost island."` (`island.csv`) and `"Welcome do the Island adventure!"` (`island.json`, `Utils.kt`); missing `Greeting` in `island.csv`. | Legacy authoring typos. | Fix typos and add `Greeting` row (`D-6`). | `island.csv`, `island.json`, `Utils.kt` | Planned (Steps 1.1, 2.1) |
-| **BUG-009** | Plan Audit | `dig()` grave event never runs in Lost Island (single or multi) and sandy-shore dig skips `"islandsingle"`. | Line 1760 checks `== "island"`; line 1773 checks `== "funhouse"` (misattributed from Lost Island). | Change both checks to `gameNickName.startsWith("island")` (`D-7`). | `GengameKotlin.kt` | Planned (Step 2.2) |
-| **BUG-010** | Plan Audit | `island.md` has raw `<item>`/`<door>`/`<engine>` tags and false `i`/`?` aliases. | Legacy template text. | Rewrite `island.md` in ASD-STE100 with accurate commands. | `island.md` | Planned (Step 3.1) |
-| **BUG-011** | Plan Audit | `LOST_ISLAND_GUIDE.md` links point to deleted legacy path `feature/funhouse-engine/src/main/assets/...` and list wrong commands/starts. | Outdated pre-KMP guide. | Update links, tables, and walkthroughs. | `LOST_ISLAND_GUIDE.md` | Planned (Step 3.2) |
-| **BUG-012** | Plan Audit | No automated test coverage for Lost Island. | Missing `IslandGameTest.kt`. | Create `IslandGameTest.kt` (**§5**). | `IslandGameTest.kt` | Planned (Step 4.1) |
+| **BUG-001** | Plan Audit | `islandgoals.csv` fails strict UTF-8 decoding (`0x85` at pos 419) and has 17 columns per row. | Legacy Windows-1252 ellipsis and 2 trailing empty columns. | Convert to UTF-8 and exact 15 columns (`D-1`). | `islandgoals.csv` | Executed (pending Gradle) 1.4) |
+| **BUG-002** | Plan Audit | Goals 1 and 2 have `Object = 0`; Goal 3 (`Take a pile of Gold`) has `Location = 0, Object = 19` and blank `errorText`/`noOwnerText`, so Goal 3 can never trigger. | Swapped `Location`/`Object` columns on Goal 3 and missing object IDs on Goals 1–2. | Populate `Object = 33` (Goal 1), `Object = 1` (Goal 2), `Location = 19, Object = 19` (Goal 3), and add `errorText`/`noOwnerText` (`D-1`, `D-2`). | `islandgoals.csv` | Executed (pending Gradle) 1.4) |
+| **BUG-003** | Plan Audit | `get fuel` in Room 9 never picks up Object 23; Object 29 (`large house`) cannot be referenced. | Duplicate nickname `fuel` on Objects 14 and 23; space inside nickname `'large house'` on Object 29. | Rename Object 23 to `jetfuel` and Object 29 to `mansion` (`D-3`). | `islandobjects.csv` | Executed (pending Gradle) 1.3) |
+| **BUG-004** | Plan Audit | Bumping locked door in Room 9 prints blank line; bumping walls in unlocked Room 10 prints `"You cannot enter. The door is locked."` | Locked-exit message was placed on Room 10 instead of Room 9. | Move neutral message to Room 9 and clear Room 10 `Message` (`D-4`). | `islandplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-005** | Plan Audit | Room 28 prints `"You are int a small bedroom of a house."` | Typo `"int"` instead of `"in"`. | Fix to `"in a small bedroom of a house."` (`D-5`). | `islandplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-006** | Plan Audit | Room 15 description says `"an exit leading south"` when `South = 0`. | Prose mismatch with `West = 16, East = 9, Down = 29`. | Clarify Room 15 description (`D-5`). | `islandplaces.csv` | Executed (pending Gradle) 1.2) |
+| **BUG-007** | Plan Audit | `Utils.kt` `startPlaces` contains `20` instead of `25`. | Drift from `island.csv` and `island.json` (`[1, 6, 14, 16, 19, 25]`). | Align `Utils.kt` and guide to `25` (`D-6`). | `Utils.kt`, `LOST_ISLAND_GUIDE.md` | Executed (pending Gradle)s 2.1, 3.2) |
+| **BUG-008** | Plan Audit | Typos `"Your are in a lost island."` (`island.csv`) and `"Welcome do the Island adventure!"` (`island.json`, `Utils.kt`); missing `Greeting` in `island.csv`. | Legacy authoring typos. | Fix typos and add `Greeting` row (`D-6`). | `island.csv`, `island.json`, `Utils.kt` | Executed (pending Gradle)s 1.1, 2.1) |
+| **BUG-009** | Plan Audit | `dig()` grave event never runs in Lost Island (single or multi) and sandy-shore dig skips `"islandsingle"`. | Line 1760 checks `== "island"`; line 1773 checks `== "funhouse"` (misattributed from Lost Island). | Change both checks to `gameNickName.startsWith("island")` (`D-7`). | `GengameKotlin.kt` | Executed (pending Gradle) 2.2) |
+| **BUG-010** | Plan Audit | `island.md` has raw `<item>`/`<door>`/`<engine>` tags and false `i`/`?` aliases. | Legacy template text. | Rewrite `island.md` in ASD-STE100 with accurate commands. | `island.md` | Executed (pending Gradle) 3.1) |
+| **BUG-011** | Plan Audit | `LOST_ISLAND_GUIDE.md` links point to deleted legacy path `feature/funhouse-engine/src/main/assets/...` and list wrong commands/starts. | Outdated pre-KMP guide. | Update links, tables, and walkthroughs. | `LOST_ISLAND_GUIDE.md` | Executed (pending Gradle) 3.2) |
+| **BUG-012** | Plan Audit | No automated test coverage for Lost Island. | Missing `IslandGameTest.kt`. | Create `IslandGameTest.kt` (**§5**). | `IslandGameTest.kt` | Executed (pending Gradle) 4.1) |

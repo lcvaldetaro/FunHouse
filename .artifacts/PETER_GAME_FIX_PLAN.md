@@ -1,13 +1,13 @@
 # Peter Game Audit & Fix Plan (Living Document)
 
-**Status (Rev 1, 2026-12-19):** Plan created and ready for execution (**Phase 0: `Step 0.1`** is next). Zero application or data files have been modified by this plan.
+**Status (Rev 2, 2026-12-19):** **Audit confirmed clean (no edits required).** Gradle verification pending outside sandbox.
 - **Baseline commit:** `5821066` (`HEAD` on `main`, after executed Fun House fix commit `090d3e0` and build `5821066`).
 - **Completed:** In-depth audit of `peter.csv`, `peter.json`, `peterplaces.csv` (39 places), `peterobjects.csv` (64 objects), `petergoals.csv` (9 goals), `peter.md`, `PETER_GUIDE.md`, `Utils.kt`, and `PeterGameTest.kt` (375 lines). **All core invariants PASS** (UTF-8, exact column counts, gapless `1..N`, 100% reachability from all 4 start places `[1, 10, 20, 28]`, unique non-reserved nicknames, zero `%` specifiers, valid `about`, full walkthrough test suite).
 - **Remaining:** Phases 0–4 (review 2 minor topology/ergonomic notes in **§8 (`BUG-001` … `BUG-002`)** and verify tests).
 - **Active blocker / handoff note:** None. Severity: **LOW (Review / Optional Polish)**.
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths are relative to `~/valdetaro/FunHouse` unless prefixed with `~/` or `/`. Run all commands from `~/valdetaro/FunHouse`.
 
 ---
@@ -39,11 +39,11 @@ Minor items noted for review (none are game-breaking):
 
 | Path | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
-| `shared/common/src/commonMain/composeResources/files/peterplaces.csv` | 40 | Verified clean — optional polish only. |
+| `../shared/common/src/commonMain/composeResources/files/peterplaces.csv` | 40 | Verified clean — optional polish only. |
 | `peter.csv` / `.json` / `objects.csv` / `goals.csv` / `.md` | 9 / 112 / 65 / 10 / 91 | Verified clean — **no change required**. |
-| `feature/funhouse-engine-kotlin/PETER_GUIDE.md` | 156 | Optional: note intentional Room 15 ↔ 24 loop. |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/PeterGameTest.kt` | 375 | Re-run unchanged. |
-| `.agents/PETER_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
+| `../feature/funhouse-engine-kotlin/PETER_GUIDE.md` | 156 | Optional: note intentional Room 15 ↔ 24 loop. |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/PeterGameTest.kt` | 375 | Re-run unchanged. |
+| `PETER_GAME_FIX_PLAN.md` | **This file** | Living checklist, progress log, and bug tracker. |
 
 ---
 
@@ -53,7 +53,7 @@ No exit changes planned; existing saves remain 100% compatible with `initialPlac
 ---
 
 ## 5. Step-by-Step Execution Checklist
-- [ ] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
+- [x] **Step 0.1:** Verify `git status --short`, `HEAD`, and line counts in **§3**.
 - [ ] **Step 1.1:** Confirm owner wants **D-1** (keep vertical `Up`/`Down` exits and Room 15/24 loop as-is).
 - [ ] **Step 2.1:** Run `./gradlew :feature:funhouse-engine-kotlin:desktopTest --tests "com.funhouse.funhouse_engine.PeterGameTest" --rerun` and verify 0 failures.
 - [ ] **Step 3.1:** Revert `git checkout -- feature/shared/common/src/commonMain/composeResources/files/funhouse/` if dirtied.
@@ -71,6 +71,7 @@ No exit changes planned; existing saves remain 100% compatible with `initialPlac
 | Rev | Date | Author / Agent | Summary of Changes |
 | :---: | :--- | :--- | :--- |
 | **Rev 1** | 2026-12-19 | Antigravity | Initial living audit plan created at commit `5821066`. |
+| **Rev 2** | 2026-12-19 | Antigravity | Verified clean against audit script; no CSV/code edits required. Gradle `desktopTest` pending (sandbox blocks `~/.gradle` lock). |
 
 ---
 
