@@ -25,7 +25,7 @@ The codebase is modularized using distinct feature modules located under `featur
   * *Space Station Aegis*
   * *Steam Boat*
   * *Pinocchio*
-  * *Peter*
+  * *Peter and the Lost Boys*
   * *Robin Hood*
   * *Winnie's Hunny*
   * *Nutcracker and the Mouse King*

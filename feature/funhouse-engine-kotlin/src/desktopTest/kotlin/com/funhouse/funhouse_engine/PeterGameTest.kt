@@ -35,7 +35,7 @@ class PeterGameTest {
         assertEquals(39, places.size, "place count")
         assertEquals(64, objects.size, "object count")
         assertEquals(9, goals.size, "goal count")
-        assertEquals("Peter", master["title"])
+        assertEquals("Peter and the Lost Boys", master["title"])
 
         // The engine loops over objects 1..N, so the numbers must have no gaps.
         assertEquals((1..objects.size).toSet(), objects.keys, "objects must be numbered 1..N")
@@ -325,7 +325,7 @@ class PeterGameTest {
         assertTrue(transcript.contains("You are not ready for this action."), transcript)
         assertTrue(transcript.contains("you need fairy dust for everybody"), transcript)
         assertTrue(transcript.contains("You need the nasty medicine"), transcript)
-        assertTrue(transcript.contains("Peter\nVersion 1.0"), "about text:\n$transcript")
+        assertTrue(transcript.contains("Peter and the Lost Boys\nVersion 1.0"), "about text:\n$transcript")
     }
 
     @Test

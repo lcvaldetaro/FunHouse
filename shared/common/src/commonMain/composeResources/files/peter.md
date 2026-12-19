@@ -1,4 +1,4 @@
-# Peter
+# Peter and the Lost Boys
 
 ### Version 1.0 - From the 1911 book by J. M. Barrie
 

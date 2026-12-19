@@ -19,7 +19,7 @@ Qualquer linguagem usada no aplicativo, como *"ganhos,"* *"prêmios,"* ou *"dinh
 
 ## Direitos Autorais de Jogos e Motores de Jogo
 
-* **Motor de Jogo Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland**
+* **Motor de Jogo Fun House, Lost Island, Space Station Aegis, Steam Boat, Pinocchio, Peter and the Lost Boys, Robin Hood, Winnie's Hunny, Nutcracker and the Mouse King, The Wonderful Wizard of Oz, The Adventures of Gulliver & Alice's Adventures in Wonderland**
   * Copyright © 1992-2018 Luiz Claudio Valdetaro.
   * Copyright © 2018-2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Todos os direitos reservados.*
@@ -40,7 +40,7 @@ Qualquer linguagem usada no aplicativo, como *"ganhos,"* *"prêmios,"* ou *"dinh
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Pinóquio, Gepetto e os outros personagens vêm do livro "As Aventuras de Pinóquio" (1883) de Carlo Collodi, que está em domínio público. Este jogo não foi criado, aprovado nem patrocinado pela The Walt Disney Company.*
 
-* **Peter**
+* **Peter and the Lost Boys**
   * Copyright © 2026 Valdetaro Consulting, LLC, DBA Gepetto Club.
   * *Peter, Wendy e os outros personagens vêm dos livros "Peter e Wendy" (1911) e "Peter Pan in Kensington Gardens" (1906) de J. M. Barrie, que estão em domínio público. Este jogo não foi criado, aprovado nem patrocinado pela The Walt Disney Company.*
 

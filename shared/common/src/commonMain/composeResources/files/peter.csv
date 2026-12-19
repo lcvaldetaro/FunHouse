@@ -1,4 +1,4 @@
-Title,Peter,This is the title of the adventure
+Title,Peter and the Lost Boys,This is the title of the adventure
 Places file,peterplaces,This defines the comma-delimited file that contains the places of the game
 Objects file,peterobjects,This defines the comma-delimited file that contains the objects of the game
 Goals file,petergoals,This defines the comma-delimited file that contains the goals of the game

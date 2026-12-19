@@ -1,6 +1,6 @@
-# Peter Game Guide & Map
+# Peter and the Lost Boys Game Guide & Map
 
-Peter is an adventure for the FunHouse engine. It is based only on the books *Peter and Wendy* (1911) and
+Peter and the Lost Boys is an adventure for the FunHouse engine. It is based only on the books *Peter and Wendy* (1911) and
 *Peter Pan in Kensington Gardens* (1906) by J. M. Barrie, which are in the public domain. The game uses the
 book's names: **Tink** (never the long Disney-style name), **fairy dust**, **the Neverland**, **the crocodile**
 (it has no name), **Kidd's Creek**, **Marooners' Rock**, **the Home Under the Ground** and **Nana, a Newfoundland

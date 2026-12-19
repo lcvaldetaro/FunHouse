@@ -1,6 +1,6 @@
 # Ideas for new FunHouse engine story games
 
-Written 2026-12-15; updated 2026-12-17. These are ideas for more games in the same mold as *Steam Boat*, *Pinocchio*, *Peter*,
+Written 2026-12-15; updated 2026-12-17. These are ideas for more games in the same mold as *Steam Boat*, *Pinocchio*, *Peter and the Lost Boys*,
 *Robin Hood*, *Winnie's Hunny*, *Nutcracker and the Mouse King* (plan: `.artifacts/NUTCRACKER_GAME_PLAN.md`), *The Wonderful Wizard of Oz* (plan: `.artifacts/OZ_GAME_PLAN.md`), *The Adventures of Gulliver* (plan: `.artifacts/GULLIVER_GAME_PLAN.md`) and *Alice's Adventures in Wonderland* (plan: `../.artifacts/ALICE_GAME_PLAN.md`).
 
 Each idea is a famous classic story with many places, things to carry and separate episodes that can be missions.
