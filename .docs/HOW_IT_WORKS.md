@@ -146,7 +146,7 @@ single-player or multiplayer mode (`Game.multiPlayer`, `…single` nicknames for
 `NetJson = Json { ignoreUnknownKeys = true }`, while outgoing frames use default `Json` so older peers remain compatible.
 
 **Lobby and role-based flow:** starting a multiplayer game opens `MultiplayerLobbyContent` (`FunHouseState.MultiplayerLobby`)
-where the user chooses **Host a new game** (`MultiplayerRole.Host`) or **Join a game** (`MultiplayerRole.Join`); there is no
+where the user chooses **Host a game** (`MultiplayerRole.Host`) or **Join a game** (`MultiplayerRole.Join`); there is no
 automatic fallback from failed join to hosting.
 - **Host:** `selectLanAddresses` (`net/LanAddresses.kt`) picks Wi‑Fi/Ethernet IPv4 addresses and excludes mobile-data
   (`rmnet*`, `pdp_ip*`), loopback, link-local, VPN, and virtual adapters. On Android and iOS (`bindServerToLanAddressOnly() == true`),
