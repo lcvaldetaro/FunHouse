@@ -18,6 +18,7 @@ expect fun clearTerminalText()
 
 expect val isWebTarget: Boolean
 expect val isLocalWebSocketSupported: Boolean
+expect fun getWebLaunchConnectionParams(): com.funhouse.shared.common.network.WebConnectionParams?
 
 class GcInputQueue<T> {
     private val channel = kotlinx.coroutines.channels.Channel<T>(kotlinx.coroutines.channels.Channel.UNLIMITED)

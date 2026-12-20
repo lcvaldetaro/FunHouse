@@ -111,3 +111,4 @@ actual val isWebTarget: Boolean = false
 // iOS multiplayer uses Ktor WebSockets and a subnet scan, like desktop (feature/funhouse-engine-kotlin iosMain).
 // Info.plist must keep NSLocalNetworkUsageDescription, or iOS blocks connections to other devices.
 actual val isLocalWebSocketSupported: Boolean = true
+actual fun getWebLaunchConnectionParams(): com.funhouse.shared.common.network.WebConnectionParams? = null

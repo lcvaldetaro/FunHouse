@@ -118,6 +118,7 @@ actual fun clearTerminalText() {}
 
 actual val isWebTarget: Boolean = false
 actual val isLocalWebSocketSupported: Boolean = true
+actual fun getWebLaunchConnectionParams(): com.funhouse.shared.common.network.WebConnectionParams? = null
 
 
 

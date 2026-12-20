@@ -1,5 +1,7 @@
 package com.funhouse.shared.common.utils
 
+import com.funhouse.shared.common.network.WebConnectionParams
+import com.funhouse.shared.common.network.WebConnectionParser
 import kotlinx.browser.window
 
 actual fun speakText(text: String): Unit = js("""{
@@ -70,6 +72,17 @@ fun isLocalWebSocketSupportedJs(): Boolean = js(
 )
 
 actual val isLocalWebSocketSupported: Boolean = isLocalWebSocketSupportedJs()
+
+actual fun getWebLaunchConnectionParams(): WebConnectionParams? = try {
+    val parsed = WebConnectionParser.parseLinkParameters(
+        search = window.location.search,
+        hash = window.location.hash
+    )
+    if (parsed.ip != null || parsed.port != null) parsed else null
+} catch (e: Throwable) {
+    club.gepetto.GcLog.e(e, "Failed to parse web launch connection params")
+    null
+}
 
 
 

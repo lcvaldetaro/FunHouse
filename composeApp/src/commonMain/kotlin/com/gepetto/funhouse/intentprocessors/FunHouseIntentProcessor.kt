@@ -27,7 +27,9 @@ import com.funhouse.shared.common.models.Settings
 import com.funhouse.shared.common.models.currentSettings
 import com.funhouse.shared.common.models.isValidJoinAddress
 import com.funhouse.shared.common.models.isValidJoinPort
+import com.funhouse.shared.common.network.WebConnectionParams
 import com.funhouse.shared.common.utils.clearTerminalText
+import com.funhouse.shared.common.utils.getWebLaunchConnectionParams
 import com.funhouse.shared.common.utils.isWebTarget
 import com.gepetto.funhouse.models.GameList
 import jni.Chess
@@ -38,7 +40,10 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 
 class FunHouseIntentProcessor(
-    loadInitialGames: Boolean = true
+    loadInitialGames: Boolean = true,
+    private val isWeb: Boolean = isWebTarget,
+    webLaunchParamsProvider: () -> WebConnectionParams? = { getWebLaunchConnectionParams() },
+    private val screenViewLogger: (String) -> Unit = { AnalyticsTracker.logScreenView(it) }
 ) : CircumIntentProcessor<FunHouseState, FunHouseIntentCommand, CircumEffect>() {
     var textView = ""
     lateinit var currentGame: Game
@@ -61,6 +66,21 @@ class FunHouseIntentProcessor(
     private var establishedConnectionInSession: Boolean = false
     private var lastJoinRole: MultiplayerRole.Join? = null
     private var lastJoinWasManual: Boolean = false
+    private val webLaunchParams: WebConnectionParams? =
+        if (isWeb) {
+            webLaunchParamsProvider()
+                ?.takeIf { it.ip != null || it.port != null }
+                ?.also { params ->
+                    GcLog.d("Web launch connection params: ip=${params.ip}, port=${params.port}")
+                }
+        } else {
+            null
+        }
+    private val hasUrlAddress: Boolean get() = webLaunchParams?.hasAddress == true
+    private var sessionManualJoinOverride: Pair<String, Int>? = null
+
+    /** Test-only view of the current game session id (desktopTest is in the same module). */
+    internal val activeGameSessionId: Long get() = gameSessionId
     private var hostBrowser: HostBrowser? = null
 
     init {
@@ -160,7 +180,7 @@ class FunHouseIntentProcessor(
                             game = currentGame,
                             step = if (isHostError) LobbyStep.CHOOSE else LobbyStep.JOIN,
                             searching = false,
-                            manualEntryOpen = (!isHostError && lastJoinWasManual) || isWebTarget,
+                            manualEntryOpen = (!isHostError && lastJoinWasManual) || isWeb,
                             manualAddress = failedAddress,
                             manualPort = failedPort.toString(),
                             error = LobbyError(
@@ -169,7 +189,7 @@ class FunHouseIntentProcessor(
                                 port = s.port ?: lastJoinRole?.port,
                                 detail = s.detail
                             ),
-                            canHost = !isWebTarget
+                            canHost = !isWeb
                         )
                     )
                     return
@@ -353,7 +373,7 @@ class FunHouseIntentProcessor(
                 GcLog.d("Starting game ${currentGame.nickName}")
                 clearTerminalText()
 
-                AnalyticsTracker.logScreenView(currentGame.nickName)
+                screenViewLogger(currentGame.nickName)
 
                 val about = getString(R.string.game_version_template, currentGame.version, currentGame.about)
 
@@ -368,13 +388,19 @@ class FunHouseIntentProcessor(
                 if (currentGame.multiPlayer) {
                     stopHostBrowser()
                     prewarmLocalNetworkPermission()
+                    if (isWeb) {
+                        resolveAutoJoinTarget()?.let { (address, port) ->
+                            joinMultiplayerDirectly(currentGame, address, port)
+                            return
+                        }
+                    }
                     setState(
                         FunHouseState.MultiplayerLobby(
                             game = currentGame,
                             step = LobbyStep.CHOOSE,
-                            manualAddress = currentSettings.lastJoinAddress,
-                            manualPort = currentSettings.lastJoinPort.toString(),
-                            canHost = !isWebTarget
+                            manualAddress = if (isWeb) resolveInitialManualAddress() else currentSettings.lastJoinAddress,
+                            manualPort = if (isWeb) resolveInitialManualPort() else currentSettings.lastJoinPort.toString(),
+                            canHost = !isWeb
                         )
                     )
                     return
@@ -419,7 +445,7 @@ class FunHouseIntentProcessor(
                             manualAddress = currentSettings.lastJoinAddress,
                             manualPort = currentSettings.lastJoinPort.toString(),
                             error = LobbyError(reason = NetworkFailure.NO_WIFI),
-                            canHost = !isWebTarget
+                            canHost = !isWeb
                         )
                     )
                     return
@@ -429,15 +455,15 @@ class FunHouseIntentProcessor(
 
             is FunHouseAction.MpJoinChosen -> {
                 stopHostBrowser()
-                if (isWebTarget) {
+                if (isWeb) {
                     setState(
                         FunHouseState.MultiplayerLobby(
                             game = currentGame,
                             step = LobbyStep.JOIN,
                             searching = false,
                             manualEntryOpen = true,
-                            manualAddress = currentSettings.lastJoinAddress,
-                            manualPort = currentSettings.lastJoinPort.toString(),
+                            manualAddress = resolveInitialManualAddress(),
+                            manualPort = resolveInitialManualPort(),
                             canHost = false
                         )
                     )
@@ -481,7 +507,7 @@ class FunHouseIntentProcessor(
             }
 
             is FunHouseAction.MpSearchAgain -> {
-                if (state is FunHouseState.MultiplayerLobby && !isWebTarget) {
+                if (state is FunHouseState.MultiplayerLobby && !isWeb) {
                     stopHostBrowser()
                     setState(
                         state.copy(
@@ -513,6 +539,9 @@ class FunHouseIntentProcessor(
                 }
                 val cleanAddr = action.address.trim()
                 val cleanPort = action.port.trim().toInt()
+                if (isWeb && webLaunchParams != null) {
+                    sessionManualJoinOverride = cleanAddr to cleanPort
+                }
                 stopHostBrowser()
                 saveLastJoinAddress(cleanAddr, cleanPort)
                 val role = MultiplayerRole.Join(cleanAddr, cleanPort)
@@ -649,6 +678,32 @@ class FunHouseIntentProcessor(
     private fun stopHostBrowser() {
         hostBrowser?.stop()
         hostBrowser = null
+    }
+
+    private fun resolveAutoJoinTarget(): Pair<String, Int>? {
+        if (!isWeb || !hasUrlAddress) return null
+        sessionManualJoinOverride?.let { return it }
+        val params = webLaunchParams ?: return null
+        val ip = params.ip ?: return null
+        return ip to params.effectivePort()
+    }
+
+    private fun resolveInitialManualAddress(): String =
+        sessionManualJoinOverride?.first ?: webLaunchParams?.ip ?: currentSettings.lastJoinAddress
+
+    private fun resolveInitialManualPort(): String =
+        (sessionManualJoinOverride?.second
+            ?: webLaunchParams?.port
+            ?: if (hasUrlAddress) DEFAULT_GAME_PORT else currentSettings.lastJoinPort).toString()
+
+    private fun joinMultiplayerDirectly(game: Game, address: String, port: Int) {
+        stopHostBrowser()
+        saveLastJoinAddress(address, port)
+        val role = MultiplayerRole.Join(address, port)
+        lastJoinRole = role
+        lastJoinWasManual = true
+        GcLog.d("Auto-joining ${game.nickName} at $address:$port from web URL params")
+        startTextGame(game, role)
     }
 
     private fun saveLastJoinAddress(address: String, port: Int) {

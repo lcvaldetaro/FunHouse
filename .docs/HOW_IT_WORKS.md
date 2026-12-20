@@ -147,7 +147,8 @@ single-player or multiplayer mode (`Game.multiPlayer`, `…single` nicknames for
 
 **Lobby and role-based flow:** starting a multiplayer game opens `MultiplayerLobbyContent` (`FunHouseState.MultiplayerLobby`)
 where the user chooses **Host a game** (`MultiplayerRole.Host`) or **Join a game** (`MultiplayerRole.Join`); there is no
-automatic fallback from failed join to hosting.
+automatic fallback from failed join to hosting. On Web, if the launch URL supplies a valid host/IP parameter, starting a
+multiplayer game skips the lobby and auto-joins directly (falling back to the `JOIN` lobby step if connecting fails).
 - **Host:** `selectLanAddresses` (`net/LanAddresses.kt`) picks Wi‑Fi/Ethernet IPv4 addresses and excludes mobile-data
   (`rmnet*`, `pdp_ip*`), loopback, link-local, VPN, and virtual adapters. On Android and iOS (`bindServerToLanAddressOnly() == true`),
   hosting requires a LAN IPv4 address (`NO_WIFI` otherwise) and binds the server socket to that address only; on desktop,
@@ -174,7 +175,15 @@ automatic fallback from failed join to hosting.
 | Android | Java-WebSocket (binds Wi‑Fi IP) | NSD (`NsdHelper`, `_funhouse-game._tcp`, TXT `game`/`handle`/`v`/`ip`) + scan | Java threads |
 | Desktop | Java-WebSocket (binds all interfaces) | JmDNS (`DiscoveryHelperDesktop`, `_funhouse-game._tcp.local.`) + scan | Java threads |
 | iOS | Ktor 3.6.2 (CIO client, CIO server + WebSockets, binds Wi‑Fi IP) | scan only (`DiscoveryHelper` is a stub until Phase 8 Bonjour) | one `NSThread` per `gcThread`, `GcThreadLocal` keyed by `pthread_self()` |
-| Web | browser `WebSocket` client only; lobby manual IP/port entry (Host disabled) | none | coroutines |
+| Web | browser `WebSocket` client only; lobby manual IP/port entry (Host disabled); launch URL `?`/`#` `ip=`/`host=`/`server=`/shorthand + `port=` auto-joins multiplayer games | none | coroutines |
+
+On Web, `WebConnectionParser` (`shared/common/src/commonMain/kotlin/com/funhouse/shared/common/network/WebConnectionParser.kt`)
+and `getWebLaunchConnectionParams()` parse `window.location.search` and `window.location.hash` once when
+`FunHouseIntentProcessor` is created (`ip=`, `host=`, `server=`, shorthand, and optional `port=`, accepting IPv4,
+`localhost`, and `*.local`). If a URL host is present, starting a multiplayer game auto-joins directly (defaulting to port
+`8082` when `port=` is omitted); if the user subsequently enters a different address or port in `MpManualConnect`, that
+override applies for the remainder of the session (and for port-only `?port=` launches, keeps the manually entered port
+without enabling auto-join). Plain web launches without a URL host always show the lobby.
 
 Cross-platform play is verified for iOS ↔ iOS, iOS ↔ desktop (both directions), and iOS ↔ Android
 (2026-11-30). iOS needs `NSLocalNetworkUsageDescription` in `Info.plist` (iOS asks the user the first time).
@@ -248,7 +257,7 @@ gcadslib cannot link Google's Swift SDK, so the app provides the ad views. Swift
 
 ## 11. Testing
 
-- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, localized update strings across all 6 languages, `MultiplayerWifiCheckTest` (mobile Wi-Fi check MVI transitions and localized `NoWifiDialog` strings), and `PlayerNameSettingsSyncTest` (ensures `FunHouseIntentProcessor` keeps in-game `currentSettings` name changes across `ToggleVoice` and sees external voice toggles).
+- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, localized update strings across all 6 languages, `MultiplayerWifiCheckTest` (mobile Wi-Fi check MVI transitions and localized `NoWifiDialog` strings), `PlayerNameSettingsSyncTest` (ensures `FunHouseIntentProcessor` keeps in-game `currentSettings` name changes across `ToggleVoice` and sees external voice toggles), `WebConnectionParserTest` (query/hash URL parsing, validation, normalization, and strict percent-decoding), and `WebUrlAutoJoinTest` (web launch URL auto-join, failure fallback, retry/back flows, session overrides, and native/plain-launch isolation).
 - `:feature:funhouse-engine-kotlin:desktopTest` and `:feature:wander-engine-kotlin:desktopTest` (`commonTest`,
   run on desktop). They use `java.lang` and a Mac path relative to the module, so every iOS test task is turned
   off in those two modules. `PlayerNameCommandTest` runs in `build/testfiles/player_name/` to test unified settings,
