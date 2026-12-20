@@ -57,6 +57,7 @@ class FunHouseEngineTest {
         println("Help Output: $receivedOutput")
         assertTrue(receivedOutput.contains("Available commands:"), "Help output should contain available commands label")
         assertTrue(receivedOutput.contains("PLACES"), "Help output should list the PLACES command")
+        assertTrue(receivedOutput.contains("NAME"), "Help output should list the NAME command")
         assertTrue(receivedOutput.contains("HELP"), "Help output should list the HELP command")
         engine.stopNetwork()
     }

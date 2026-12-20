@@ -161,6 +161,13 @@ automatic fallback from failed join to hosting.
   answer `HostInfoRequest` still appear as "Unknown game". Users can also enter an IPv4/hostname and port manually
   (saved in `Settings.lastJoinAddress` / `lastJoinPort`). The host runs one thread per player (`gcThread`), and
   `activePlayerIndex` (`GcThreadLocal`) sends each player's output to the right socket under `gcSynchronized(this)`.
+- **Player name and returning players:** Players can type `name <new_name>` (or the alias `newhandle <new_name>`)
+  to change their name at any time. The command keeps the player's current character role and description, sends a notice
+  to other players in the same room, and saves the new name permanently in each device's `settingsSaved.json` (for
+  joined clients, the host returns optional `updatedHandle`, `updatedHandleType`, and `updatedHandleDescription`
+  fields on `TerminalUpdate`). Each device also has a permanent `Settings.playerId`, sent in the optional
+  `JoinRequest.playerId` field. When a player reconnects, the host matches a sleeping remote slot by `playerId` first
+  and by name only for slots without a `playerId`, adopting the ID on the first rejoin.
 
 | Platform | Sockets (`GameSocketClient/Server`) | Discovery | Threads |
 | :--- | :--- | :--- | :--- |
@@ -230,18 +237,23 @@ gcadslib cannot link Google's Swift SDK, so the app provides the ad views. Swift
 ## 10. Persistence and settings
 
 - `Settings` (`shared/common/.../models/Settings.kt`): JSON `settingsSaved.json` in the package folder (voice,
-  dark/light override, player handle, secret games, category toggles, auto save/restore). `currentSettings` is
-  the live copy.
+  dark/light override, unified player name, permanent `playerId`, secret games, category toggles, auto save/restore).
+  `Settings.playerNickName` and `Settings.playerHandle` are unified through `Settings.effectivePlayerName()` and
+  `Settings.updatePlayerName(...)` (capped at `MAX_PLAYER_NAME_LENGTH` = 24). `Settings.restore()` creates `playerId`
+  once if blank. Both `Settings.fromJson` and `GengameKotlin.restoreGame()` decode with `ignoreUnknownKeys = true`.
+  `currentSettings` is the live copy.
 - Game saves: per engine, in the package folder or `funhouse/` subfolder (`*.gameengsav`, `.chimaera`, …).
 - String resources: `shared/common/src/commonMain/composeResources/values*/strings.xml` (en, de, es, fr, it, pt).
   Legacy numeric ids map to resources in `R.kt` (`legacyIdMap`), preloaded by `initStringCache()`.
 
 ## 11. Testing
 
-- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, localized update strings across all 6 languages, and `MultiplayerWifiCheckTest` (mobile Wi-Fi check MVI transitions and localized `NoWifiDialog` strings).
+- `:composeApp:desktopTest` (`desktopTest`): tests `DesktopUpdater`, `website/version.json` schema, localized update strings across all 6 languages, `MultiplayerWifiCheckTest` (mobile Wi-Fi check MVI transitions and localized `NoWifiDialog` strings), and `PlayerNameSettingsSyncTest` (ensures `FunHouseIntentProcessor` keeps in-game `currentSettings` name changes across `ToggleVoice` and sees external voice toggles).
 - `:feature:funhouse-engine-kotlin:desktopTest` and `:feature:wander-engine-kotlin:desktopTest` (`commonTest`,
   run on desktop). They use `java.lang` and a Mac path relative to the module, so every iOS test task is turned
-  off in those two modules. Note: the FunHouse engine tests rewrite the tracked files
+  off in those two modules. `PlayerNameCommandTest` runs in `build/testfiles/player_name/` to test unified settings,
+  player IDs, `name` / `newhandle`, validation, save/restore persistence, host and client renames, and rejoin matching.
+  Note: the existing FunHouse engine tests rewrite the tracked files
   `feature/shared/common/src/commonMain/composeResources/files/funhouse/funhouse_*.sav.json`; revert them after
   a run.
 - Manual: run each text game against its legacy baseline when changing a classic port.

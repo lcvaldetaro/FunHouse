@@ -36,7 +36,7 @@ class Blackjack : BaseKotlinGame() {
         start()
         GcLog.d("start(gameNickName) called")
         restoreGame()
-        if (currentSettings.playerNickName.isEmpty()) {
+        if (currentSettings.effectivePlayerName().isEmpty()) {
             print(getString(R.string.what_is_your_name))
             waitingForName = true
         }
@@ -55,8 +55,7 @@ class Blackjack : BaseKotlinGame() {
     override fun sendCommand(command: String): Int {
         when {
             waitingForName -> {
-                currentSettings.playerNickName = command
-                currentSettings.save()
+                currentSettings.updatePlayerName(command)
                 waitingForName = false
                 greetings()
                 score()

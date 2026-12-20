@@ -3,6 +3,8 @@ package jni
 import club.gepetto.GcLog
 import com.funhouse.shared.common.jni.BaseKotlinGame
 import com.funhouse.shared.common.AppData
+import com.funhouse.shared.common.models.DEFAULT_SETTINGS_FILE
+import com.funhouse.shared.common.models.MAX_PLAYER_NAME_LENGTH
 import com.funhouse.shared.common.models.MultiplayerRole
 import com.funhouse.shared.common.models.NetworkFailure
 import com.funhouse.shared.common.models.NetworkStatus
@@ -35,9 +37,18 @@ data class GameSaveState(
     val players: List<PlayerInstance>
 )
 
+internal sealed interface PlayerNameValidation {
+    data object Empty : PlayerNameValidation
+    data object InvalidCharacters : PlayerNameValidation
+    data class TooLong(val maxLength: Int) : PlayerNameValidation
+    data class Valid(val cleanName: String) : PlayerNameValidation
+}
+
 class GengameKotlin : BaseKotlinGame() {
 
     companion object {
+        private val SaveJson = Json { ignoreUnknownKeys = true }
+
         private const val _SOUTH = 0
         private const val _NORTH = 1
         private const val _WEST = 2
@@ -50,6 +61,39 @@ class GengameKotlin : BaseKotlinGame() {
         private const val _DOWN = 9
         private const val _IN = 10
         private const val _OUT = 11
+
+        internal fun parseNameCommand(rawCommand: String): Pair<Boolean, String> {
+            val trimmed = rawCommand.trim()
+            if (trimmed.isEmpty()) return false to ""
+            val firstSpace = trimmed.indexOfFirst { it.isWhitespace() }
+            val head = if (firstSpace == -1) trimmed else trimmed.substring(0, firstSpace)
+            if (!head.equals("name", ignoreCase = true) && !head.equals("newhandle", ignoreCase = true)) {
+                return false to ""
+            }
+            val arg = if (firstSpace == -1) "" else trimmed.substring(firstSpace + 1)
+            return true to arg
+        }
+
+        internal fun sanitizePlayerNameInput(rawArg: String): PlayerNameValidation {
+            var candidate = rawArg.trim()
+            if (candidate.length >= 2 &&
+                ((candidate.startsWith("\"") && candidate.endsWith("\"")) ||
+                    (candidate.startsWith("'") && candidate.endsWith("'")))
+            ) {
+                candidate = candidate.substring(1, candidate.length - 1).trim()
+            }
+            if (candidate.any { it.code < 32 || it.code == 127 }) {
+                return PlayerNameValidation.InvalidCharacters
+            }
+            val collapsed = candidate.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+            if (collapsed.isEmpty()) {
+                return PlayerNameValidation.Empty
+            }
+            if (collapsed.length > MAX_PLAYER_NAME_LENGTH) {
+                return PlayerNameValidation.TooLong(MAX_PLAYER_NAME_LENGTH)
+            }
+            return PlayerNameValidation.Valid(collapsed)
+        }
     }
 
     // Verbs, nouns, pronouns, conjunctions tables
@@ -128,18 +172,68 @@ class GengameKotlin : BaseKotlinGame() {
     private val activePlayerIdx: Int
         get() = activePlayerIndex.get() ?: 1
 
+    internal var settingsProvider: () -> com.funhouse.shared.common.models.Settings = {
+        com.funhouse.shared.common.models.currentSettings
+    }
+    internal var settingsFileName: String = DEFAULT_SETTINGS_FILE
+    private var currentServerBindAddress: String? = null
+    @kotlin.concurrent.Volatile
+    private var pendingClientRename: String? = null
+
     private fun getPlayer(): PlayerInstance {
         val idx = activePlayerIdx
         return players.getOrPut(idx) {
-            PlayerInstance(
-                index = idx,
-                use = 1,
-                online = 1,
-                handle = if (idx == 1) {
-                    val s = com.funhouse.shared.common.models.currentSettings
-                    s.playerHandle.ifEmpty { s.playerNickName.ifEmpty { "Host" } }
-                } else "Player_$idx"
-            )
+            if (idx == 1) {
+                val s = settingsProvider()
+                val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
+                val p1Name = s.effectivePlayerName().ifEmpty { "Host" }
+                val p1Type = s.handleType.ifBlank {
+                    com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre).displayName
+                }
+                val p1Desc = s.handleDescription.ifBlank {
+                    com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre).text
+                }
+                PlayerInstance(
+                    index = 1,
+                    use = 1,
+                    online = 1,
+                    handle = p1Name,
+                    gender = p1Type,
+                    description = p1Desc,
+                    infoGiven = 1
+                )
+            } else {
+                PlayerInstance(
+                    index = idx,
+                    use = 1,
+                    online = 1,
+                    handle = "Player_$idx"
+                )
+            }
+        }
+    }
+
+    private fun syncPlayer1FromSettings() {
+        if (isClient) return
+        val s = settingsProvider()
+        val savedName = s.effectivePlayerName()
+        val p1 = players[1] ?: return
+        if (savedName.isNotEmpty()) {
+            p1.handle = savedName
+        }
+        val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
+        if (s.handleType.isNotEmpty()) {
+            p1.gender = s.handleType
+        } else if (p1.gender.isBlank()) {
+            p1.gender = com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre).displayName
+        }
+        if (s.handleDescription.isNotEmpty()) {
+            p1.description = s.handleDescription
+        } else if (p1.description.isBlank()) {
+            p1.description = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre).text
+        }
+        if (p1.handle.isNotEmpty()) {
+            p1.infoGiven = 1
         }
     }
 
@@ -285,11 +379,22 @@ class GengameKotlin : BaseKotlinGame() {
         installTerminalRoutingCallback()
     }
 
-    private fun sendToClient(playerIndex: Int, message: String) {
+    private fun sendToClient(
+        playerIndex: Int,
+        message: String,
+        updatedHandle: String? = null,
+        updatedHandleType: String? = null,
+        updatedHandleDescription: String? = null
+    ) {
         val session = clientSessions[playerIndex]
         if (session != null) {
             try {
-                val update = NetworkMessage.TerminalUpdate(message)
+                val update = NetworkMessage.TerminalUpdate(
+                    text = message,
+                    updatedHandle = updatedHandle,
+                    updatedHandleType = updatedHandleType,
+                    updatedHandleDescription = updatedHandleDescription
+                )
                 serverInstance?.sendToSession(session, Json.encodeToString<NetworkMessage>(update))
             } catch (e: Exception) {
                 GcLog.e("Failed to send update to client $playerIndex", e)
@@ -323,6 +428,8 @@ class GengameKotlin : BaseKotlinGame() {
         isClient = false
         databaseLoadedForSession = false
         player1InitializedForSession = false
+        currentServerBindAddress = null
+        pendingClientRename = null
         GcLog.d("GengameKotlin.stopNetwork() called to clean up sockets/servers")
         try {
             nsdHelper?.unregisterService()
@@ -407,28 +514,41 @@ class GengameKotlin : BaseKotlinGame() {
                 return@gcThread
             }
 
-            val settings = com.funhouse.shared.common.models.currentSettings
-            if (settings.playerHandle.trim().isEmpty() && !isUnitTest) {
+            val settings = settingsProvider()
+            if (settings.effectivePlayerName().isEmpty() && !isUnitTest) {
                 myPrintf("Please enter your player handle:\n")
-                var handleInput = ""
-                while (handleInput.isEmpty()) {
-                    handleInput = getLineForPlayer(1).trim()
+                var cleanHandle = ""
+                while (cleanHandle.isEmpty()) {
+                    if (!networkActive) return@gcThread
+                    val rawInput = getLineForPlayer(1)
+                    if (!networkActive) return@gcThread
+                    when (val v = sanitizePlayerNameInput(rawInput)) {
+                        is PlayerNameValidation.Empty -> Unit
+                        is PlayerNameValidation.InvalidCharacters -> {
+                            myPrintf("Invalid name. Please use printable characters only.\nPlease enter your player handle:\n")
+                        }
+                        is PlayerNameValidation.TooLong -> {
+                            myPrintf("That name is too long. Please use at most %d characters.\nPlease enter your player handle:\n", v.maxLength)
+                        }
+                        is PlayerNameValidation.Valid -> cleanHandle = v.cleanName
+                    }
                 }
-                settings.playerHandle = handleInput
                 val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
-                val randomType = com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre)
-                val randomDesc = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre)
-                settings.handleType = randomType.displayName
-                settings.handleDescription = randomDesc.text
-                settings.save()
-                myPrintf("Welcome, %s the %s!\n(%s)\n\n", settings.playerHandle, settings.handleType, settings.handleDescription)
+                if (settings.handleType.isBlank()) {
+                    settings.handleType = com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre).displayName
+                }
+                if (settings.handleDescription.isBlank()) {
+                    settings.handleDescription = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre).text
+                }
+                settings.updatePlayerName(cleanHandle, settingsFileName)
+                myPrintf("Welcome, %s the %s!\n(%s)\n\n", settings.effectivePlayerName(), settings.handleType, settings.handleDescription)
             } else if (!isUnitTest) {
                 val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
-                val savedTypeEnum = com.funhouse.feature.funhouseenginekotlin.net.HandleType.entries.firstOrNull { 
-                    it.displayName.equals(settings.handleType, ignoreCase = true) 
+                val savedTypeEnum = com.funhouse.feature.funhouseenginekotlin.net.HandleType.entries.firstOrNull {
+                    it.displayName.equals(settings.handleType, ignoreCase = true)
                 }
-                val savedDescEnum = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.entries.firstOrNull { 
-                    it.text.equals(settings.handleDescription, ignoreCase = true) 
+                val savedDescEnum = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.entries.firstOrNull {
+                    it.text.equals(settings.handleDescription, ignoreCase = true)
                 }
                 val typeMatches = savedTypeEnum != null && savedTypeEnum.genre == genre
                 val descMatches = savedDescEnum != null && savedDescEnum.genre == genre
@@ -439,7 +559,10 @@ class GengameKotlin : BaseKotlinGame() {
                 if (settings.handleDescription.isEmpty() || !descMatches) {
                     settings.handleDescription = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre).text
                 }
-                settings.save()
+                val unified = settings.effectivePlayerName()
+                settings.playerNickName = unified
+                settings.playerHandle = unified
+                settings.save(settingsFileName)
             }
 
             if (!networkActive) {
@@ -498,11 +621,35 @@ class GengameKotlin : BaseKotlinGame() {
         }
 
         if (isClient) {
+            var wireCommand = command
+            val (isNameCmd, rawArg) = parseNameCommand(command)
+            if (isNameCmd) {
+                when (val v = sanitizePlayerNameInput(rawArg)) {
+                    is PlayerNameValidation.Valid -> {
+                        pendingClientRename = v.cleanName
+                        wireCommand = "newhandle ${v.cleanName}"
+                    }
+                    is PlayerNameValidation.Empty -> {
+                        pendingClientRename = null
+                        wireCommand = "newhandle"
+                    }
+                    is PlayerNameValidation.InvalidCharacters -> {
+                        pendingClientRename = null
+                        myPrintf("Invalid name. Please use printable characters only.\n")
+                        return 0
+                    }
+                    is PlayerNameValidation.TooLong -> {
+                        pendingClientRename = null
+                        myPrintf("That name is too long. Please use at most %d characters.\n", v.maxLength)
+                        return 0
+                    }
+                }
+            }
             val socket = clientSocket
             if (socket != null) {
                 gcThread(name = "ClientSendCommandThread") {
                     try {
-                        val cmd = NetworkMessage.SubmitCommand(command)
+                        val cmd = NetworkMessage.SubmitCommand(wireCommand)
                         socket.send(Json.encodeToString<NetworkMessage>(cmd))
                     } catch (e: Exception) {
                         GcLog.e("Failed to send command to server", e)
@@ -534,8 +681,8 @@ class GengameKotlin : BaseKotlinGame() {
             host = hostIp,
             port = port,
             onOpen = {
-                val settings = com.funhouse.shared.common.models.currentSettings
-                val handle = settings.playerHandle.ifEmpty { settings.playerNickName.ifEmpty { "Player_" + Random.nextInt(1000) } }
+                val settings = settingsProvider()
+                val handle = settings.effectivePlayerName().ifEmpty { "Player_" + Random.nextInt(1000) }
                 val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
                 val savedTypeEnum = com.funhouse.feature.funhouseenginekotlin.net.HandleType.entries.firstOrNull { 
                     it.displayName.equals(settings.handleType, ignoreCase = true) 
@@ -564,7 +711,8 @@ class GengameKotlin : BaseKotlinGame() {
                     gameNickName = gameNickName,
                     playerHandle = handle,
                     handleType = hType,
-                    handleDescription = hDesc
+                    handleDescription = hDesc,
+                    playerId = settings.ensurePlayerId(settingsFileName)
                 )
                 socket.send(Json.encodeToString<NetworkMessage>(joinReq))
             },
@@ -590,6 +738,31 @@ class GengameKotlin : BaseKotlinGame() {
                             }
                         }
                         is NetworkMessage.TerminalUpdate -> {
+                            val confirmedHandle = msg.updatedHandle?.takeIf { it.isNotBlank() }
+                            if (confirmedHandle != null) {
+                                pendingClientRename = null
+                                val s = settingsProvider()
+                                if (!msg.updatedHandleType.isNullOrBlank()) {
+                                    s.handleType = msg.updatedHandleType
+                                }
+                                if (!msg.updatedHandleDescription.isNullOrBlank()) {
+                                    s.handleDescription = msg.updatedHandleDescription
+                                }
+                                s.updatePlayerName(confirmedHandle, settingsFileName)
+                            } else {
+                                val pending = pendingClientRename
+                                if (pending != null &&
+                                    (msg.text.contains("Your handle was changed") || msg.text.contains("Your handle is now "))
+                                ) {
+                                    pendingClientRename = null
+                                    settingsProvider().updatePlayerName(pending, settingsFileName)
+                                } else if (pending != null &&
+                                    (msg.text.contains("already used") ||
+                                        msg.text.contains("Usage:"))
+                                ) {
+                                    pendingClientRename = null
+                                }
+                            }
                             callback?.onNewTerminalDataReceived(msg.text)
                         }
                         is NetworkMessage.BroadcastUpdate -> {
@@ -620,7 +793,6 @@ class GengameKotlin : BaseKotlinGame() {
             GcLog.d("startServer() aborted: networkActive is false")
             return
         }
-        val settings = com.funhouse.shared.common.models.currentSettings
         val lan = getLanIpv4Addresses()
         if (bindServerToLanAddressOnly() && lan.isEmpty()) {
             myPrintf("No Wi-Fi network. Cannot host.\n")
@@ -650,10 +822,8 @@ class GengameKotlin : BaseKotlinGame() {
                 placeVisited.fill(0)
                 placeVisited[myPosition] = 1
             }
-            val p1 = getPlayer()
-            if (settings.playerHandle.isNotEmpty()) {
-                p1.handle = settings.playerHandle
-            }
+            getPlayer()
+            syncPlayer1FromSettings()
             player1InitializedForSession = true
         }
 
@@ -661,6 +831,7 @@ class GengameKotlin : BaseKotlinGame() {
             repeat(16) { append("0123456789abcdef"[Random.nextInt(16)]) }
         }
         val bindAddress = if (bindServerToLanAddressOnly()) lan.first() else null
+        currentServerBindAddress = bindAddress
         val displayAddress = lan.firstOrNull() ?: "127.0.0.1"
 
         gcThread(name = "GameServerThread") {
@@ -675,7 +846,8 @@ class GengameKotlin : BaseKotlinGame() {
                         if (err == null) {
                             myPrintf("Hosting game at %s port %d\n", displayAddress, networkPort)
                             if (!isUnitTest) {
-                                val hostHandle = com.funhouse.shared.common.models.currentSettings.playerHandle.ifEmpty { "Host" }
+                                val hostHandle = players[1]?.handle?.ifEmpty { null }
+                                    ?: settingsProvider().effectivePlayerName().ifEmpty { "Host" }
                                 nsdHelper = DiscoveryHelper().apply {
                                     registerService(gameNickName, hostHandle, networkPort, bindAddress ?: lan.firstOrNull())
                                 }
@@ -714,7 +886,7 @@ class GengameKotlin : BaseKotlinGame() {
                             when (msg) {
                                 is NetworkMessage.HostInfoRequest -> {
                                     val currentHandle = players[1]?.handle?.ifEmpty { null }
-                                        ?: com.funhouse.shared.common.models.currentSettings.playerHandle.ifEmpty { "Host" }
+                                        ?: settingsProvider().effectivePlayerName().ifEmpty { "Host" }
                                     val info = NetworkMessage.HostInfo(
                                         hostId = hostId,
                                         gameNickName = gameNickName,
@@ -742,13 +914,26 @@ class GengameKotlin : BaseKotlinGame() {
                                     val pHandle = msg.playerHandle.ifEmpty { msg.nickname.ifEmpty { "Player" } }
                                     val pType = msg.handleType.ifEmpty { msg.gender.ifEmpty { "Wanderer" } }
                                     val pDesc = msg.handleDescription.ifEmpty { msg.description.ifEmpty { "A mysterious wanderer" } }
+                                    val pId = msg.playerId.trim()
 
                                     var isReconnect = false
+                                    var renamedFrom: String? = null
                                     var playerIndex = -1
                                     gcSynchronized(this@GengameKotlin) {
-                                        var idx = players.values.find {
-                                            it.index > 1 && !clientSessions.containsKey(it.index) && it.handle == pHandle
-                                        }?.index ?: -1
+                                        // Pass 1: by player ID (only slots that have an ID)
+                                        var idx = if (pId.isNotEmpty()) {
+                                            players.values.find {
+                                                it.index > 1 && !clientSessions.containsKey(it.index) &&
+                                                    it.playerId.isNotEmpty() && it.playerId == pId
+                                            }?.index ?: -1
+                                        } else -1
+                                        // Pass 2: by name (only slots without an ID: old saves, old apps)
+                                        if (idx == -1) {
+                                            idx = players.values.find {
+                                                it.index > 1 && !clientSessions.containsKey(it.index) &&
+                                                    it.playerId.isEmpty() && it.handle.equals(pHandle, ignoreCase = true)
+                                            }?.index ?: -1
+                                        }
                                         if (idx == -1) {
                                             idx = 2
                                             while (players.containsKey(idx)) { idx++ }
@@ -763,11 +948,23 @@ class GengameKotlin : BaseKotlinGame() {
                                                 description = pDesc,
                                                 infoGiven = 1,
                                                 myPosition = startPos,
-                                                goal = startGoal
+                                                goal = startGoal,
+                                                playerId = pId
                                             )
                                             players[idx] = newPlayer
                                         } else {
-                                            players[idx]?.online = 1
+                                            val slot = players[idx]!!
+                                            slot.online = 1
+                                            if (slot.playerId.isEmpty() && pId.isNotEmpty()) {
+                                                slot.playerId = pId
+                                            }
+                                            if (slot.handle != pHandle) {
+                                                if (!slot.handle.equals(pHandle, ignoreCase = true)) {
+                                                    renamedFrom = slot.handle
+                                                }
+                                                slot.handle = pHandle
+                                                slot.infoGiven = 1
+                                            }
                                             isReconnect = true
                                         }
                                         playerIndex = idx
@@ -817,7 +1014,11 @@ class GengameKotlin : BaseKotlinGame() {
                                     playerThreads[playerIndex] = newThread
 
                                     if (isReconnect) {
-                                        broadcastToRoom(players[playerIndex]?.myPosition ?: 1, "${pHandle} the ${pType} has entered the room.\n")
+                                        val pos = players[playerIndex]?.myPosition ?: 1
+                                        if (renamedFrom != null) {
+                                            broadcastToRoom(pos, "$renamedFrom is now known as $pHandle.\n")
+                                        }
+                                        broadcastToRoom(pos, "${pHandle} the ${pType} has entered the room.\n")
                                     } else {
                                         broadcastToRoom(players[playerIndex]?.myPosition ?: 1, "${pHandle} the ${pType} (${pDesc}) has entered the room.\n")
                                     }
@@ -962,6 +1163,8 @@ class GengameKotlin : BaseKotlinGame() {
                     placeVisited.fill(0)
                     placeVisited[myPosition] = 1
                 }
+                getPlayer()
+                syncPlayer1FromSettings()
                 player1InitializedForSession = true
             }
         } else {
@@ -1014,73 +1217,15 @@ class GengameKotlin : BaseKotlinGame() {
             val cmd = getLineForPlayer(playerIndex)
             if (cmd.isBlank()) continue
 
-            // Handle NEWHANDLE command
-            val trimmedCmd = cmd.trim()
-            val lowerCmd = trimmedCmd.lowercase()
-            if (lowerCmd == "newhandle" || lowerCmd.startsWith("newhandle ")) {
-                val newHandle = if (lowerCmd.startsWith("newhandle ")) trimmedCmd.substring(10).trim() else ""
-                if (newHandle.isNotEmpty()) {
+            // Handle NAME / NEWHANDLE command
+            val (isNameCmd, rawNameArg) = parseNameCommand(cmd)
+            if (isNameCmd) {
+                val didRename = handleNameCommand(playerIndex, rawNameArg)
+                if (didRename && !isClient && autoSave == 1) {
                     gcSynchronized(this) {
-                        val player = players[playerIndex]
-                        val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
-                        val randomType = com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre)
-                        val randomDesc = com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre)
-
-                        val pHandle: String
-                        val pType: String
-                        val pDesc: String
-                        val pPos: Int
-
-                        val oldHandle: String
-
-                        if (player != null) {
-                            oldHandle = player.handle
-                            val oldType = player.gender
-                            player.handle = newHandle
-                            player.gender = randomType.displayName
-                            player.description = randomDesc.text
-
-                            pHandle = player.handle
-                            pType = player.gender
-                            pDesc = player.description
-                            pPos = player.myPosition
-
-                            // Broadcast name change to the room
-                            broadcastToRoom(pPos, "$oldHandle the $oldType has changed their handle to $pHandle the $pType.\n")
-                        } else {
-                            oldHandle = com.funhouse.shared.common.models.currentSettings.playerHandle
-                            pHandle = newHandle
-                            pType = randomType.displayName
-                            pDesc = randomDesc.text
-                            pPos = myPosition
-                        }
-
-                        // Update settings if it is player 1 (host/local player)
-                        if (playerIndex == 1) {
-                            val settings = com.funhouse.shared.common.models.currentSettings
-                            settings.playerHandle = pHandle
-                            settings.handleType = pType
-                            settings.handleDescription = pDesc
-                            settings.save()
-                            if (isMultiplayer && !isClient && !isUnitTest) {
-                                nsdHelper?.registerService(
-                                    gameNickName,
-                                    pHandle,
-                                    networkPort,
-                                    getLanIpv4Addresses().firstOrNull()
-                                )
-                            }
-                        }
-
-                        if (oldHandle.trim().isNotEmpty()) {
-                            myPrintf("Your handle was changed from %s to %s\n", oldHandle, pHandle)
-                        } else {
-                            myPrintf("Your handle is now %s\n", pHandle)
-                        }
-                        myPrintf("(%s)\n", pDesc)
+                        activePlayerIndex.set(playerIndex)
+                        saveGame(silent = true)
                     }
-                } else {
-                    myPrintf("Usage: newhandle <your_new_handle>\n")
                 }
                 continue
             }
@@ -1108,6 +1253,119 @@ class GengameKotlin : BaseKotlinGame() {
         }
     }
 
+    private fun handleNameCommand(playerIndex: Int, rawArg: String): Boolean {
+        return gcSynchronized(this) {
+            activePlayerIndex.set(playerIndex)
+            val player = getPlayer()
+            val currentName = player.handle.ifBlank {
+                if (playerIndex == 1) settingsProvider().effectivePlayerName().ifEmpty { "Player" } else "Player_$playerIndex"
+            }
+
+            when (val validation = sanitizePlayerNameInput(rawArg)) {
+                is PlayerNameValidation.Empty -> {
+                    myPrintf("Your current name is %s.\nUsage: name <new_name>\n", currentName)
+                    false
+                }
+                is PlayerNameValidation.InvalidCharacters -> {
+                    myPrintf("Invalid name. Please use printable characters only.\n")
+                    false
+                }
+                is PlayerNameValidation.TooLong -> {
+                    myPrintf("That name is too long. Please use at most %d characters.\n", validation.maxLength)
+                    false
+                }
+                is PlayerNameValidation.Valid -> {
+                    val newName = validation.cleanName
+
+                    if (isMultiplayer) {
+                        val takenByOther = players.values.any { other ->
+                            other.use == 1 && other.index != playerIndex && other.handle.equals(newName, ignoreCase = true)
+                        }
+                        if (takenByOther) {
+                            myPrintf("The name '%s' is already used by another player.\n", newName)
+                            return@gcSynchronized false
+                        }
+                    }
+
+                    // Keep current role & description; only generate genre defaults if currently blank (Decision D-5).
+                    val genre = com.funhouse.feature.funhouseenginekotlin.utils.getGenreForNickname(gameNickName)
+                    val pType: String
+                    val pDesc: String
+                    if (playerIndex == 1) {
+                        val s = settingsProvider()
+                        pType = player.gender.ifBlank {
+                            s.handleType.ifBlank {
+                                com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre).displayName
+                            }
+                        }
+                        pDesc = player.description.ifBlank {
+                            s.handleDescription.ifBlank {
+                                com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre).text
+                            }
+                        }
+                    } else {
+                        pType = player.gender.ifBlank {
+                            com.funhouse.feature.funhouseenginekotlin.net.HandleType.random(genre).displayName
+                        }
+                        pDesc = player.description.ifBlank {
+                            com.funhouse.feature.funhouseenginekotlin.net.HandleDescription.random(genre).text
+                        }
+                    }
+
+                    val oldHandle = player.handle
+                    player.handle = newName
+                    player.gender = pType
+                    player.description = pDesc
+                    player.infoGiven = 1
+
+                    val confirmText = when {
+                        oldHandle == newName -> "Your name is already $newName.\n"
+                        oldHandle.isNotBlank() -> "Your name was changed from $oldHandle to $newName.\n"
+                        else -> "Your name is now $newName.\n"
+                    }
+
+                    if (isMultiplayer && oldHandle != newName) {
+                        val roomNotice = if (oldHandle.isNotBlank()) {
+                            "$oldHandle is now known as $newName.\n"
+                        } else {
+                            "A player is now known as $newName.\n"
+                        }
+                        players.forEach { (idx, other) ->
+                            if (idx != playerIndex && other.use == 1 && other.online == 1 && other.myPosition == player.myPosition) {
+                                sendToPlayer(idx, roomNotice)
+                            }
+                        }
+                    }
+
+                    if (playerIndex == 1) {
+                        val s = settingsProvider()
+                        s.handleType = pType
+                        s.handleDescription = pDesc
+                        s.updatePlayerName(newName, settingsFileName)
+                        if (isMultiplayer && !isClient && !isUnitTest && oldHandle != newName) {
+                            nsdHelper?.registerService(
+                                gameNickName,
+                                newName,
+                                networkPort,
+                                currentServerBindAddress ?: getLanIpv4Addresses().firstOrNull()
+                            )
+                        }
+                        myPrintf("%s", confirmText)
+                    } else {
+                        sendToClient(
+                            playerIndex = playerIndex,
+                            message = confirmText,
+                            updatedHandle = newName,
+                            updatedHandleType = pType,
+                            updatedHandleDescription = pDesc
+                        )
+                    }
+                    true
+                }
+            }
+        }
+    }
+
     private fun printInstructions() {
         myPrintf(
             "I will be your eyes and hands. Direct me with commands of 1 or 2 words.\n" +
@@ -1119,9 +1377,10 @@ class GengameKotlin : BaseKotlinGame() {
             "Save the game by saying 'save', restore it by saying 'restore'.\n" +
             "To see what you are carrying say 'Inventory'.\n" +
             "To repeat a description of a room, say 'look'.\n" +
-            "To check the score, say 'score'. To quit say 'quit'.\n\n" +
+            "To check the score, say 'score'. To quit say 'quit'.\n" +
+            "To change your player name, say 'name' followed by your new name.\n\n" +
             "Available commands:\n" +
-            "N, S, E, W, LOOK, GET, DROP, DIG, OPEN, CLOSE, UNLOCK, READ, LOAD, SAVE, START, TURN, TAKE, LEAVE, RESTORE, ?, HELP, INVENTORY, WHERE, ENTER, QUIT, NORTH, SOUTH, EAST, WEST, IN, OUT, UP, DOWN, SW, SE, NW, NE, SOUTHWEST, SOUTHEAST, NORTHWEST, NORTHEAST, SCORE, ASK, LIST, GRAB, INITIALIZE, KILL, FIGHT, ARREST, REPAIR, FIX, BATTLE, MOVE, GO, INSIDE, OUTSIDE, GOAL, GOALS, PLAYERS, PLACES\n"
+            "N, S, E, W, LOOK, GET, DROP, DIG, OPEN, CLOSE, UNLOCK, READ, LOAD, SAVE, START, TURN, TAKE, LEAVE, RESTORE, ?, HELP, INVENTORY, WHERE, ENTER, QUIT, NORTH, SOUTH, EAST, WEST, IN, OUT, UP, DOWN, SW, SE, NW, NE, SOUTHWEST, SOUTHEAST, NORTHWEST, NORTHEAST, SCORE, ASK, LIST, GRAB, INITIALIZE, KILL, FIGHT, ARREST, REPAIR, FIX, BATTLE, MOVE, GO, INSIDE, OUTSIDE, GOAL, GOALS, PLAYERS, PLACES, NAME\n"
         )
     }
 
@@ -2151,7 +2410,7 @@ class GengameKotlin : BaseKotlinGame() {
         }
 
         try {
-            val state = Json.decodeFromString<GameSaveState>(savedText)
+            val state = SaveJson.decodeFromString<GameSaveState>(savedText)
             objects.values.forEach {
                 objPosition[it.num] = it.location
                 objStatus[it.num] = it.status
@@ -2203,6 +2462,8 @@ class GengameKotlin : BaseKotlinGame() {
                     }
                 }
             }
+
+            if (!isClient) syncPlayer1FromSettings()
 
             if (!silent) {
                 myPrintf("Game restored successfully.\n")
@@ -2294,6 +2555,8 @@ class GengameKotlin : BaseKotlinGame() {
                     }
                 }
             }
+            if (!isClient) syncPlayer1FromSettings()
+
             if (!silent) {
                 myPrintf("Game restored successfully (Legacy).\n")
                 describeRoom()

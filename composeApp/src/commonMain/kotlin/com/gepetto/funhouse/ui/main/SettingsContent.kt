@@ -41,6 +41,7 @@ import club.gepetto.composeutils.GcBanner
 import club.gepetto.composeutils.GcTheme
 import club.gepetto.composeutils.image.GcIcon
 import com.gepetto.funhouse.models.defaultGameList
+import com.funhouse.shared.common.models.MAX_PLAYER_NAME_LENGTH
 import com.funhouse.shared.common.models.currentSettings
 import com.funhouse.shared.common.utils.adPrivacyOptionsRequired
 import com.funhouse.shared.common.utils.showAdPrivacyOptions
@@ -53,7 +54,7 @@ fun SettingsContent(
 ) {
     var usingVoice by remember { mutableStateOf(currentSettings.usingVoice) }
     var isEditingName by remember { mutableStateOf(false) }
-    var nameInput by remember { mutableStateOf(currentSettings.playerNickName) }
+    var nameInput by remember { mutableStateOf(currentSettings.effectivePlayerName()) }
     val walletValues = currentSettings.walletValues(defaultGameList.games)
     var walletString = if (walletValues.size > 0) stringResource(Res.string.winnings_per_game) else ""
     val total = currentSettings.getTotalWallets()
@@ -71,9 +72,10 @@ fun SettingsContent(
                         BasicTextField(
                             value = nameInput,
                             onValueChange = {
-                                nameInput = it
-                                currentSettings.playerNickName = it
-                                currentSettings.save()
+                                if (it.length <= MAX_PLAYER_NAME_LENGTH || it.length < nameInput.length) {
+                                    nameInput = it
+                                    currentSettings.updatePlayerName(it)
+                                }
                             },
                             textStyle = TextStyle(
                                 color = Color.Black,
@@ -87,7 +89,10 @@ fun SettingsContent(
                                 imeAction = ImeAction.Done
                             ),
                             keyboardActions = KeyboardActions(
-                                onDone = { isEditingName = false }
+                                onDone = {
+                                    nameInput = currentSettings.effectivePlayerName()
+                                    isEditingName = false
+                                }
                             ),
                             modifier = Modifier
                                 .width(IntrinsicSize.Min)
@@ -95,11 +100,14 @@ fun SettingsContent(
                         )
                     } else {
                         Text(
-                            text = nameInput.ifEmpty { "Player" },
+                            text = currentSettings.effectivePlayerName().ifEmpty { "Player" },
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.Black,
-                            modifier = Modifier.clickable { isEditingName = true }
+                            modifier = Modifier.clickable {
+                                nameInput = currentSettings.effectivePlayerName()
+                                isEditingName = true
+                            }
                         )
                     }
                     GcIcon(

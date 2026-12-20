@@ -49,8 +49,9 @@ open class BaseKotlinGame : GameInterface {
         if (queryVoice() == 0)
             myPrintf("\n\n" + Companion.greetings + "\n\n")
 
-        if (currentSettings.playerNickName.isNotEmpty())
-            myPrintf("Hello, ${currentSettings.playerNickName}!\n")
+        val name = currentSettings.effectivePlayerName()
+        if (name.isNotEmpty())
+            myPrintf("Hello, $name!\n")
     }
 
     companion object {
@@ -74,8 +75,7 @@ open class BaseKotlinGame : GameInterface {
         fun queryVoice() : Int = if (currentSettings.usingVoice) 1 else 0
 
         fun updatePlayerName(name: String) {
-            currentSettings = currentSettings.copy(playerNickName = name)
-            currentSettings.save()
+            currentSettings.updatePlayerName(name)
         }
 
         fun updateStringMap(key:String, string: String) {

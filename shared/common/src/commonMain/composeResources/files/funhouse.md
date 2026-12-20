@@ -54,7 +54,7 @@ Type commands of 1 or 2 words.
 * **players** - Show the list of current players.
 * **save** (or **save** *NAME*) - Save your progress.
 * **restore** (or **restore** *NAME*) - Reload a saved game.
-* **newhandle** *NAME* - Change your player name.
+* **name** *NAME* - Change your player name.
 * **help** (or **?**) - Show the list of commands.
 * **about** - Show information about the game.
 

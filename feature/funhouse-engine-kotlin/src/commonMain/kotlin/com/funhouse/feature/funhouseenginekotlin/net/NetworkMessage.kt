@@ -16,7 +16,8 @@ sealed class NetworkMessage {
         val gameNickName: String = "",
         val playerHandle: String = nickname,
         val handleType: String = gender,
-        val handleDescription: String = description
+        val handleDescription: String = description,
+        val playerId: String = ""
     ) : NetworkMessage()
 
     @Serializable
@@ -33,7 +34,12 @@ sealed class NetworkMessage {
     data class SubmitCommand(val text: String) : NetworkMessage()
 
     @Serializable
-    data class TerminalUpdate(val text: String) : NetworkMessage()
+    data class TerminalUpdate(
+        val text: String,
+        val updatedHandle: String? = null,
+        val updatedHandleType: String? = null,
+        val updatedHandleDescription: String? = null
+    ) : NetworkMessage()
 
     @Serializable
     data class BroadcastUpdate(val text: String) : NetworkMessage()

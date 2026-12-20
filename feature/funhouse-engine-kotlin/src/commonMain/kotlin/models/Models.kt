@@ -104,5 +104,6 @@ data class PlayerInstance(
     var online: Int = 0,
     var helped: Int = 0,
     var goal: Int = 0,
-    var alertedLost: Int = 0
+    var alertedLost: Int = 0,
+    var playerId: String = ""
 )

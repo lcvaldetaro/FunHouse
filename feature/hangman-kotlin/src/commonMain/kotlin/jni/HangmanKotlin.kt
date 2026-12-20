@@ -109,7 +109,7 @@ class HangmanKotlin : BaseKotlinGame() {
                 totalLiras = parts[4].toFloatOrNull() ?: 0.0f
             }
         }
-        playerName = currentSettings.playerNickName
+        playerName = currentSettings.effectivePlayerName()
     }
 
     private fun saveStats() {
@@ -224,6 +224,7 @@ class HangmanKotlin : BaseKotlinGame() {
             playerName = getLine().trim()
             if (playerName.isNotEmpty()) {
                 updatePlayerName(playerName)
+                playerName = currentSettings.effectivePlayerName()
             }
         }
 

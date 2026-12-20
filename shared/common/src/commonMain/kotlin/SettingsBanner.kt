@@ -37,7 +37,7 @@ fun SettingsBanner(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = currentSettings.playerNickName, fontSize = 24.sp)
+                    Text(text = currentSettings.effectivePlayerName().ifEmpty { "Player" }, fontSize = 24.sp)
                     Icon(
                         painter = painterResource(if (usingVoice) Res.drawable.call_spk_on else Res.drawable.speaker_off),
                         contentDescription = "Toggle Voice",

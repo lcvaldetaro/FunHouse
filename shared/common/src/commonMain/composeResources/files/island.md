@@ -53,7 +53,7 @@ Interact with the world using simple 1 or 2 word commands:
 * **places** - List all locations in the game.
 * **save** - Save your progress.
 * **restore** - Load your last saved game state.
-* **newhandle** *NAME* - Change your player name.
+* **name** *NAME* - Change your player name.
 * **help** (or **?**) - Show the list of commands.
 * **about** - Show game version information.
 

@@ -27,12 +27,13 @@ data class Settings (
     var forceDarkMode: Boolean = false,
     var lastJoinAddress: String = "",
     var lastJoinPort: Int = DEFAULT_GAME_PORT,
+    var playerId: String = "",
 ) {
     companion object {
         fun fromJson(jsonStr: String): Settings? {
             var result: Settings? = null
             try {
-                val newSettings = Json.decodeFromString<Settings>(jsonStr)
+                val newSettings = SettingsJson.decodeFromString<Settings>(jsonStr)
                 result = newSettings
             } catch (e: Exception) {
                 GcLog.e(e, "Exception ${e}")
@@ -40,35 +41,67 @@ data class Settings (
             return result
         }
 
-        fun restore(filename: String = "settingsSaved.json") : Settings {
-            var result: Settings? = Settings()
+        fun restore(filename: String = DEFAULT_SETTINGS_FILE): Settings {
+            var loaded: Settings? = null
             val savedText = com.funhouse.shared.common.utils.readTextFromFile(filename)
             if (savedText != null) {
-                GcLog.v("Saved settings exist and loaded: ${filename}")
-                result = fromJson(savedText)
-            }
-            else {
-                GcLog.v("Saved settings do not exist: ${filename}. using default and returning $result")
-            }
-
-            if (result != null) {
-                if (result.playerNickName == "Unknown")
-                    currentSettings = result.copy(playerNickName = "")
-                else
-                    currentSettings = result
+                GcLog.v("Saved settings exist and loaded: $filename")
+                loaded = fromJson(savedText)
+            } else {
+                GcLog.v("Saved settings do not exist: $filename. Using default settings.")
             }
 
-            return if (result != null) result else Settings()
+            val resolved = (loaded ?: Settings()).also { s ->
+                if (s.playerNickName == "Unknown") {
+                    s.playerNickName = ""
+                }
+                val unified = s.effectivePlayerName()
+                s.playerNickName = unified
+                s.playerHandle = unified
+            }
+
+            if (filename == DEFAULT_SETTINGS_FILE) {
+                currentSettings = resolved
+            }
+            resolved.ensurePlayerId(filename)
+            return resolved
         }
+    }
+
+    fun effectivePlayerName(): String {
+        val handle = normalizeStoredPlayerName(playerHandle)
+        if (handle.isNotEmpty()) return handle
+        val nick = normalizeStoredPlayerName(playerNickName)
+        if (nick.isNotEmpty() && nick != "Unknown") return nick
+        return ""
+    }
+
+    fun updatePlayerName(newName: String, filename: String = DEFAULT_SETTINGS_FILE) {
+        val cleaned = normalizeStoredPlayerName(newName)
+        this.playerNickName = cleaned
+        this.playerHandle = cleaned
+        this.save(filename)
+    }
+
+    fun ensurePlayerId(filename: String = DEFAULT_SETTINGS_FILE): String {
+        if (playerId.isBlank()) {
+            playerId = newPlayerId()
+            save(filename)
+        }
+        return playerId
     }
 
     fun toJson() : String {
         return Json.encodeToString(this)
     }
 
-    fun save (filename: String = "settingsSaved.json") {
-        currentSettings = this
-        com.funhouse.shared.common.utils.saveTextToFile(filename, this.toJson())
+    fun save(filename: String = DEFAULT_SETTINGS_FILE) {
+        if (filename == DEFAULT_SETTINGS_FILE) {
+            currentSettings = this
+        }
+        if (com.funhouse.shared.common.utils.isWebTarget || AppData.packageFolder.isNotEmpty()) {
+            com.funhouse.shared.common.utils.saveTextToFile(filename, this.toJson())
+        }
     }
 
     fun walletValues (games: List<Game>?) : Map<String, Float> {
@@ -102,3 +135,20 @@ data class Settings (
 var currentSettings: Settings = Settings()
 
 const val WALLET_KEY = "wallet-"
+const val DEFAULT_SETTINGS_FILE = "settingsSaved.json"
+const val MAX_PLAYER_NAME_LENGTH = 24
+
+private val SettingsJson = Json { ignoreUnknownKeys = true }
+
+internal fun normalizeStoredPlayerName(raw: String): String =
+    raw.filter { it.code >= 32 && it.code != 127 }
+        .trim()
+        .split(Regex("\\s+"))
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
+        .take(MAX_PLAYER_NAME_LENGTH)
+        .trim()
+
+fun newPlayerId(): String = buildString(16) {
+    repeat(16) { append("0123456789abcdef"[kotlin.random.Random.nextInt(16)]) }
+}

@@ -118,4 +118,55 @@ class NetworkMessageCompatTest {
         assertEquals(NetworkMessage.Ping, ping)
         assertEquals(ping, Json.decodeFromString<NetworkMessage>(pingLiteral))
     }
+
+    @Test
+    fun testTerminalUpdateDefaultOmitsNullHandleFields() {
+        val encoded = Json.encodeToString<NetworkMessage>(NetworkMessage.TerminalUpdate("Hello\n"))
+        val obj = Json.parseToJsonElement(encoded).jsonObject
+        kotlin.test.assertFalse(obj.containsKey("updatedHandle"))
+        kotlin.test.assertFalse(obj.containsKey("updatedHandleType"))
+        kotlin.test.assertFalse(obj.containsKey("updatedHandleDescription"))
+    }
+
+    @Test
+    fun testTerminalUpdateWithUpdatedHandleRoundTripsAndDecodes() {
+        val msg = NetworkMessage.TerminalUpdate(
+            text = "Your name is now Maria.\n",
+            updatedHandle = "Maria",
+            updatedHandleType = "Pirate",
+            updatedHandleDescription = "A swashbuckling buccaneer seeking plunder"
+        )
+        val encoded = Json.encodeToString<NetworkMessage>(msg)
+        val decoded = assertIs<NetworkMessage.TerminalUpdate>(NetJson.decodeFromString<NetworkMessage>(encoded))
+        assertEquals(msg.text, decoded.text)
+        assertEquals(msg.updatedHandle, decoded.updatedHandle)
+        assertEquals(msg.updatedHandleType, decoded.updatedHandleType)
+        assertEquals(msg.updatedHandleDescription, decoded.updatedHandleDescription)
+    }
+
+    @Test
+    fun testJoinRequestWithoutPlayerIdIsLegacyCompatible() {
+        val encoded = Json.encodeToString<NetworkMessage>(
+            NetworkMessage.JoinRequest(nickname = "Tester", gameNickName = "funhouse")
+        )
+        val obj = Json.parseToJsonElement(encoded).jsonObject
+        kotlin.test.assertFalse(obj.containsKey("playerId"))
+
+        val legacyLiteral =
+            """{"type":"com.funhouse.feature.funhouseenginekotlin.net.NetworkMessage.JoinRequest","nickname":"Tester","gender":"Clown","description":"Funny","gameNickName":"funhouse","playerHandle":"Tester","handleType":"Clown","handleDescription":"Funny"}"""
+        val decoded = assertIs<NetworkMessage.JoinRequest>(NetJson.decodeFromString<NetworkMessage>(legacyLiteral))
+        assertEquals("", decoded.playerId)
+    }
+
+    @Test
+    fun testJoinRequestWithPlayerIdRoundTrips() {
+        val msg = NetworkMessage.JoinRequest(
+            nickname = "Tester",
+            gameNickName = "funhouse",
+            playerId = "0123456789abcdef"
+        )
+        val encoded = Json.encodeToString<NetworkMessage>(msg)
+        val decoded = assertIs<NetworkMessage.JoinRequest>(NetJson.decodeFromString<NetworkMessage>(encoded))
+        assertEquals(msg, decoded)
+    }
 }

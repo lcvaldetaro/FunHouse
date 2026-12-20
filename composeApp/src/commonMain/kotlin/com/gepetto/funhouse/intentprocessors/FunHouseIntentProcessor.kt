@@ -45,7 +45,13 @@ class FunHouseIntentProcessor(
     var gameList = GameList(gameFiles = emptyList(), games = emptyList())
     var cached: Boolean = false
     var currentGameType: GameType? = null
-    var settings = Settings.restore()
+    init {
+        Settings.restore()
+    }
+
+    var settings: Settings
+        get() = currentSettings
+        set(value) { currentSettings = value }
     var gameLibrary: GameInterface = run {
         GengameKotlin()
     }
@@ -540,9 +546,9 @@ class FunHouseIntentProcessor(
             }
 
             FunHouseAction.ToggleVoice -> {
-                val newUsingVoice = !settings.usingVoice
-                settings = settings.copy(usingVoice = newUsingVoice)
-                settings.save()
+                val newUsingVoice = !currentSettings.usingVoice
+                currentSettings.usingVoice = newUsingVoice
+                currentSettings.save()
                 when (state) {
                     is FunHouseState.NativeTextGamePlay -> {
                         setState(state.copy(usingVoice = newUsingVoice))
@@ -552,7 +558,6 @@ class FunHouseIntentProcessor(
                     }
                     else -> {}
                 }
-                currentSettings = currentSettings.copy(usingVoice = newUsingVoice)
             }
 
             is FunHouseAction.GameHelpClicked -> {
@@ -650,7 +655,6 @@ class FunHouseIntentProcessor(
         currentSettings.lastJoinAddress = address
         currentSettings.lastJoinPort = port
         currentSettings.save()
-        settings = settings.copy(lastJoinAddress = address, lastJoinPort = port)
     }
 
     private fun getGamesList() {
