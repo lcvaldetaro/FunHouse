@@ -1,7 +1,7 @@
 # FunHouse Player Name Command & Permanent Settings Plan (Living Document)
 
 **Status (Rev 5, 2026-12-20):** Phases 0–4, Steps 5.1, 5.3, 5.5, and `BUG-013` fix complete. All new and targeted tests pass; Android, Desktop, Web (`wasmJs`), and `:composeApp:assembleDebug` build cleanly. All changes are left **unstaged** in the working tree for owner review (`R-2`).
-- **Baseline code commit:** `c13c734` (`versionName = "2.1.79"`, `versionCode = "179"` in `gradle/libs.versions.toml`). `HEAD` is `835617e`.
+- **Baseline code commit:** `c13c734` (`versionName = "2.1.79"`, `versionCode = "179"` in `../gradle/libs.versions.toml`). `HEAD` is `835617e`.
 - **Completed:** Phase 0 (`Step 0.1`), Phase 1 (`Steps 1.1–1.3`), Phase 2 (`Steps 2.1–2.3`), Phase 3 (`Steps 3.1–3.2`), Phase 4 (`Steps 4.1–4.4`), and Phase 5 (`Steps 5.1, 5.3, 5.5`).
 - **Remaining / environment notes:**
   - `Step 5.2` (iOS compile check `compileKotlinIosSimulatorArm64 compileKotlinIosArm64`): skipped on this `macos-x86_64` host because Kotlin/Native disables iOS targets on Intel Mac (`BUG-012`). Run on an Apple Silicon Mac before release.
@@ -9,7 +9,7 @@
 - **Active blocker / handoff note:** None for code implementation. Review unstaged changes, run `Step 5.2` on arm64 Mac and `Step 5.4` manually if desired. Do **not** fix `BUG-006` (deferred by the owner).
 
 **Owner:** Luiz Valdetaro.
-**Applicable rules:** `.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
+**Applicable rules:** `../.agents/AGENTS.md` (this app) and `~/valdetaro/.agents/AGENTS.md` (workspace).
 **Path convention:** All paths in this document are relative to `~/valdetaro/FunHouse` unless prefixed with `~/`.
 
 ---
@@ -59,7 +59,7 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
 ### 1.4 Out of Scope
 - Modifying any game engine other than `:feature:funhouse-engine-kotlin` (except routing `Blackjack.kt` and `HangmanKotlin.kt` through the unified `Settings` name so they stay unified with `playerHandle`).
 - Modifying `FunHouseLegacy` or `GepettoLabs` libraries.
-- Bumping `versionCode` / `versionName` in `gradle/libs.versions.toml` (owner responsibility).
+- Bumping `versionCode` / `versionName` in `../gradle/libs.versions.toml` (owner responsibility).
 - `BUG-006` (host `restore` reverts connected players' names). Pre-existing, deferred by the owner.
 - Rejecting duplicate names at join time (`JoinRequest`). Pre-existing behavior; only the `name` command checks duplicates.
 - Translating the 12 game help files: they exist only in English (no `_de`/`_es`/`_fr`/`_it`/`_pt` copies), so workspace Rule 6 does not apply to them. Do not edit the draft copies under `.artifacts/*/drafts/`.
@@ -68,14 +68,14 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
 
 ## 2. Hard Rules & Architectural Decisions
 
-### 2.1 Hard Rules (from Workspace & Project `AGENTS.md`)
+### 2.1 Hard Rules (from Workspace & Project `../.agents/AGENTS.md`)
 - **R-1 — Strict scope:** Touch only the files listed in **§3 (File Map)**. Do not add unrequested features or refactor unrelated modules. Existing tests that are not in §3 (for example `MultiplayerHostJoinTest.kt`) are regression tests: they must pass **without edits**.
 - **R-2 — Never stage, commit, or push:** Never run `git add`, `git commit`, or `git push`. Leave all modified and new files unstaged in the working tree for owner inspection.
 - **R-3 — Logging via `GcLog` only:** Use `club.gepetto.GcLog` (`GcLog.d`, `GcLog.w`, `GcLog.e`) for all logs. Never use `println`, `android.util.Log`, or `Timber` in production or new test code.
-- **R-4 — KMP compatibility:** Keep common logic in `commonMain` free of platform-specific APIs that lack shims on `wasmJs` and `ios` (`shared/common` provides shims only where already declared).
+- **R-4 — KMP compatibility:** Keep common logic in `commonMain` free of platform-specific APIs that lack shims on `wasmJs` and `ios` (`../shared/common` provides shims only where already declared).
 - **R-5 — Testing discipline:** Use `kotlin.test` (`@Test`, `assertEquals`, `assertTrue`, `assertFalse`). Place all temporary test files inside the module's `build/testfiles/` (`~/valdetaro/.agents/AGENTS.md` Rule 15 — never at module root or inside `composeResources`). New tests use their **own subfolder** (`build/testfiles/player_name/` in the engine module, `build/testfiles/settings_sync/` in `composeApp`) and delete only that subfolder, because `MultiplayerHostJoinTest.setUp()` deletes the whole `build/testfiles/` folder. Always set `AppData.packageFolder` to that subfolder **before** any `Settings.restore()`, `save()`, engine start, or `FunHouseIntentProcessor` construction: its default is `""`, and on desktop `File("", name)` resolves to `/name`, where writes fail silently. Wrap all mutations of `AppData.packageFolder` and `currentSettings` in `try-finally` blocks (`Rule 5`). If a pre-existing test fails, assume new code caused it first (`Rule 0`).
 - **R-6 — Build verification:** Always use `./gradlew`. Compile/check Android, Desktop, Web (`wasmJs`), and iOS targets, plus `:composeApp:assembleDebug`, without running plain `./gradlew assemble` (to avoid building release variants).
-- **R-7 — Technical writing (ASD-STE100):** All user-facing help text (`.md` files, `printInstructions()`, and `.docs/HOW_IT_WORKS.md`) must follow ASD-STE100 Simplified Technical English and never use LaTeX/KaTeX syntax.
+- **R-7 — Technical writing (ASD-STE100):** All user-facing help text (`.md` files, `printInstructions()`, and `../.docs/HOW_IT_WORKS.md`) must follow ASD-STE100 Simplified Technical English and never use LaTeX/KaTeX syntax.
 - **R-8 — Preserve `FunHouseIntentProcessor` no-arg constructor:** Desktop/iOS/Web Koin (`single { FunHouseIntentProcessor() }`) and Android `ViewModelProvider` reflection require every primary-constructor parameter on `FunHouseIntentProcessor` to have a default value.
 
 ### 2.2 Architectural Decisions
@@ -100,34 +100,34 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
 
 | Path (relative to `~/valdetaro/FunHouse`) | Baseline Lines | Planned Change |
 | :--- | :---: | :--- |
-| `shared/common/src/commonMain/kotlin/models/Settings.kt` | 103 | Add `DEFAULT_SETTINGS_FILE`, `MAX_PLAYER_NAME_LENGTH`, `normalizeStoredPlayerName(...)`, `playerId` + `ensurePlayerId(...)` + `newPlayerId()`, `effectivePlayerName()`, `updatePlayerName(...)`; lenient `fromJson`; fix `restore()` to sanitize `"Unknown"`, unify `playerNickName`/`playerHandle`, and only set `currentSettings` when `filename == DEFAULT_SETTINGS_FILE`; update `save()` to only set `currentSettings = this` when `filename == DEFAULT_SETTINGS_FILE` and skip `saveTextToFile` when `!isWebTarget && AppData.packageFolder.isEmpty()`. |
-| `shared/common/src/commonMain/kotlin/jni/BaseKotlinGame.kt` | 110 | Route `greetings()` through `currentSettings.effectivePlayerName()` and `Companion.updatePlayerName(name)` through `currentSettings.updatePlayerName(name)`. |
-| `shared/common/src/commonMain/kotlin/SettingsBanner.kt` | 67 | Display `currentSettings.effectivePlayerName().ifEmpty { "Player" }` instead of raw `playerNickName`. |
-| `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/SettingsContent.kt` | 254 | Initialize `nameInput` from `currentSettings.effectivePlayerName()`; in `onValueChange`, allow input when `it.length <= MAX_PLAYER_NAME_LENGTH || it.length < nameInput.length` and call `currentSettings.updatePlayerName(it)` (keeping raw `nameInput = it` while editing so spaces can be typed naturally); display `currentSettings.effectivePlayerName().ifEmpty { "Player" }` when not editing and sync `nameInput` on `onDone` and edit start. |
-| `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` | 791 | Replace the `settings` snapshot with `init { Settings.restore() }` and a property that delegates to `currentSettings`; simplify `ToggleVoice` and `saveLastJoinAddress` (D-3, `BUG-004`). |
-| `feature/blackjack/src/commonMain/kotlin/jni/Blackjack.kt` | 304 | Check `currentSettings.effectivePlayerName().isEmpty()` on start and call `currentSettings.updatePlayerName(command)` when capturing initial player name. |
-| `feature/hangman-kotlin/src/commonMain/kotlin/jni/HangmanKotlin.kt` | 512 | Read `playerName = currentSettings.effectivePlayerName()` in `restoreStats()` and refresh `playerName = currentSettings.effectivePlayerName()` right after `updatePlayerName(playerName)` in `runGameLoop()`. |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/NetworkMessage.kt` | 56 | Add optional `updatedHandle: String? = null`, `updatedHandleType: String? = null`, `updatedHandleDescription: String? = null` to `NetworkMessage.TerminalUpdate`, and optional `playerId: String = ""` (last parameter) to `NetworkMessage.JoinRequest`. |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/models/Models.kt` | 108 | Add `var playerId: String = ""` as the last field of `PlayerInstance` (D-9). |
-| `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2307 | Add `settingsProvider` & `settingsFileName`; unify `effectivePlayerName()` reads; validate the first-start name prompt; add `syncPlayer1FromSettings()`; implement `name` + `newhandle` via `handleNameCommand(...)` (keeping current role/desc, validating input & duplicates, persisting for Host/Single-player & via `TerminalUpdate` for Joined Client, triggering `autoSave`, updating mDNS); client-side name validation; send `playerId` in `JoinRequest`; host matches returning players by ID then name (D-9/D-10); lenient save-file decoding (D-11); replace (not overload) `sendToClient`; add `NAME` to `printInstructions()`. |
-| `shared/common/src/commonMain/composeResources/files/funhouse.md` | 74 | Line 57: replace `* **newhandle** *NAME* - Change your player name.` with `* **name** *NAME* - Change your player name.` |
-| `shared/common/src/commonMain/composeResources/files/island.md` | 75 | Line 56: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/aegisquest.md` | 76 | Line 57: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/steamboat.md` | 88 | Line 67: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/pinocchio.md` | 90 | Line 69: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/peter.md` | 91 | Line 70: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/robinhood.md` | 88 | Line 67: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/winnie.md` | 88 | Line 67: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/nutcracker.md` | 92 | Line 71: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/oz.md` | 93 | Line 72: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/gulliver.md` | 101 | Line 80: same `newhandle` -> `name` help update. |
-| `shared/common/src/commonMain/composeResources/files/alice.md` | 97 | Line 76: same `newhandle` -> `name` help update. |
-| `feature/funhouse-engine-kotlin/src/commonTest/kotlin/com/funhouse/funhouse_engine/NetworkMessageCompatTest.kt` | 121 | Add wire-compatibility tests: default `TerminalUpdate` omits null `updatedHandle*` fields; enriched `TerminalUpdate` round-trips; `JoinRequest` without `playerId` omits the key and the legacy literal decodes with `playerId == ""`; `JoinRequest` with `playerId` round-trips. |
-| `feature/funhouse-engine-kotlin/src/commonTest/kotlin/com/funhouse/funhouse_engine/FunHouseEngineTest.kt` | 249 | Add `assertTrue(receivedOutput.contains("NAME"), ...)` to `testHelpCommand()` only. Leave the existing `println` lines as they are (`R-1`). |
-| `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/PlayerNameCommandTest.kt` | **New file** | Unit & integration tests (using `build/testfiles/player_name/` and `try-finally`) for `Settings` unification and player ID, single-player `name`/`newhandle`, keeping role/description, validation & duplicate rejection, save/restore persistence, host rename, client rename persisting to client `Settings`, client rejoin under the new name, rejoin after a rename made while not connected, and ID adoption for slots from old save files (§5.3). |
-| `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/PlayerNameSettingsSyncTest.kt` | **New file** | Tests that `FunHouseIntentProcessor` keeps in-game `currentSettings` name changes across `ToggleVoice` and reads voice changes made outside the processor (§5.4). Do **not** edit `MultiplayerWifiCheckTest.kt`. |
-| `.docs/HOW_IT_WORKS.md` | 254 | Document unified `playerNickName`/`playerHandle` persistence, the player ID and how the host matches returning players, and the `name` (`newhandle`) engine command in §8 / §10 / §11 (ASD-STE100). |
-| `.agents/PLAYER_NAME_COMMAND_PLAN.md` | **This file** | Living execution plan, progress log (§8), and bug tracker (§9). |
+| `../shared/common/src/commonMain/kotlin/models/Settings.kt` | 103 | Add `DEFAULT_SETTINGS_FILE`, `MAX_PLAYER_NAME_LENGTH`, `normalizeStoredPlayerName(...)`, `playerId` + `ensurePlayerId(...)` + `newPlayerId()`, `effectivePlayerName()`, `updatePlayerName(...)`; lenient `fromJson`; fix `restore()` to sanitize `"Unknown"`, unify `playerNickName`/`playerHandle`, and only set `currentSettings` when `filename == DEFAULT_SETTINGS_FILE`; update `save()` to only set `currentSettings = this` when `filename == DEFAULT_SETTINGS_FILE` and skip `saveTextToFile` when `!isWebTarget && AppData.packageFolder.isEmpty()`. |
+| `../shared/common/src/commonMain/kotlin/jni/BaseKotlinGame.kt` | 110 | Route `greetings()` through `currentSettings.effectivePlayerName()` and `Companion.updatePlayerName(name)` through `currentSettings.updatePlayerName(name)`. |
+| `../shared/common/src/commonMain/kotlin/SettingsBanner.kt` | 67 | Display `currentSettings.effectivePlayerName().ifEmpty { "Player" }` instead of raw `playerNickName`. |
+| `../composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/SettingsContent.kt` | 254 | Initialize `nameInput` from `currentSettings.effectivePlayerName()`; in `onValueChange`, allow input when `it.length <= MAX_PLAYER_NAME_LENGTH || it.length < nameInput.length` and call `currentSettings.updatePlayerName(it)` (keeping raw `nameInput = it` while editing so spaces can be typed naturally); display `currentSettings.effectivePlayerName().ifEmpty { "Player" }` when not editing and sync `nameInput` on `onDone` and edit start. |
+| `../composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` | 791 | Replace the `settings` snapshot with `init { Settings.restore() }` and a property that delegates to `currentSettings`; simplify `ToggleVoice` and `saveLastJoinAddress` (D-3, `BUG-004`). |
+| `../feature/blackjack/src/commonMain/kotlin/jni/Blackjack.kt` | 304 | Check `currentSettings.effectivePlayerName().isEmpty()` on start and call `currentSettings.updatePlayerName(command)` when capturing initial player name. |
+| `../feature/hangman-kotlin/src/commonMain/kotlin/jni/HangmanKotlin.kt` | 512 | Read `playerName = currentSettings.effectivePlayerName()` in `restoreStats()` and refresh `playerName = currentSettings.effectivePlayerName()` right after `updatePlayerName(playerName)` in `runGameLoop()`. |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/NetworkMessage.kt` | 56 | Add optional `updatedHandle: String? = null`, `updatedHandleType: String? = null`, `updatedHandleDescription: String? = null` to `NetworkMessage.TerminalUpdate`, and optional `playerId: String = ""` (last parameter) to `NetworkMessage.JoinRequest`. |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/models/Models.kt` | 108 | Add `var playerId: String = ""` as the last field of `PlayerInstance` (D-9). |
+| `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt` | 2307 | Add `settingsProvider` & `settingsFileName`; unify `effectivePlayerName()` reads; validate the first-start name prompt; add `syncPlayer1FromSettings()`; implement `name` + `newhandle` via `handleNameCommand(...)` (keeping current role/desc, validating input & duplicates, persisting for Host/Single-player & via `TerminalUpdate` for Joined Client, triggering `autoSave`, updating mDNS); client-side name validation; send `playerId` in `JoinRequest`; host matches returning players by ID then name (D-9/D-10); lenient save-file decoding (D-11); replace (not overload) `sendToClient`; add `NAME` to `printInstructions()`. |
+| `../shared/common/src/commonMain/composeResources/files/funhouse.md` | 74 | Line 57: replace `* **newhandle** *NAME* - Change your player name.` with `* **name** *NAME* - Change your player name.` |
+| `../shared/common/src/commonMain/composeResources/files/island.md` | 75 | Line 56: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/aegisquest.md` | 76 | Line 57: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/steamboat.md` | 88 | Line 67: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/pinocchio.md` | 90 | Line 69: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/peter.md` | 91 | Line 70: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/robinhood.md` | 88 | Line 67: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/winnie.md` | 88 | Line 67: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/nutcracker.md` | 92 | Line 71: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/oz.md` | 93 | Line 72: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/gulliver.md` | 101 | Line 80: same `newhandle` -> `name` help update. |
+| `../shared/common/src/commonMain/composeResources/files/alice.md` | 97 | Line 76: same `newhandle` -> `name` help update. |
+| `../feature/funhouse-engine-kotlin/src/commonTest/kotlin/com/funhouse/funhouse_engine/NetworkMessageCompatTest.kt` | 121 | Add wire-compatibility tests: default `TerminalUpdate` omits null `updatedHandle*` fields; enriched `TerminalUpdate` round-trips; `JoinRequest` without `playerId` omits the key and the legacy literal decodes with `playerId == ""`; `JoinRequest` with `playerId` round-trips. |
+| `../feature/funhouse-engine-kotlin/src/commonTest/kotlin/com/funhouse/funhouse_engine/FunHouseEngineTest.kt` | 249 | Add `assertTrue(receivedOutput.contains("NAME"), ...)` to `testHelpCommand()` only. Leave the existing `println` lines as they are (`R-1`). |
+| `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/PlayerNameCommandTest.kt` | **New file** | Unit & integration tests (using `build/testfiles/player_name/` and `try-finally`) for `Settings` unification and player ID, single-player `name`/`newhandle`, keeping role/description, validation & duplicate rejection, save/restore persistence, host rename, client rename persisting to client `Settings`, client rejoin under the new name, rejoin after a rename made while not connected, and ID adoption for slots from old save files (§5.3). |
+| `../composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/PlayerNameSettingsSyncTest.kt` | **New file** | Tests that `FunHouseIntentProcessor` keeps in-game `currentSettings` name changes across `ToggleVoice` and reads voice changes made outside the processor (§5.4). Do **not** edit `MultiplayerWifiCheckTest.kt`. |
+| `../.docs/HOW_IT_WORKS.md` | 254 | Document unified `playerNickName`/`playerHandle` persistence, the player ID and how the host matches returning players, and the `name` (`newhandle`) engine command in §8 / §10 / §11 (ASD-STE100). |
+| `PLAYER_NAME_COMMAND_PLAN.md` | **This file** | Living execution plan, progress log (§8), and bug tracker (§9). |
 
 ---
 
@@ -135,7 +135,7 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
 
 ### 4.1 Unified Player Name in `Settings.kt`, `BaseKotlinGame.kt`, `SettingsBanner.kt`, `SettingsContent.kt`, `Blackjack.kt`, `HangmanKotlin.kt`, and `FunHouseIntentProcessor.kt`
 
-#### A. `shared/common/src/commonMain/kotlin/models/Settings.kt`
+#### A. `../shared/common/src/commonMain/kotlin/models/Settings.kt`
 1. Define constants, name normalizer, and a lenient reader at the bottom of the file alongside `WALLET_KEY`:
    ```kotlin
    const val DEFAULT_SETTINGS_FILE = "settingsSaved.json"
@@ -224,7 +224,7 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
    ```
    *(Note: `ensurePlayerId` saves the file only the first time, when the ID is created. Skipping `saveTextToFile` when `!isWebTarget && AppData.packageFolder.isEmpty()` avoids writing `/settingsSaved.json` at the OS root in unit tests that do not initialize `AppData.packageFolder`, while Web (`isWebTarget == true`, `localStorage`) and all real app targets still persist normally (`BUG-010`).)*
 
-#### B. `shared/common/src/commonMain/kotlin/jni/BaseKotlinGame.kt`
+#### B. `../shared/common/src/commonMain/kotlin/jni/BaseKotlinGame.kt`
 - In `greetings()` (lines 52–53):
   ```kotlin
   val name = currentSettings.effectivePlayerName()
@@ -238,13 +238,13 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
   }
   ```
 
-#### C. `shared/common/src/commonMain/kotlin/SettingsBanner.kt`
+#### C. `../shared/common/src/commonMain/kotlin/SettingsBanner.kt`
 - Line 40:
   ```kotlin
   Text(text = currentSettings.effectivePlayerName().ifEmpty { "Player" }, fontSize = 24.sp)
   ```
 
-#### D. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/SettingsContent.kt`
+#### D. `../composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/main/SettingsContent.kt`
 - Add `import com.funhouse.shared.common.models.MAX_PLAYER_NAME_LENGTH`.
 - Line 56:
   ```kotlin
@@ -283,13 +283,13 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
   ```
   *(Note: Keeping `nameInput = it` untrimmed while editing lets the user type spaces between words naturally, while rendering `currentSettings.effectivePlayerName().ifEmpty { "Player" }` when not editing prevents whitespace-only input from rendering as blank invisible spaces, and `it.length < nameInput.length` ensures Backspace works even if `nameInput` ever exceeded the limit.)*
 
-#### E. `feature/blackjack/src/commonMain/kotlin/jni/Blackjack.kt` & `feature/hangman-kotlin/src/commonMain/kotlin/jni/HangmanKotlin.kt`
+#### E. `../feature/blackjack/src/commonMain/kotlin/jni/Blackjack.kt` & `feature/hangman-kotlin/src/commonMain/kotlin/jni/HangmanKotlin.kt`
 - In `Blackjack.kt` line 39: `if (currentSettings.effectivePlayerName().isEmpty())`
 - In `Blackjack.kt` lines 58–59: replace `currentSettings.playerNickName = command; currentSettings.save()` with `currentSettings.updatePlayerName(command)` (normalizes and caps at `MAX_PLAYER_NAME_LENGTH`).
 - In `HangmanKotlin.kt` line 112: `playerName = currentSettings.effectivePlayerName()`.
 - In `HangmanKotlin.kt` lines 225–227: after `updatePlayerName(playerName)`, add `playerName = currentSettings.effectivePlayerName()` so the in-memory `playerName` printed by `printScore()` reflects normalization and the 24-character cap during the current session.
 
-#### F. `composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` (`BUG-004`, D-3)
+#### F. `../composeApp/src/commonMain/kotlin/com/gepetto/funhouse/intentprocessors/FunHouseIntentProcessor.kt` (`BUG-004`, D-3)
 - Line 48: replace `var settings = Settings.restore()` with (same position in the class, so it runs before the `init { getGamesList() }` block):
   ```kotlin
   init {
@@ -327,7 +327,7 @@ Players in the 12 FunHouse engine games (*FunHouse*, *Island*, *Space Station Ae
 
 ### 4.2 Wire Protocol Extension in `NetworkMessage.kt`
 
-In `feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/NetworkMessage.kt`, update `TerminalUpdate` (line 36):
+In `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/NetworkMessage.kt`, update `TerminalUpdate` (line 36):
 
 ```kotlin
     @Serializable
@@ -364,7 +364,7 @@ And add `playerId` as the **last** parameter of `JoinRequest` (line 12):
 
 ### 4.3 Engine Implementation in `GengameKotlin.kt`
 
-In `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt`:
+In `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt`:
 
 #### 1. Constants & Testable Settings Hooks
 - Import `com.funhouse.shared.common.models.MAX_PLAYER_NAME_LENGTH` (defined in `Settings.kt`, §4.1.A). Do **not** define a second constant in the engine.
@@ -823,9 +823,9 @@ In `GengameKotlin.printInstructions()` (lines 1111–1126):
 
 ---
 
-### 4.4 Help Markdown Files (All 12 Games) & `.docs/HOW_IT_WORKS.md`
+### 4.4 Help Markdown Files (All 12 Games) & `../.docs/HOW_IT_WORKS.md`
 
-1. In all 12 files under `shared/common/src/commonMain/composeResources/files/`:
+1. In all 12 files under `../shared/common/src/commonMain/composeResources/files`:
    - `funhouse.md` (line 57)
    - `island.md` (line 56)
    - `aegisquest.md` (line 57)
@@ -848,7 +848,7 @@ In `GengameKotlin.printInstructions()` (lines 1111–1126):
    * **name** *NAME* - Change your player name.
    ```
 
-2. In `.docs/HOW_IT_WORKS.md`:
+2. In `../.docs/HOW_IT_WORKS.md`:
    - In **§8 (Multiplayer)**, note that `name <new_name>` (alias `newhandle`) changes a player's name while keeping their current character role/description, broadcasts the change to players in the same room, and persists permanently to each device's `settingsSaved.json` (via optional `updatedHandle*` fields on `TerminalUpdate` for joined clients). Also note that each device has a permanent `playerId`, sent in `JoinRequest` (optional field), and that the host matches returning players by ID first and by name for slots without an ID.
    - In **§10 (Persistence and settings)**, note that `Settings.playerNickName` and `Settings.playerHandle` are unified via `Settings.updatePlayerName` / `effectivePlayerName`, that `Settings.playerId` is created once by `restore()`, and that `Settings` and save files are read with `ignoreUnknownKeys = true`.
    - In **§11 (Testing)**, list `PlayerNameCommandTest` and `PlayerNameSettingsSyncTest`.
@@ -969,7 +969,7 @@ Work sequentially from the first unchecked item. Mark `- [x]` only after its ver
 
 ### Phase 1: Unified `Settings` Model & App Shell Integration
 - [x] **Step 1.1 — Update `Settings.kt`:**
-  - Implement `DEFAULT_SETTINGS_FILE`, `MAX_PLAYER_NAME_LENGTH`, `SettingsJson` (lenient `fromJson`), `normalizeStoredPlayerName(...)`, `playerId` + `newPlayerId()` + `ensurePlayerId(...)`, `effectivePlayerName()`, `updatePlayerName(...)`, and updated `restore()` / `save()` (including the `isWebTarget || AppData.packageFolder.isNotEmpty()` write guard) in `shared/common/src/commonMain/kotlin/models/Settings.kt` per **§4.1.A**.
+  - Implement `DEFAULT_SETTINGS_FILE`, `MAX_PLAYER_NAME_LENGTH`, `SettingsJson` (lenient `fromJson`), `normalizeStoredPlayerName(...)`, `playerId` + `newPlayerId()` + `ensurePlayerId(...)`, `effectivePlayerName()`, `updatePlayerName(...)`, and updated `restore()` / `save()` (including the `isWebTarget || AppData.packageFolder.isNotEmpty()` write guard) in `../shared/common/src/commonMain/kotlin/models/Settings.kt` per **§4.1.A**.
 - [x] **Step 1.2 — Update `BaseKotlinGame.kt`, `SettingsBanner.kt`, `SettingsContent.kt`, `Blackjack.kt`, `HangmanKotlin.kt`, and `FunHouseIntentProcessor.kt`:**
   - Apply the exact edits in **§4.1.B–F**.
 - [x] **Step 1.3 — Compile check for Phase 1:**
@@ -977,8 +977,8 @@ Work sequentially from the first unchecked item. Mark `- [x]` only after its ver
 
 ### Phase 2: Wire Protocol & FunHouse Engine (`name` / `newhandle`)
 - [x] **Step 2.1 — Extend `NetworkMessage` and `PlayerInstance`:**
-  - Add optional `updatedHandle`, `updatedHandleType`, and `updatedHandleDescription` defaulted to `null` to `TerminalUpdate`, and `playerId: String = ""` as the last parameter of `JoinRequest`, in `feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/NetworkMessage.kt` per **§4.2**.
-  - Add `var playerId: String = ""` as the last field of `PlayerInstance` in `feature/funhouse-engine-kotlin/src/commonMain/kotlin/models/Models.kt` (D-9).
+  - Add optional `updatedHandle`, `updatedHandleType`, and `updatedHandleDescription` defaulted to `null` to `TerminalUpdate`, and `playerId: String = ""` as the last parameter of `JoinRequest`, in `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/com/funhouse/feature/funhouseenginekotlin/net/NetworkMessage.kt` per **§4.2**.
+  - Add `var playerId: String = ""` as the last field of `PlayerInstance` in `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/models/Models.kt` (D-9).
 - [x] **Step 2.2 — Update `GengameKotlin.kt`:**
   - Implement (importing `MAX_PLAYER_NAME_LENGTH` from `Settings.kt`) `parseNameCommand`, `sanitizePlayerNameInput`, `settingsProvider`/`settingsFileName`, the validated first-start prompt, `syncPlayer1FromSettings()`, lenient save-file decoding, the replaced `sendToClient`, client-side validation in `sendCommand`, `playerId` in `JoinRequest`, `TerminalUpdate` persistence in `startClient`, `handleNameCommand(...)` (keeping current role/description, duplicate check, room notification, `autoSave`, mDNS re-registration), host matching by player ID then name, and `NAME` in `printInstructions()` per **§4.3**.
 - [x] **Step 2.3 — Compile check for Phase 2:**
@@ -988,16 +988,16 @@ Work sequentially from the first unchecked item. Mark `- [x]` only after its ver
 - [x] **Step 3.1 — Update all 12 game `.md` help files:**
   - Replace `* **newhandle** *NAME* - Change your player name.` with `* **name** *NAME* - Change your player name.` in `funhouse.md`, `island.md`, `aegisquest.md`, `steamboat.md`, `pinocchio.md`, `peter.md`, `robinhood.md`, `winnie.md`, `nutcracker.md`, `oz.md`, `gulliver.md`, and `alice.md` per **§4.4.1**.
   - Verify with `grep -rn "newhandle" shared/common/src/commonMain/composeResources/files/*.md` that 0 occurrences remain.
-- [x] **Step 3.2 — Update `.docs/HOW_IT_WORKS.md`:**
-  - Document the `name` (`newhandle`) command, client wire persistence, unified `Settings` fields, permanent `playerId` & host returning-player matching, lenient JSON reading, and new test suites in `.docs/HOW_IT_WORKS.md` per **§4.4.2** (ASD-STE100, no LaTeX/KaTeX).
+- [x] **Step 3.2 — Update `../.docs/HOW_IT_WORKS.md`:**
+  - Document the `name` (`newhandle`) command, client wire persistence, unified `Settings` fields, permanent `playerId` & host returning-player matching, lenient JSON reading, and new test suites in `../.docs/HOW_IT_WORKS.md` per **§4.4.2** (ASD-STE100, no LaTeX/KaTeX).
 
 ### Phase 4: Automated Unit & Integration Tests
 - [x] **Step 4.1 — Update `NetworkMessageCompatTest.kt` and `FunHouseEngineTest.kt`:**
   - Add the 4 wire-compatibility tests in `NetworkMessageCompatTest.kt` (**§5.1**) and `NAME` assertion in `FunHouseEngineTest.testHelpCommand` (**§5.2**).
 - [x] **Step 4.2 — Create `PlayerNameCommandTest.kt`:**
-  - Write all 12 tests in `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/PlayerNameCommandTest.kt` (**§5.3**).
+  - Write all 12 tests in `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/PlayerNameCommandTest.kt` (**§5.3**).
 - [x] **Step 4.3 — Create `PlayerNameSettingsSyncTest.kt`:**
-  - Write `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/PlayerNameSettingsSyncTest.kt` (**§5.4**).
+  - Write `../composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/intentprocessors/PlayerNameSettingsSyncTest.kt` (**§5.4**).
 - [x] **Step 4.4 — Run test suites & verify clean test artifacts:**
   - Ran `./gradlew :feature:funhouse-engine-kotlin:desktopTest :feature:wander-engine-kotlin:desktopTest` — `PlayerNameCommandTest` (12/12), `MultiplayerHostJoinTest`, `NetworkMessageCompatTest`, and `FunHouseEngineTest` all passed; 8 pre-existing baseline failures in unrelated game CSV/save-path tests (`BUG-011`).
   - Ran `./gradlew :composeApp:desktopTest --tests "com.gepetto.funhouse.intentprocessors.*"` — PASSED (`PlayerNameSettingsSyncTest` and `MultiplayerWifiCheckTest`).
@@ -1020,7 +1020,7 @@ Work sequentially from the first unchecked item. Mark `- [x]` only after its ver
 - [x] **Step 5.5 — Final repository hygiene & Status header update:**
   - Run `git status --short` and `git diff --cached --name-only` in `~/valdetaro/FunHouse`:
     - Confirm `git diff --cached --name-only` is **empty** (nothing staged, `R-2`).
-    - Confirm only files from **§3 (File Map)** appear in `git status --short` (no leftover temporary files outside `build/`).
+    - Confirm only files from **§3 (File Map)** appear in `git status --short` (no leftover temporary files outside `../build`).
   - Update the **Status** header at line 3 and append the final completion entry in **§8 (Change & Progress Log)**.
 
 ---
@@ -1078,7 +1078,7 @@ Log **every** bug, test failure, or platform quirk discovered before or during e
 | **BUG-002** | Pre-Execution Audit | When a player **joins** a multiplayer game (`isClient == true`) and changes their name, their local app Settings (`settingsSaved.json`) are never updated, and disconnecting/rejoining fails to reclaim their player slot. | `sendCommand` sends `SubmitCommand` to the Host where `playerIndex != 1`; Host skips `settings.save()` and sends plain `TerminalUpdate` text back without notifying the client device to persist the new name. | Add optional `updatedHandle*` fields to `NetworkMessage.TerminalUpdate` (wire-compatible via `NetJson` `ignoreUnknownKeys = true`) and persist on the client upon confirmation (**§4.2–4.3**, Phase 2). | `NetworkMessage.kt`, `GengameKotlin.kt` | Planned (Phase 2) |
 | **BUG-003** | Pre-Execution Audit | Single-player `autoRestore` and manual `restore` revert `players[1].handle` to old `.sav.json` values; `Player 1` lacks `gender`/`description`/`infoGiven` in `getPlayer()` (appearing as an unnamed tattooed individual to other players); and renaming skips `autoSave`. | `getPlayer()` leaves `gender`/`description`/`infoGiven` at defaults, `restoreGame()` replaces `players[1]` from `.sav.json` without re-applying `currentSettings`, and the rename branch `continue`s before the `autoSave` check. | Add `syncPlayer1FromSettings()` called at init and after `restoreGame()`/`restoreLegacyGame()`, populate `infoGiven = 1`, and run `saveGame(silent = true)` when `autoSave == 1` after rename (**§4.3**, Phase 2). | `GengameKotlin.kt` | Planned (Phase 2) |
 | **BUG-004** | Pre-Execution Audit (corrected Rev 2) | Toggling Voice (`FunHouseAction.ToggleVoice`) after changing the player name wipes out the new name (and any wallet change) in `currentSettings` and `settingsSaved.json`. The processor's `settings.usingVoice` goes stale when voice is toggled in `SettingsBanner`/`SettingsContent`. | `FunHouseIntentProcessor` holds `var settings = Settings.restore()` snapshotted at startup; `ToggleVoice` calls `settings = settings.copy(...); settings.save()`, making the stale snapshot the new `currentSettings`, then replaces `currentSettings` with a copy (line 555). (`saveLastJoinAddress` is **not** a cause.) | Replace the snapshot with a property that delegates to `currentSettings`; `ToggleVoice` mutates and saves `currentSettings` (**§4.1.F**, D-3, Phase 1). | `FunHouseIntentProcessor.kt` | Planned (Phase 1) |
-| **BUG-005** | Pre-Execution Audit | Running `:composeApp:desktopTest` unfiltered fails in `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` (`Expected website/version.json to exist`). | Pre-existing repo state: `website/` contains `versions.json` (plural), not `version.json` (also documented in `.artifacts/MULTIPLAYER_WIFI_CHECK_PLAN.md` `BUG-006`). Unrelated to player name changes (`R-1`). | Do not touch `DesktopUpdaterTest.kt` or `website/versions.json` (`R-1`). Run intent-processor tests via `--tests "com.gepetto.funhouse.intentprocessors.*"`, or note pre-existing failure if full `:composeApp:desktopTest` is run. | `composeApp/src/desktopTest/.../DesktopUpdaterTest.kt`, `website/versions.json` | Open (Pre-existing, out of scope) |
+| **BUG-005** | Pre-Execution Audit | Running `:composeApp:desktopTest` unfiltered fails in `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` (`Expected website/version.json to exist`). | Pre-existing repo state: `../website` contains `versions.json` (plural), not `version.json` (also documented in `.artifacts/MULTIPLAYER_WIFI_CHECK_PLAN.md` `BUG-006`). Unrelated to player name changes (`R-1`). | Do not touch `DesktopUpdaterTest.kt` or `../website/versions.json` (`R-1`). Run intent-processor tests via `--tests "com.gepetto.funhouse.intentprocessors.*"`, or note pre-existing failure if full `:composeApp:desktopTest` is run. | `composeApp/src/desktopTest/.../DesktopUpdaterTest.kt`, `../website/versions.json` | Open (Pre-existing, out of scope) |
 | **BUG-006** | Rev 2 Review | After a joined player renames, a host `restore` (or auto-restore from an older save) brings back the old name in that player's slot while the player is still connected; the player's device keeps the new name. | `restoreGame()` clears `players` and reloads every slot from the save file; live slots are re-added only if absent from the file. | **Deferred by the owner — do not fix in this plan.** Pre-existing. `syncPlayer1FromSettings()` covers only Player 1. The player ID (D-9) still lets the player reclaim the slot on the next rejoin (the host renames the slot then). | `GengameKotlin.kt` (`restoreGame`) | Open (Deferred) |
 | **BUG-007** | Rev 2 Review | Names of any length enter through the engine's first-start prompt, the Profile text field, Blackjack, and Hangman, bypassing the 24-character limit (UI banner width, mDNS service name <= 63 bytes). | No shared limit; only the `name` command validates. | `MAX_PLAYER_NAME_LENGTH` in `Settings.kt`; validate the first-start prompt with `sanitizePlayerNameInput`; cap the Profile field; `updatePlayerName` caps as a safety net (**§4.1.A, §4.1.D, §4.3.2**). | `Settings.kt`, `SettingsContent.kt`, `GengameKotlin.kt` | Planned (Phase 1 & 2) |
 | **BUG-008** | Rev 2 Review | A player who renames while not connected (or whose host restarts from a save made before an in-game rename) gets a new empty slot on rejoin; the old slot with position, points, and carried objects stays "Sleeping". | The host matches returning players only by `handle == pHandle` (line 750). | Permanent `playerId` in `Settings`, `JoinRequest`, and `PlayerInstance`; host matches by ID, then by name for slots without an ID; adopts the ID on first rejoin (**§4.3.5**, D-9, D-10). | `Settings.kt`, `NetworkMessage.kt`, `Models.kt`, `GengameKotlin.kt` | Planned (Phase 1 & 2) |
