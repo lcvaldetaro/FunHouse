@@ -7,10 +7,10 @@ Not released yet
 ## iOS Mobile Testing
 182
 ## Desktop Mac Intel
-181
+182
 ## Desktop Mac Apple Silicon
 182
 ## Desktop Windows
-181
+182
 ## Web
 182
