@@ -53,10 +53,10 @@ Read `~/valdetaro/.agents/AGENTS.md`, `~/valdetaro/FunHouse/.agents/AGENTS.md`, 
    - Whenever you encounter **any** build error, test failure, QR decoding failure, layout overlap, Kotlin/Compose compiler issue, or unexpected behavior, assign the next `FH-QR-xx` ID and record symptom, root cause, and resolution in **§9 (Bug Register)** **immediately** so another agent never repeats a dead end.
 
 4. **R-4 — TEST FAILURE ASSUMPTION.**
-   - Per `AGENTS.md` Rules 0 and 15, if any existing test breaks, assume your new code broke it. Do not modify pre-existing tests unless you are 100% certain the test itself was wrong and document why in §9.
+   - Per `../.agents/AGENTS.md` Rules 0 and 15, if any existing test breaks, assume your new code broke it. Do not modify pre-existing tests unless you are 100% certain the test itself was wrong and document why in §9.
 
 5. **R-5 — AVOID BARE `./gradlew assemble` ON APPS & SERIALIZE iOS BUILDS.**
-   - Per `AGENTS.md` Rule 9, assemble/compile all targets using explicit debug/compile tasks (see §6) rather than bare `./gradlew assemble` so signed release bundles/installers are not unnecessarily built.
+   - Per `../.agents/AGENTS.md` Rule 9, assemble/compile all targets using explicit debug/compile tasks (see §6) rather than bare `./gradlew assemble` so signed release bundles/installers are not unnecessarily built.
    - Never run two Kotlin/Native iOS tasks (`compileKotlinIos*`, `linkDebugFrameworkIos*`, `iosSimulatorArm64Test`) concurrently across projects (`~/.konan` cache contention).
 
 6. **R-6 — LOGGING & MULTIPLATFORM STANDARDS.**
@@ -90,7 +90,7 @@ Currently in `GepettoLabs/gepetto-utils`:
 - `desktopMain/.../Actuals.desktop.kt` (lines 9–22, KDoc + function): **empty `Box(modifier)` stub**.
 - `iosMain/.../Actuals.ios.kt` (lines 19–22): **empty `Box(modifier)` stub**.
 - `wasmJsMain/.../WasmJsActuals.kt` (lines 26–38, KDoc + function): **empty `Box(modifier)` stub**.
-- `README.md` (public): line 733 says `QrCodeView` is "Android only"; the platform table (lines 45–56) has no `QrCodeView` row.
+- `../README.md` (public): line 733 says `QrCodeView` is "Android only"; the platform table (lines 45–56) has no `QrCodeView` row.
 
 Current callers outside the library (must keep compiling unchanged; both only pass `data` and `Modifier.size(...)`):
 - `LapCounter/LapCounter/composeApp/src/commonMain/kotlin/com/valdetaro/launcher/destination/TvInfoDestination.kt` (lines 97, 107)
@@ -109,10 +109,10 @@ In `FunHouse/shared/common/src/commonMain/kotlin/com/funhouse/shared/common/netw
 - `parseLinkParameters(search, hash)` accepts `#ip=192.168.1.50&port=8082`.
 - `validatePort` enforces 1–5 ASCII digits (`1..65535`). A trailing `/` would cause `validatePort` to return `null`.
 - All multiplayer games in FunHouse use `GengameKotlin` and are rendered by `TextGamePlay` (both `FunHouseState.TextGamePlay` and `FunHouseState.NativeTextGamePlay` pass `networkStatus` into `TextGamePlay` in `MainContent.kt`).
-- In `feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt`, line 835 sets `val displayAddress = lan.firstOrNull() ?: "127.0.0.1"` (`lan` = `getLanIpv4Addresses()`, IPv4 only). `NetworkStatus.Hosting(displayAddress, networkPort, onlineCount())` is emitted at line 859 (server started) and again at lines 983 and 1050 (player count changes). `networkPort` = listening port (default `DEFAULT_GAME_PORT = 8082`).
-- `NetworkStatus` is defined in `shared/common/src/commonMain/kotlin/models/Multiplayer.kt` (package `com.funhouse.shared.common.models`): `data class Hosting(val address: String, val port: Int, val playerCount: Int)`.
+- In `../feature/funhouse-engine-kotlin/src/commonMain/kotlin/jni/GengameKotlin.kt`, line 835 sets `val displayAddress = lan.firstOrNull() ?: "127.0.0.1"` (`lan` = `getLanIpv4Addresses()`, IPv4 only). `NetworkStatus.Hosting(displayAddress, networkPort, onlineCount())` is emitted at line 859 (server started) and again at lines 983 and 1050 (player count changes). `networkPort` = listening port (default `DEFAULT_GAME_PORT = 8082`).
+- `NetworkStatus` is defined in `../shared/common/src/commonMain/kotlin/models/Multiplayer.kt` (package `com.funhouse.shared.common.models`): `data class Hosting(val address: String, val port: Int, val playerCount: Int)`.
 - `WebConnectionParser` accepts only IPv4, `localhost`, and `*.local` hosts. The host address is always IPv4, so the join URL always parses.
-- Existing parser tests live in `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/network/WebConnectionParserTest.kt` (`shared/common` has **no** test source set).
+- Existing parser tests live in `../composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/network/WebConnectionParserTest.kt` (`shared/common` has **no** test source set).
 
 ### 2.4 Why the Join URL Uses `http://`
 - Checked 2026-12-21: `http://gepetto.club/games/funhouse.html` answers `200 OK` (`Tiny Web Server 604`); `https://gepetto.club/...` does not answer.
@@ -256,7 +256,7 @@ Create `GepettoLabs/gepetto-utils/gepetto-utils/src/commonMain/kotlin/club/gepet
 
 ### 3.4 Mandatory Scannability Verification Test in `gepetto-utils`
 This is **critical**: do not trust a hand-written QR encoder on visual inspection alone!
-- **Dependency:** Kotlin Multiplatform has no `testImplementation`. In `GepettoLabs/gepetto-utils/gepetto-utils/build.gradle.kts`, add `implementation(libs.zxing.core)` inside the **existing** `val desktopTest by getting { dependencies { ... } }` block. The catalog entry `zxing-core` (`com.google.zxing:core:3.5.4`) already exists in `gradle/libs.versions.toml`.
+- **Dependency:** Kotlin Multiplatform has no `testImplementation`. In `GepettoLabs/gepetto-utils/gepetto-utils/build.gradle.kts`, add `implementation(libs.zxing.core)` inside the **existing** `val desktopTest by getting { dependencies { ... } }` block. The catalog entry `zxing-core` (`com.google.zxing:core:3.5.4`) already exists in `../gradle/libs.versions.toml`.
 - **File:** `GepettoLabs/gepetto-utils/gepetto-utils/src/desktopTest/kotlin/club/gepetto/composeutils/qrcode/QrCodeEncoderZxingRoundTripTest.kt`.
 - **How to decode** (two paths, both required):
   1. **Exact grid:** copy the `QrCodeMatrix` into a ZXing `BitMatrix(size)` (`set(x, y)` for dark modules) and call `com.google.zxing.qrcode.decoder.Decoder().decode(bitMatrix, hints)` **and also** `Decoder().decode(bitMatrix, null)` (zero hints, verifying real-world camera/ZXing scanners that do not pass `CHARACTER_SET`).
@@ -297,7 +297,7 @@ Write in ASD-STE100 Simplified Technical English. No FunHouse details (public re
   - `gepettoUtilsVersion = "2.1.8"` → `gepettoUtilsVersion = "2.1.9"`
 - Note: `FunHouse/settings.gradle.kts` already has `mavenLocal()` first in `dependencyResolutionManagement.repositories`, so `2.1.9` resolves immediately from `~/.m2`.
 
-### 4.2 Host Join URL Helper (`shared/common`)
+### 4.2 Host Join URL Helper (`../shared/common`)
 Create `FunHouse/shared/common/src/commonMain/kotlin/com/funhouse/shared/common/network/MultiplayerInviteUrl.kt`:
 
 ```kotlin
@@ -332,7 +332,7 @@ object MultiplayerInviteUrl {
 - Must round-trip cleanly with `WebConnectionParser.parseLinkParameters(null, url.substringAfter('#'))`.
 
 ### 4.3 Black-on-White 21×21 QR FAB Icon & Button (`HostQrCodeFab` & `HostQrCodeDialog`)
-Create `FunHouse/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/game/HostQrCodeDialog.kt` (package `com.gepetto.funhouse.ui.game`). String resources come from `shared/common`: `import com.funhouse.shared.common.generated.resources.Res` plus the individual `mp_qr_*` keys (same style as `ui/main/NoWifiDialog.kt`). It contains:
+Create `FunHouse/composeApp/src/commonMain/kotlin/com/gepetto/funhouse/ui/game/HostQrCodeDialog.kt` (package `com.gepetto.funhouse.ui.game`). String resources come from `../shared/common`: `import com.funhouse.shared.common.generated.resources.Res` plus the individual `mp_qr_*` keys (same style as `ui/main/NoWifiDialog.kt`). It contains:
 
 1. **`HostQrCodeFab(onClick: () -> Unit, modifier: Modifier = Modifier)`:**
    - Uses a `FloatingActionButton` with explicit `Modifier.size(56.dp)` (standard square FAB touch target) and:
@@ -439,15 +439,15 @@ Add these 5 string resources to all 6 `strings.xml` files under `FunHouse/shared
    - `commonTest/kotlin/club/gepetto/composeutils/qrcode/QrCodeEncoderCommonTest.kt` (new folder): see §3.4.
    - `desktopTest/kotlin/club/gepetto/composeutils/qrcode/QrCodeEncoderZxingRoundTripTest.kt` (`implementation(libs.zxing.core)` in `desktopTest`): see §3.4 — exact-grid `Decoder` path and `QRCodeReader` image path, tested both with `CHARACTER_SET = "UTF-8"` hints and with `null` hints.
 2. **`FunHouse`**:
-   - Update `feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/MultiplayerStringsTest.kt` (`expectedStringKeys` + 5 new `mp_qr_*` keys; see §5).
-   - Add `composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/network/MultiplayerInviteUrlTest.kt` (package `com.gepetto.funhouse.network`, same as `WebConnectionParserTest.kt`):
+   - Update `../feature/funhouse-engine-kotlin/src/desktopTest/kotlin/com/funhouse/funhouse_engine/MultiplayerStringsTest.kt` (`expectedStringKeys` + 5 new `mp_qr_*` keys; see §5).
+   - Add `../composeApp/src/desktopTest/kotlin/com/gepetto/funhouse/network/MultiplayerInviteUrlTest.kt` (package `com.gepetto.funhouse.network`, same as `WebConnectionParserTest.kt`):
      - Verifies `MultiplayerInviteUrl.buildJoinUrl("192.168.1.50", 8082)` equals `"http://gepetto.club/games/funhouse.html#ip=192.168.1.50&port=8082"` (and has no trailing `/`).
      - Verifies round-trip through `WebConnectionParser.parseLinkParameters(null, "#" + url.substringAfter("#"))` recovers exact `ip` and `port`.
      - Verifies whitespace trimming on address and non-default ports.
      - Verifies `isShareableHostAddress`: `true` for `"192.168.1.50"`, `"10.0.0.2"`, `"my-macbook.local"`; `false` for `""`, `"  "`, `"127.0.0.1"`, `"127.1.2.3"`, `"localhost"`, `"0.0.0.0"`.
-     - Verifies all 5 `Res.string.mp_qr_*` resources load via `org.jetbrains.compose.resources.getString(...)` across all 6 locales (`en`, `de`, `es`, `fr`, `it`, `pt`) as non-blank strings with `assertFalse(text.contains("%"))`, restoring `Locale.getDefault()` in a `try-finally` block (matching `MultiplayerWifiCheckTest.kt` lines 155–182, per `AGENTS.md` Rules 5 & 6).
+     - Verifies all 5 `Res.string.mp_qr_*` resources load via `org.jetbrains.compose.resources.getString(...)` across all 6 locales (`en`, `de`, `es`, `fr`, `it`, `pt`) as non-blank strings with `assertFalse(text.contains("%"))`, restoring `Locale.getDefault()` in a `try-finally` block (matching `MultiplayerWifiCheckTest.kt` lines 155–182, per `../.agents/AGENTS.md` Rules 5 & 6).
 
-### 6.2 Build & Test Commands (Per `AGENTS.md` Rule 9)
+### 6.2 Build & Test Commands (Per `../.agents/AGENTS.md` Rule 9)
 Because `GepettoLabs/gepetto-utils` is modified, **all targets** of `gepetto-utils`, `FunHouse`, `LapCounter/LapCounter`, `LapCounter/RaceDirector`, `ToyCollection`, and `qrcodescanner` must be verified (never bare `./gradlew assemble` on apps; serialize iOS tasks).
 
 1. **`GepettoLabs/gepetto-utils`**:
@@ -503,7 +503,7 @@ Because `GepettoLabs/gepetto-utils` is modified, **all targets** of `gepetto-uti
 
 ### Phase 0: Pre-Flight & Baseline Check
 - [x] Read `~/valdetaro/.agents/AGENTS.md`, `FunHouse/.agents/AGENTS.md`, and this plan.
-- [x] Check `git status` in `GepettoLabs/gepetto-utils` (clean) and `FunHouse` (clean except `.agents/TODO.txt` and `.agents/MULTIPLAYER_HOST_QR_PLAN.md`).
+- [x] Check `git status` in `GepettoLabs/gepetto-utils` (clean) and `FunHouse` (clean except `../.agents/TODO.txt` and `MULTIPLAYER_HOST_QR_PLAN.md`).
 - [x] Verify `GepettoLabs/gepetto-utils/gepetto-utils/gradle.properties` currently has `VERSION_NAME=2.1.8`.
 
 ### Phase 1: Pure-Kotlin QR Encoder & `QrCodeView` in `GepettoLabs/gepetto-utils`
@@ -531,7 +531,7 @@ Because `GepettoLabs/gepetto-utils` is modified, **all targets** of `gepetto-uti
 - [x] Compile/assemble all targets: `:composeApp:assembleDebug`, `:composeApp:compileKotlinDesktop`, `:composeApp:compileProductionExecutableKotlinWasmJs`, `:composeApp:linkDebugFrameworkIosSimulatorArm64`.
 - [x] Log Phase 3 results in §8.
 
-### Phase 4: Cross-App Compatibility Verification (`AGENTS.md` Rule 9)
+### Phase 4: Cross-App Compatibility Verification (`../.agents/AGENTS.md` Rule 9)
 - [x] Verify `LapCounter/LapCounter` builds against `gepetto-utils:2.1.9` (Android debug, Desktop, WasmJs, iOS simulator — serialized, using the `eachDependency` scratchpad init script in §6.2 step 3, zero client edits).
 - [x] Verify `LapCounter/RaceDirector` builds against `gepetto-utils:2.1.9` (Android debug, Desktop incl. `:desktopApp`, WasmJs, iOS simulator).
 - [x] Verify `ToyCollection` builds against `gepetto-utils:2.1.9` (Android debug, Desktop, WasmJs, iOS simulator).
@@ -551,7 +551,7 @@ Because `GepettoLabs/gepetto-utils` is modified, **all targets** of `gepetto-uti
 | 2026-12-21 | Initial Planning | Phase 0 | Created living plan after owner approved: pure-Kotlin `QrCodeView` in `gepetto-utils` (`2.1.9`), no trailing `/` on join URL, no Copy button in dialog, 21×21 black-on-white QR FAB at bottom-right of `TerminalWindow` when `NetworkStatus.Hosting`. |
 | 2026-12-21 | Plan review (pre-execution) | Phase 0 | Reviewed plan against current code (no code changed). Owner decisions: FAB moved to **top-right** (`Alignment.TopEnd`); FAB **hidden when the host has no LAN address** (`MultiplayerInviteUrl.isShareableHostAddress`). Fixes: join URL is Version 5 not 4 (FH-QR-04); updated line numbers (`Expectations.kt` 87–98, `TextGamePlay.kt` 180–185, `GengameKotlin.kt` 835/859/983/1050); added LapCounter `TvBannerAd.kt` caller; full ECC-M version table, mask/format/version-info constants; non-data-class `QrCodeMatrix`; ZXing test setup (`desktopTest` `implementation(libs.zxing.core)`, `Decoder` + `QRCodeReader`, UTF-8 hint); one-step expect/actual removal (FH-QR-05); `commonTest` creation + `iosSimulatorArm64Test`; README (gepetto-utils) and `HOW_IT_WORKS.md` updates; `http://` rationale (§2.4); RaceDirector `:desktopApp`, qrcodescanner on 2.1.7; layout keeps padding-before-weight; missing imports listed; removed LaTeX formula. |
 | 2026-12-21 | Second plan review (pre-execution) | Phase 0 | Audited plan against full workspace and verified ISO/IEC 18004 spec end-to-end against ZXing 3.5.4 (no app/lib code changed). Added mandatory `MultiplayerStringsTest.kt` `expectedStringKeys` update + 6-locale `Res.string.mp_qr_*` runtime test (`FH-QR-07`); added revert step for `FunHouseEngineTest` tracked `funhouse_*.sav.json` side-effect and clarified Phase 0 `git status`; replaced `ceil(moduleSize)` with `round`-snapped grid edges and `defaultMinSize(128.dp, 128.dp)` in `QrCodeView` (`FH-QR-08`); specified `data.encodeToByteArray()`, exact 15-bit Format Info & 18-bit Version Info coordinates, RS/bit endianness, penalty evaluation order, and zero-hint ZXing test; added landscape `Row` layout in `HostQrCodeDialog` so the QR square never clips (`FH-QR-09`), exact KMP preview imports, `56.dp` FAB sizing, and `rememberSaveable`; replaced bare `force` with `eachDependency` across `gepetto-utils*` KMP variants in `--init-script` (`FH-QR-10`); added live `gepetto.club/games/` bundle deployment note in §6.3. |
-| 2026-12-21 | Execution | Phase 1 | Implemented `QrCodeEncoder.kt` and `commonMain` `QrCodeView.kt`; removed `expect`/`actual` `QrCodeView` declarations and deleted `androidMain/QrCodeView.kt`; added `QrCodeEncoderCommonTest.kt` (`commonTest`) and `QrCodeEncoderZxingRoundTripTest.kt` (`desktopTest` with `libs.zxing.core`); updated `README.md` and `gradle.properties` (`VERSION_NAME=2.1.9`). Ran `./gradlew :gepetto-utils:desktopTest :gepetto-utils:testDebugUnitTest :gepetto-utils:compileKotlinWasmJs :gepetto-utils:compileTestKotlinWasmJs :gepetto-utils:compileKotlinIosArm64` (PASS; recorded `FH-QR-11` for `wasmJsBrowserTest` `FAIL_ON_PROJECT_REPOS`), `./gradlew :gepetto-utils:iosSimulatorArm64Test` (PASS), and `./gradlew publishToMavenLocal` (PASS — verified all 6 `2.1.9` Maven local folders). |
+| 2026-12-21 | Execution | Phase 1 | Implemented `QrCodeEncoder.kt` and `commonMain` `QrCodeView.kt`; removed `expect`/`actual` `QrCodeView` declarations and deleted `androidMain/QrCodeView.kt`; added `QrCodeEncoderCommonTest.kt` (`commonTest`) and `QrCodeEncoderZxingRoundTripTest.kt` (`desktopTest` with `libs.zxing.core`); updated `../README.md` and `gradle.properties` (`VERSION_NAME=2.1.9`). Ran `./gradlew :gepetto-utils:desktopTest :gepetto-utils:testDebugUnitTest :gepetto-utils:compileKotlinWasmJs :gepetto-utils:compileTestKotlinWasmJs :gepetto-utils:compileKotlinIosArm64` (PASS; recorded `FH-QR-11` for `wasmJsBrowserTest` `FAIL_ON_PROJECT_REPOS`), `./gradlew :gepetto-utils:iosSimulatorArm64Test` (PASS), and `./gradlew publishToMavenLocal` (PASS — verified all 6 `2.1.9` Maven local folders). |
 | 2026-12-21 | Execution | Phase 2 | Bumped `FunHouse/gradle/libs.versions.toml` to `gepettoUtilsVersion = "2.1.9"`; created `MultiplayerInviteUrl.kt`; added 4 `mp_qr_*` keys to all 6 `strings.xml` files and updated `MultiplayerStringsTest.kt`; created `HostQrCodeDialog.kt` (`HostQrCodeFab` + `HostQrCodeDialog` + previews); wired into `TextGamePlay.kt`; added `MultiplayerInviteUrlTest.kt`; updated `FunHouse/.docs/HOW_IT_WORKS.md` §8. |
 | 2026-12-21 | Execution | Phase 3 | Ran `:composeApp:desktopTest` and `:feature:funhouse-engine-kotlin:desktopTest` (all new `MultiplayerInviteUrlTest` and `MultiplayerStringsTest` tests plus all multiplayer/network suites passed; logged pre-existing unrelated `DesktopUpdaterTest` and legacy CSV walkthrough issues as `FH-QR-12` and `FH-QR-13` and reverted `funhouse_*.sav.json`). Ran `./gradlew :composeApp:assembleDebug :composeApp:compileKotlinDesktop :composeApp:compileProductionExecutableKotlinWasmJs` (PASS) and `./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64` (PASS). |
 | 2026-12-21 | Execution | Phase 4 + Layout Update | Verified all 4 other client apps against `gepetto-utils:2.1.9` (`LapCounter/LapCounter`, `LapCounter/RaceDirector` incl. `:desktopApp`, `ToyCollection`, and `qrcodescanner`) — all targets built cleanly; deleted temporary init script and verified clean client working trees. Updated `TextGamePlay` per owner feedback to use `HostQrCodeInviteBar` (invite text on left + QR FAB on right): in portrait between `TerminalWindow` and `CommandLine` (suppressing ads while hosting), and in landscape below `DirectionButtons` on the right; added `mp_qr_invite_bar_text` across all 6 locales. Re-verified `MultiplayerInviteUrlTest`, `MultiplayerStringsTest`, `:composeApp:assembleDebug`, `:composeApp:compileKotlinDesktop`, and `:composeApp:compileProductionExecutableKotlinWasmJs` (PASS; stopped final iOS framework re-link per owner instruction). Marked `FunHouse/.agents/TODO.txt` line 3 `[x]`. |
@@ -564,7 +564,7 @@ Because `GepettoLabs/gepetto-utils` is modified, **all targets** of `gepetto-uti
 
 | ID | Date | Component | Symptom | Root Cause | Resolution | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `FH-QR-01` | 2026-12-21 | `FunHouse` (`WebConnectionParser`) | Trailing `/` in `TODO.txt` (`#ip=<ip>&port=<port>/`) would break web auto-join port parsing. | `WebConnectionParser.validatePort` only allows 1–5 ASCII digits. | Omitted trailing `/` from `MultiplayerInviteUrl.buildJoinUrl` (confirmed by owner). | Resolved (Design) |
+| `FH-QR-01` | 2026-12-21 | `FunHouse` (`WebConnectionParser`) | Trailing `/` in `../.agents/TODO.txt` (`#ip=<ip>&port=<port>/`) would break web auto-join port parsing. | `WebConnectionParser.validatePort` only allows 1–5 ASCII digits. | Omitted trailing `/` from `MultiplayerInviteUrl.buildJoinUrl` (confirmed by owner). | Resolved (Design) |
 | `FH-QR-02` | 2026-12-21 | `gepetto-utils` (`GcAdaptiveScaffold`) | Passing `floatingActionButton` to `GcAdaptiveScaffold` in `TextGamePlay` would silently not render. | `GcAdaptiveScaffold` ignores `floatingActionButton` when `bottomSheetUsed == false`. | Place `HostQrCodeFab` directly inside a `Box` wrapping `TerminalWindow` in `TextGamePlay.kt` (at `Alignment.TopEnd`). | Resolved (Design) |
 | `FH-QR-03` | 2026-12-21 | `gepetto-utils` (`QrCodeView`) | `QrCodeView` renders blank on Desktop, iOS, and Web. | Existing `QrCodeView` used ZXing in `androidMain` and empty `Box` stubs on Desktop/iOS/WasmJs. | Replace with pure-Kotlin ISO/IEC 18004 encoder + Compose `Canvas` in `commonMain`. | Resolved (Phase 1) |
 | `FH-QR-04` | 2026-12-21 | Plan (`QrCodeEncoder` spec) | First plan version said the FunHouse join URL (~64 bytes) encodes as Version 4 (33×33). | The real URLs are 65–69 bytes; Version 4 at ECC-M holds 62 bytes. | Corrected to Version 5 (37×37) in §3.2 and §3.4; tests assert the expected size. | Resolved (Design) |
@@ -577,4 +577,4 @@ Because `GepettoLabs/gepetto-utils` is modified, **all targets** of `gepetto-uti
 | `FH-QR-11` | 2026-12-21 | `gepetto-utils` (`wasmJsBrowserTest`) | `:gepetto-utils:wasmJsBrowserTest` fails at configuration of `:kotlinWasmNodeJsSetup` (`Build was configured to prefer settings repositories over project repositories but repository 'Distributions at https://nodejs.org/dist' was added by unknown code`). | `GepettoLabs/gepetto-utils/settings.gradle.kts` sets `FAIL_ON_PROJECT_REPOS` (standard for library publishing without Node/Karma execution), while Kotlin's Wasm browser test runner injects an ad-hoc project repository for Node.js download. | Per §6.2 step 1 fallback, run `:gepetto-utils:compileKotlinWasmJs :gepetto-utils:compileTestKotlinWasmJs` (while `commonTest` executes on JVM Desktop, Android unit test, and `iosSimulatorArm64Test`). | Resolved (Phase 1) |
 | `FH-QR-12` | 2026-12-21 | `FunHouse` (`DesktopUpdaterTest`) | Pre-existing `DesktopUpdaterTest.testParseUpdateInfoWebsiteFileMatchesSchema` fails at line 255 (`Expected website/version.json to exist`); all other 46/47 `:composeApp:desktopTest` tests (including all 5 new `MultiplayerInviteUrlTest` tests, `WebConnectionParserTest`, `WebUrlAutoJoinTest`, `MultiplayerWifiCheckTest`, `PlayerNameSettingsSyncTest`) pass. | `FunHouse/website/version.json` was removed/relocated outside the `FunHouse` repo in earlier `"versions"` commits prior to this task. | Pre-existing and unrelated to QR/multiplayer; per Rule R-4 and `FunHouse/.agents/AGENTS.md` scope rule, left `DesktopUpdaterTest.kt` unmodified. | Recorded (Pre-existing) |
 | `FH-QR-13` | 2026-12-21 | `FunHouse` (`funhouse-engine-kotlin:desktopTest`) | 8 pre-existing game CSV/walkthrough assertions fail (`AegisQuestGameTest`, `AliceGameTest`, `IslandGameTest` ×2, `OzGameTest`, `PinocchioGameTest` ×2, `RobinHoodGameTest`); all 211 other tests — including 100% of multiplayer/network/strings suites (`MultiplayerStringsTest`, `MultiplayerHostJoinTest`, `NetworkMessageCompatTest`, `LanAddressSelectionTest`, `PlayerNameCommandTest`, `FunHouseEngineTest`) — pass. | Pre-existing CSV edits from 2026-12-19 game-fix commits (`eec0a56`, `973033a`, e.g. 4 shut ways vs 3 in `aliceplaces.csv` / `ozplaces.csv`). | Pre-existing and unrelated to QR/multiplayer; reverted `funhouse_*.sav.json` and left game tests/CSVs unmodified per Rule R-4. | Recorded (Pre-existing) |
-| `FH-QR-14` | 2026-12-21 | `FunHouse` (Kotlin 2.5.0 incremental cache) | `:feature:funhouse-engine-kotlin:compileTestKotlinDesktop` failed once with `Incremental compilation failed: The following FqNames can't be derived from DirtyData.dirtyLookupSymbols: com.funhouse.shared.common.models.Settings` after `shared/common` resource regeneration. | Kotlin 2.5.0 JVM classpath-snapshot incremental cache bug when an upstream KMP module regenerates `Res`. | Re-run with `--rerun-tasks` on `:feature:funhouse-engine-kotlin:compileTestKotlinDesktop` (or `-Pkotlin.incremental=false`). | Resolved (Phase 4) |
+| `FH-QR-14` | 2026-12-21 | `FunHouse` (Kotlin 2.5.0 incremental cache) | `:feature:funhouse-engine-kotlin:compileTestKotlinDesktop` failed once with `Incremental compilation failed: The following FqNames can't be derived from DirtyData.dirtyLookupSymbols: com.funhouse.shared.common.models.Settings` after `../shared/common` resource regeneration. | Kotlin 2.5.0 JVM classpath-snapshot incremental cache bug when an upstream KMP module regenerates `Res`. | Re-run with `--rerun-tasks` on `:feature:funhouse-engine-kotlin:compileTestKotlinDesktop` (or `-Pkotlin.incremental=false`). | Resolved (Phase 4) |
