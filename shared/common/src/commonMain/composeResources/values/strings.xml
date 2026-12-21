@@ -242,4 +242,9 @@
     <string name="mp_no_wifi_title">Wi‑Fi Not Available</string>
     <string name="mp_no_wifi_message">Multiplayer games need a Wi‑Fi connection. Connect to Wi‑Fi and try again.</string>
     <string name="mp_no_wifi_ok">OK</string>
+    <string name="mp_qr_fab_desc">Show join QR code</string>
+    <string name="mp_qr_invite_bar_text">Tap the QR code to invite players to join.</string>
+    <string name="mp_qr_dialog_title">Invite Players</string>
+    <string name="mp_qr_dialog_message">Scan this QR code on another device on the same Wi‑Fi network to join.</string>
+    <string name="mp_qr_dialog_close">Close</string>
 </resources>

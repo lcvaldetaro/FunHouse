@@ -88,4 +88,9 @@
     <string name="mp_no_wifi_title">Wi‑Fi indisponível</string>
     <string name="mp_no_wifi_message">Os jogos multiplayer precisam de uma conexão Wi‑Fi. Conecte-se ao Wi‑Fi e tente novamente.</string>
     <string name="mp_no_wifi_ok">OK</string>
+    <string name="mp_qr_fab_desc">Mostrar QR code para entrar</string>
+    <string name="mp_qr_invite_bar_text">Toque no QR code para convidar jogadores.</string>
+    <string name="mp_qr_dialog_title">Convidar jogadores</string>
+    <string name="mp_qr_dialog_message">Escaneie este QR code em outro dispositivo na mesma rede Wi‑Fi para entrar.</string>
+    <string name="mp_qr_dialog_close">Fechar</string>
 </resources>

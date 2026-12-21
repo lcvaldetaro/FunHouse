@@ -8,6 +8,7 @@ import org.jetbrains.compose.resources.stringResource
 
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,8 +28,12 @@ import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +50,7 @@ import club.gepetto.composeutils.sysForegroundColor
 
 import com.funhouse.shared.common.models.Game
 import com.funhouse.shared.common.models.NetworkStatus
+import com.funhouse.shared.common.network.MultiplayerInviteUrl
 import com.gepetto.funhouse.intentprocessors.FunHouseAction
 import com.gepetto.funhouse.ui.common.FunHouseTopBar
 import kotlinx.collections.immutable.toImmutableList
@@ -111,6 +117,14 @@ fun TextGamePlay(
         )
     }
     val shouldScroll = remember { mutableStateOf(true) }
+    var showHostQrDialog by rememberSaveable { mutableStateOf(false) }
+    val hostingStatus = (networkStatus as? NetworkStatus.Hosting)
+        ?.takeIf { MultiplayerInviteUrl.isShareableHostAddress(it.address) }
+    LaunchedEffect(hostingStatus == null) {
+        if (hostingStatus == null) {
+            showHostQrDialog = false
+        }
+    }
     val isKeyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val voiceIcon = if (usingVoice) Icons.Default.VolumeUp else Icons.Default.VolumeMute
 
@@ -194,13 +208,31 @@ fun TextGamePlay(
                             )
                         }
                         if (!isKeyboardVisible) {
-                            DirectionButtons(
-                                game = game,
-                                landScape = true,
-                                modifier = Modifier.fillMaxWidth().padding(2.dp).weight(3f),
+                            Column(
+                                modifier = Modifier
+                                    .weight(3f)
+                                    .fillMaxHeight()
+                                    .padding(2.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                commandEntered(it)
-                                shouldScroll.value = true
+                                DirectionButtons(
+                                    game = game,
+                                    landScape = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .weight(1f, fill = false),
+                                ) {
+                                    commandEntered(it)
+                                    shouldScroll.value = true
+                                }
+                                if (hostingStatus != null) {
+                                    HostQrCodeInviteBar(
+                                        onClick = { showHostQrDialog = true },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 4.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -219,7 +251,16 @@ fun TextGamePlay(
                             .weight(1f)
                     )
 
-                    if (currentSubscription == GepettoSubscription.NONE /*&& !isKeyboardVisible*/) {
+                    if (networkStatus is NetworkStatus.Hosting) {
+                        if (hostingStatus != null) {
+                            HostQrCodeInviteBar(
+                                onClick = { showHostQrDialog = true },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    } else if (currentSubscription == GepettoSubscription.NONE /*&& !isKeyboardVisible*/) {
                         when {
                             isKeyboardVisible && width < 800.dp -> AdNativeBanner(refreshTimer = ADS_REFRESH)
                             isKeyboardVisible && width >= 800.dp -> AdNativeFullBanner(refreshTimer = ADS_REFRESH)
@@ -249,6 +290,12 @@ fun TextGamePlay(
                     }
                 }
             }
+        }
+        if (showHostQrDialog && hostingStatus != null) {
+            HostQrCodeDialog(
+                joinUrl = MultiplayerInviteUrl.buildJoinUrl(hostingStatus.address, hostingStatus.port),
+                onDismiss = { showHostQrDialog = false }
+            )
         }
     }
 }

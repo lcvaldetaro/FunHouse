@@ -1,5 +1,6 @@
 [ ]-On the desktop versions, there is no need for the shortcut buttons?
 [ ]-Bug: web devserver (./devserver, localhost:8080) in Firefox fails to join a multiplayer host on a LAN IP (e.g. 192.168.9.56:8082) as if no server is there, while http://valdetaro.com/games/funhouse.html works in Firefox. Likely localhost secure-context / Local Network Access blocking ws:// to non-loopback IP; check DevTools console, add error logging to GameSocketWasm.kt, and consider host='0.0.0.0' in composeApp/webpack.config.d/devServer.js.
+[x]-When running a multiplayer game as a hostm we need a FAB that when clicked, shows a QRCODE. URL should be http://gepetto.club/games/funhouse.html#ip=<ip_num>&port=<port>/ Icon for the FAB should look like a QRcode.
 
 
 [x] when users click on the multiplayer menu button, if WIFI is not available, let them know the can't pla

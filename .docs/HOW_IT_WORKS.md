@@ -185,6 +185,8 @@ and `getWebLaunchConnectionParams()` parse `window.location.search` and `window.
 override applies for the remainder of the session (and for port-only `?port=` launches, keeps the manually entered port
 without enabling auto-join). Plain web launches without a URL host always show the lobby.
 
+When a game is hosted (`NetworkStatus.Hosting`), `TextGamePlay` suppresses the portrait ad banner. When the host has a shareable LAN address (`MultiplayerInviteUrl.isShareableHostAddress` — not blank, `localhost`, `127.*`, or `0.0.0.0`), `TextGamePlay` displays `HostQrCodeInviteBar` (invite text on the left and the black-on-white 21×21 `HostQrCodeFab` on the right): in portrait, between `TerminalWindow` and `CommandLine` where the ad banner normally sits; in landscape, below `DirectionButtons` in the right-hand panel. Tapping the bar or FAB opens `HostQrCodeDialog`, which displays `MultiplayerInviteUrl.buildJoinUrl(address, port)` (`http://gepetto.club/games/funhouse.html#ip=<ip>&port=<port>`) both as a QR code (`QrCodeView` from `gepetto-utils`) and as plain text. When the host has no LAN IPv4 address (`127.0.0.1` fallback), the invite bar is hidden.
+
 Cross-platform play is verified for iOS ↔ iOS, iOS ↔ desktop (both directions), and iOS ↔ Android
 (2026-11-30). iOS needs `NSLocalNetworkUsageDescription` in `Info.plist` (iOS asks the user the first time).
 The Multiplayer category is shown only when `isLocalWebSocketSupported` is true: always on Android, desktop

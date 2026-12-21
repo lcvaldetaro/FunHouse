@@ -88,4 +88,9 @@
     <string name="mp_no_wifi_title">WLAN nicht verfügbar</string>
     <string name="mp_no_wifi_message">Mehrspieler-Spiele benötigen eine WLAN-Verbindung. Verbinden Sie sich mit einem WLAN und versuchen Sie es erneut.</string>
     <string name="mp_no_wifi_ok">OK</string>
+    <string name="mp_qr_fab_desc">Beitritts-QR-Code anzeigen</string>
+    <string name="mp_qr_invite_bar_text">Tippe auf den QR-Code, um Spieler einzuladen.</string>
+    <string name="mp_qr_dialog_title">Spieler einladen</string>
+    <string name="mp_qr_dialog_message">Scanne diesen QR-Code auf einem anderen Gerät im selben WLAN, um beizutreten.</string>
+    <string name="mp_qr_dialog_close">Schließen</string>
 </resources>

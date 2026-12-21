@@ -88,4 +88,9 @@
     <string name="mp_no_wifi_title">Wi‑Fi no disponible</string>
     <string name="mp_no_wifi_message">Los juegos multijugador necesitan una conexión Wi‑Fi. Conéctate a una red Wi‑Fi e inténtalo de nuevo.</string>
     <string name="mp_no_wifi_ok">Aceptar</string>
+    <string name="mp_qr_fab_desc">Mostrar código QR para unirse</string>
+    <string name="mp_qr_invite_bar_text">Toca el código QR para invitar jugadores.</string>
+    <string name="mp_qr_dialog_title">Invitar jugadores</string>
+    <string name="mp_qr_dialog_message">Escanea este código QR en otro dispositivo en la misma red Wi‑Fi para unirte.</string>
+    <string name="mp_qr_dialog_close">Cerrar</string>
 </resources>
