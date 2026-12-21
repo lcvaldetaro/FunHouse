@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>FunHouse</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
     <style>
         html, body {
             width: 100%;
@@ -26,11 +26,9 @@
             height: 100%;
         }
 
-        /* Modern loading animation */
         .loader-container {
-            position: absolute;
-            top: 0;
-            left: 0;
+            position: fixed;
+            inset: 0;
             width: 100%;
             height: 100%;
             background-color: #121212;
@@ -38,25 +36,56 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            text-align: center;
             z-index: 9999;
-            transition: opacity 0.5s ease-out;
+            transition: opacity 0.35s ease-out;
         }
 
         .spinner {
             width: 50px;
             height: 50px;
-            border: 3px solid rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.12);
             border-radius: 50%;
-            border-top-color: #6200ee;
+            border-top-color: #bb86fc;
             animation: spin 1s ease-in-out infinite;
         }
 
         .loader-text {
             margin-top: 20px;
             color: #ffffff;
-            font-size: 1.1rem;
-            letter-spacing: 1px;
-            opacity: 0.8;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+            max-width: 440px;
+            line-height: 1.45;
+        }
+
+        .loader-detail {
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.85rem;
+            max-width: 480px;
+            word-break: break-word;
+            display: none;
+        }
+
+        .reload-btn {
+            margin-top: 18px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background-color: #6200ee;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+
+        .reload-btn:active {
+            opacity: 0.85;
         }
 
         @keyframes spin {
@@ -65,24 +94,198 @@
     </style>
 </head>
 <body>
-    <div id="compose-App">
-        <div class="loader-container" id="loading-indicator">
-            <div class="spinner"></div>
-            <div class="loader-text">Launching FunHouse...</div>
-        </div>
+    <div id="compose-App"></div>
+    <div class="loader-container" id="loading-indicator">
+        <div class="spinner" id="loading-spinner"></div>
+        <div class="loader-text" id="loading-text">Launching FunHouse...</div>
+        <div class="loader-detail" id="loading-detail"></div>
+        <button type="button" class="reload-btn" id="loading-reload-btn">Reload</button>
     </div>
-    <script src="composeApp.js"></script>
     <script>
-        // Once the WebAssembly module loads and renders, we hide the indicator.
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                const loader = document.getElementById('loading-indicator');
+        (function () {
+            'use strict';
+
+            // Avoid stale Safari/mobile BFCache snapshots on back/forward navigation.
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
+
+            var appReady = false;
+            var failed = false;
+            var FORCE_RELOAD_KEY = 'funhouse_force_reload';
+            // Content-hashed Wasm filenames (e.g. 6c56c39d16176f79727d.wasm) are immutable by hash.
+            var IMMUTABLE_WASM_RE = /\/[0-9a-f]{16,}\.wasm$/i;
+
+            var forceNetworkReload = (function () {
+                try {
+                    var flag = window.sessionStorage.getItem(FORCE_RELOAD_KEY) === '1';
+                    if (flag) {
+                        window.sessionStorage.removeItem(FORCE_RELOAD_KEY);
+                    }
+                    return flag;
+                } catch (_) {
+                    return false;
+                }
+            })();
+
+            // IMPORTANT: Do NOT append "?v=..." query strings to asset URLs — Tiny Web Server 604
+            // returns HTTP 404 for URLs containing query parameters. Instead, use standard Fetch
+            // cache modes ('no-cache' sends conditional If-Modified-Since; 'reload' bypasses cache).
+            var assetCacheMode = forceNetworkReload ? 'reload' : 'no-cache';
+
+            if (typeof window.fetch === 'function') {
+                var nativeFetch = window.fetch.bind(window);
+                window.fetch = function (input, init) {
+                    try {
+                        var rawUrl = typeof input === 'string'
+                            ? input
+                            : (input && typeof input.url === 'string' ? input.url : '');
+                        if (rawUrl) {
+                            var resolved = new URL(rawUrl, window.location.href);
+                            var method = (init && init.method) || (input && input.method) || 'GET';
+                            var isGetOrHead = /^(GET|HEAD)$/i.test(method);
+                            var isSameOrigin = resolved.origin === window.location.origin;
+                            var isImmutableWasm = !forceNetworkReload && IMMUTABLE_WASM_RE.test(resolved.pathname);
+                            var hasExplicitCache = Boolean(
+                                (init && init.cache) ||
+                                (typeof Request !== 'undefined' && input instanceof Request && input.cache && input.cache !== 'default')
+                            );
+                            if (isSameOrigin && isGetOrHead && !isImmutableWasm && !hasExplicitCache) {
+                                var nextInit = Object.assign({}, init || {}, { cache: assetCacheMode });
+                                return nativeFetch(input, nextInit);
+                            }
+                        }
+                    } catch (_) {
+                        // Fall through to nativeFetch
+                    }
+                    return nativeFetch(input, init);
+                };
+            }
+
+            function setLoaderText(message) {
+                var el = document.getElementById('loading-text');
+                if (el && !failed) {
+                    el.textContent = message;
+                }
+            }
+
+            function showStartupError(message, detail) {
+                if (appReady || failed) {
+                    return;
+                }
+                failed = true;
+                var spinner = document.getElementById('loading-spinner');
+                var text = document.getElementById('loading-text');
+                var detailEl = document.getElementById('loading-detail');
+                var btn = document.getElementById('loading-reload-btn');
+                if (spinner) {
+                    spinner.style.display = 'none';
+                }
+                if (text) {
+                    text.textContent = message || 'Unable to start FunHouse.';
+                }
+                if (detailEl && detail) {
+                    detailEl.textContent = String(detail);
+                    detailEl.style.display = 'block';
+                }
+                if (btn) {
+                    btn.style.display = 'inline-block';
+                }
+            }
+
+            async function hardReload() {
+                var btn = document.getElementById('loading-reload-btn');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = 'Reloading...';
+                }
+                try {
+                    window.sessionStorage.setItem(FORCE_RELOAD_KEY, '1');
+                } catch (_) {}
+                try {
+                    if (window.caches && typeof window.caches.keys === 'function') {
+                        var keys = await window.caches.keys();
+                        await Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+                    }
+                } catch (_) {}
+                try {
+                    // Refresh the HTML document's own HTTP cache entry without adding a '?' query string.
+                    await window.fetch(window.location.pathname, { cache: 'reload' });
+                } catch (_) {}
+                window.location.reload();
+            }
+
+            var reloadBtn = document.getElementById('loading-reload-btn');
+            if (reloadBtn) {
+                reloadBtn.addEventListener('click', function () {
+                    hardReload();
+                });
+            }
+
+            window.__funhouseSetLoaderProgress = function (loaded, total) {
+                if (!appReady && !failed && total > 0) {
+                    setLoaderText('Loading game resources (' + loaded + '/' + total + ')...');
+                }
+            };
+
+            window.__funhouseHideLoader = function () {
+                if (appReady) {
+                    return;
+                }
+                appReady = true;
+                var loader = document.getElementById('loading-indicator');
                 if (loader) {
                     loader.style.opacity = '0';
-                    setTimeout(() => loader.remove(), 500);
+                    loader.style.pointerEvents = 'none';
+                    setTimeout(function () {
+                        if (loader.parentNode) {
+                            loader.parentNode.removeChild(loader);
+                        }
+                    }, 380);
                 }
-            }, 1000);
-        });
+            };
+
+            window.addEventListener('error', function (event) {
+                if (!appReady) {
+                    var errMsg = (event && event.message) ? event.message : 'Script error during startup.';
+                    showStartupError('Unable to load FunHouse. Tap Reload to refresh cached files.', errMsg);
+                }
+            });
+
+            window.addEventListener('unhandledrejection', function (event) {
+                if (!appReady) {
+                    var reason = event && event.reason;
+                    var detail = reason && (reason.message || String(reason))
+                        ? (reason.message || String(reason))
+                        : 'WebAssembly startup failed.';
+                    showStartupError('Unable to load FunHouse. Tap Reload to refresh cached files.', detail);
+                }
+            });
+
+            async function bootstrap() {
+                try {
+                    setLoaderText('Loading FunHouse...');
+                    var response = await window.fetch('composeApp.js', { cache: assetCacheMode });
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status + ' while loading composeApp.js');
+                    }
+                    var code = await response.text();
+                    var sourceUrl = new URL('composeApp.js', window.location.href).href;
+                    var script = document.createElement('script');
+                    script.text = code + '\n//# sourceURL=' + sourceUrl;
+                    document.body.appendChild(script);
+                } catch (err) {
+                    showStartupError(
+                        'Unable to load FunHouse. Tap Reload to refresh cached files.',
+                        err && (err.message || String(err))
+                    );
+                }
+            }
+
+            bootstrap();
+        })();
     </script>
 </body>
 </html>

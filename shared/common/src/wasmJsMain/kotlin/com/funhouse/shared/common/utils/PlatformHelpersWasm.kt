@@ -18,11 +18,20 @@ actual fun readAssetFile(fileName: String): String? {
 }
 
 actual fun saveTextToFile(fileName: String, text: String) {
-    window.localStorage.setItem(fileName, text)
+    try {
+        window.localStorage.setItem(fileName, text)
+    } catch (e: Throwable) {
+        club.gepetto.GcLog.e(e, "Failed to save '$fileName' to localStorage")
+    }
 }
 
 actual fun readTextFromFile(fileName: String): String? {
-    return window.localStorage.getItem(fileName)
+    return try {
+        window.localStorage.getItem(fileName)
+    } catch (e: Throwable) {
+        club.gepetto.GcLog.e(e, "Failed to read '$fileName' from localStorage")
+        null
+    }
 }
 
 actual fun installFile(name: String, overwrite: Boolean) {
