@@ -13,6 +13,9 @@ settings:
     CODE_SIGN_STYLE: Automatic         # signing for the iPhone (plan 3.5) and App Store (plan 4.2)
 # Google Mobile Ads (AdMob) and Google's consent form (UMP). See .artifacts/IOS_PORT_PLAN.md section 6.7.
 packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    majorVersion: 12.0.0
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
     majorVersion: 13.0.0
@@ -125,9 +128,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
-        OTHER_LDFLAGS: ["-framework", "composeApp"]
+        OTHER_LDFLAGS: ["-framework", "composeApp", "-ObjC"]   # -ObjC: needed by Firebase
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     dependencies:
+      - package: Firebase
+        product: FirebaseAnalyticsCore   # no advertising identifier, so no tracking prompt
       - package: GoogleMobileAds
       - package: GoogleUserMessagingPlatform
     preBuildScripts:

@@ -2,6 +2,7 @@
 
 package com.gepetto.funhouse
 
+import club.gepetto.gcadslib.initAnalytics
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.window.ComposeUIViewController
 import club.gepetto.GcLog
@@ -60,6 +61,8 @@ fun MainViewController(): UIViewController {
     AppData.secretGamesEnabled = !AppData.releaseVersion
 
     GcLog.plant(GcLog.DebugTree())
+    // As App.kt on Android. SwiftUI can run this twice: the event is logged once.
+    initAnalytics(object : club.gepetto.composeutils.Context() {})
 
     installAssetFiles()
 

@@ -4,6 +4,7 @@ import composeApp
 @main
 struct iOSApp: App {
     init() {
+        AnalyticsBridge.start()
         // Ads (iOS plan 6.7): register the Swift bridge before Compose starts, so the ad composables find it.
         IosAdsSetupKt.registerIosAdsBridge(
             bridge: AdsBridge.shared,
