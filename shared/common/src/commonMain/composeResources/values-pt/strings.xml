@@ -46,7 +46,7 @@
     <string name="adventure_game_welcome">Colossal cave adventure game!\n</string>
     <!-- Profile: opens Google's ad consent form. Shown only on iOS, only where the law requires it. -->
     <string name="privacy_choices">Opções de privacidade</string>
-    <string name="mp_lobby_question">Você quer hospedar um novo jogo ou entrar em um jogo na sua rede?</string>
+    <string name="mp_lobby_question">Você quer hospedar um jogo ou entrar em um jogo na sua rede?</string>
     <string name="mp_host_button">Hospedar um jogo</string>
     <string name="mp_host_desc">Outros jogadores na sua rede Wi‑Fi podem entrar no seu jogo.</string>
     <string name="mp_join_button">Entrar em um jogo</string>

@@ -1,6 +1,7 @@
 package com.gepetto.funhouse.ui.game
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +43,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -58,12 +64,14 @@ import com.funhouse.feature.funhouseenginekotlin.utils.defaultFunhouseGame
 import com.funhouse.shared.common.generated.resources.*
 import com.funhouse.shared.common.models.DEFAULT_GAME_PORT
 import com.funhouse.shared.common.models.NetworkFailure
+import com.funhouse.shared.common.utils.getGameIconResource
 import com.gepetto.funhouse.intentprocessors.FunHouseAction
 import com.gepetto.funhouse.intentprocessors.FunHouseState
 import com.gepetto.funhouse.intentprocessors.LobbyError
 import com.gepetto.funhouse.intentprocessors.LobbyStep
 import com.gepetto.funhouse.ui.common.FunHouseTopBar
 import kotlinx.collections.immutable.persistentListOf
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,6 +127,10 @@ fun LobbyChooseCard(
 ) {
     val fg = sysForegroundColor()
     val bg = sysBackgroundColor()
+    // On short windows (phones in landscape) a smaller icon keeps both buttons visible without scrolling.
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val iconSize = if (windowHeight < 480.dp) 72.dp else 144.dp
+
     OutlinedCard(
         modifier = modifier
             .fillMaxWidth()
@@ -143,6 +155,16 @@ fun LobbyChooseCard(
                     onClickAction = onClickAction
                 )
             }
+
+            Image(
+                painter = painterResource(getGameIconResource(state.game.nickName)),
+                contentDescription = state.game.title,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(iconSize)
+                    .clip(RoundedCornerShape(16.dp))
+            )
 
             Text(
                 text = stringResource(Res.string.mp_lobby_question),

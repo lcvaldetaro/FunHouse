@@ -23,4 +23,5 @@ Harder:
 [x] The Adventures of Gulliver game
 [x] Alice's Adventures in Wonderland game
 [x]-When running a multiplayer game as a hostm we need a FAB that when clicked, shows a QRCODE. URL should be http://gepetto.club/games/funhouse.html#ip=<ip_num>&port=<port>/ Icon for the FAB should look like a QRcode.
+[x]-show game icon on multiplayer games's connection dialog
 
